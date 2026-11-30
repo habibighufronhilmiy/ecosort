@@ -47,6 +47,15 @@ create table if not exists public.drop_points (
   created_at timestamptz not null default now()
 );
 
+-- Grants (needed for anon/authenticated to access tables)
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.drop_points to anon, authenticated, service_role;
+grant select, insert, update, delete on public.profiles to authenticated, service_role;
+grant select, insert, update, delete on public.scans to authenticated, service_role;
+grant select, insert, update, delete on public.scan_feedback to authenticated, service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+
 -- RLS
 alter table public.profiles enable row level security;
 alter table public.scans enable row level security;
