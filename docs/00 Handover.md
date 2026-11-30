@@ -3,8 +3,10 @@
 ## Status saat ini
 - Kerangka kerja detail selesai: `docs/00`–`docs/14`, plus `docs/plan.md`.
 - Aturan kerja AI: `AGENTS.md`, `CLAUDE.md`.
-- Struktur folder awal + migrasi SQL + .env.example + README sudah dibuat.
-- Belum ada kode aplikasi; belum init Next.js; belum setup Supabase project.
+- Next.js 16 (TS, Tailwind 4, ESLint) terpasang; node_modules ready.
+- Backend Habibi (T1–T5, T7, T10) selesai: Supabase clients, AI router, /api/classify, /api/scans, /api/drop-points, rate limit, image utils.
+- Build & typecheck & tests lulus.
+- Belum setup Supabase project & env; frontend (Rafli) & data (Radit) belum.
 
 ## Keputusan
 - Tema: Lingkungan & Keberlanjutan (klasifikasi sampah AI).

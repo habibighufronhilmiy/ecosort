@@ -1,0 +1,57 @@
+import 'server-only';
+import { generateText } from 'ai';
+import { google } from '@ai-sdk/google';
+import { groq } from '@ai-sdk/groq';
+import { env } from '../env';
+import { ClassificationSchema, type Classification } from './schemas';
+import { fallbackClassification } from './fallback';
+
+const PROMPT =
+  'Klasifikasikan sampah pada gambar. Jawab HANYA JSON valid dengan field: predicted_class (organic|plastic|paper|metal|glass|hazardous), confidence (0-1), advice (Indonesia, max 3 kalimat), disposal (Indonesia).';
+
+async function tryProvider(
+  name: string,
+  model: any,
+  base64: string
+): Promise<(Classification & { source: string }) | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const { text } = await generateText({
+      model,
+      abortSignal: controller.signal,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image', image: base64 },
+            { type: 'text', text: PROMPT },
+          ],
+        },
+      ],
+    });
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    const parsed = ClassificationSchema.parse(JSON.parse(jsonMatch ? jsonMatch[0] : text));
+    return { ...parsed, source: name };
+  } catch (err) {
+    // switch on 429/5xx/timeout/invalid output; never on safety block
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function classifyImage(base64: string): Promise<Classification & { source: string }> {
+  const geminiModel = env.GEMINI_API_KEY ? google('gemini-2.0-flash') : null;
+  const groqModel = env.GROQ_API_KEY ? groq('llama-3.2-90b-vision-preview') : null;
+
+  if (geminiModel) {
+    const res = await tryProvider('gemini', geminiModel, base64);
+    if (res) return res;
+  }
+  if (groqModel) {
+    const res = await tryProvider('groq', groqModel, base64);
+    if (res) return res;
+  }
+  return fallbackClassification();
+}
