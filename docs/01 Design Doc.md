@@ -33,5 +33,5 @@ Sampah yang tidak terpilah dengan benar memperburuk pencemaran lingkungan dan me
 ## Kriteria sukses
 - Scan foto → hasil kelas + confidence + panduan dalam <5 detik.
 - Demo live tanpa error pada fitur utama.
-- Akurasi ≥80% pada 50 foto uji.
+- Akurasi ≥80% pada 60 foto uji (10 per kelas × 6 kelas).
 - UI responsive (mobile & desktop).
