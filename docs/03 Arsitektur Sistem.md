@@ -27,6 +27,7 @@
 - (opsional) ALT_AI_* (Vikey)
 - IP_SALT
 - CRON_SECRET (opsional)
+- ADMIN_TOKEN (wajib di production untuk CRUD drop point)
 
 ## Keamanan
 - Service role hanya server (`import 'server-only'`).
