@@ -45,7 +45,10 @@
 - drop_points: read public; write admin (role claim).
 
 ## Seed
-- 5-10 drop point dummy di Indramayu.
+- 5 drop point terverifikasi di Indramayu (TPA Pecuk, Bank Sampah Induk Berlian,
+  Bank Sampah Jambangan Jaya, Bank Sampah Bumi Indramayu Lestari, TPS 3R Desa Ilir).
+  Sumber dan batas akurasinya ada di `docs/12`. Semua `verified = true`.
+- Seed idempotent (`where not exists` per nama), jadi aman dijalankan ulang.
 - Anonymous profile dibuat on first scan.
 ## Catatan implementasi
 - Aktifkan Anonymous Sign-Ins di Supabase Dashboard (Authentication → Providers → Anonymous).

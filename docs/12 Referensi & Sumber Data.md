@@ -1,9 +1,40 @@
 # 12 Referensi & Sumber Data
 
 ## Sumber data
-- Daftar drop point: kurasi manual (bank sampah/TPS 3R Indramayu) + OpenStreetMap.
-- Dataset foto sampah: koleksi tim (30-50/kelas) + augmentasi.
+- Dataset foto sampah: koleksi tim (60/kelas, 360 total) dari Wikimedia Commons. Per-file attribution di `CREDITS.md`, manifest di `data/dataset/manifest.csv`.
 - Panduan daur ulang: KLHK, Waste4Change, sumber publik.
+
+### Drop point (seed terverifikasi)
+
+Sumber utama berita resmi DLH Kabupaten Indramayu, `https://dlh.indramayukab.go.id`
+(diakses lewat `/wp-json/wp/v2/posts`: 164 berita, disaring kata kunci bank sampah /
+TPS 3R / TPA / TPST). Koordinat diambil dari OpenStreetMap lewat Photon geocoder,
+lalu dicocokkan namanya satu per satu.
+
+| Fasilitas | Bukti operasional | Sumber | Titik |
+|---|---|---|---|
+| TPA Pecuk | TPA aktif, disebut dalam laporan kebakaran TPA | Berita DLH "Antisipasi Kebakaran di TPA"; OSM `landuse=landfill` bernama "TPA Pecuk" | Desa Pecuk, Sindang (`-6.339987, 108.300092`) |
+| Bank Sampah Induk Berlian | Dibentuk DLH, tahap awal nasabah internal dinas | Berita DLH 22 Jun 2026 | Jl. Mayor Dasuki No. 1, Penganjang, Sindang (`-6.321127, 108.318755`) |
+| Bank Sampah Jambangan Jaya | Aktif, terima setoran warga, bayar tunai/tabungan | Berita DLH Feb 2025 (HPSN) dan "Bank Sampah di Indramayu" | Kel. Lemahabang, Indramayu (`-6.330961, 108.323541`) |
+| Bank Sampah Bumi Indramayu Lestari | Komunitas aktif, kolaborasi DLH | Berita DLH 2 Sep 2026 | Penimbangan bergilir; dipin di Desa Rawadalem, Balongan (`-6.373557, 108.365472`) |
+| TPS 3R Desa Ilir | Beroperasi, produksi pupuk organik cair | Berita DLH Feb 2025 | Desa Ilir, Kandanghaur (`-6.353795, 108.102463`) |
+
+Batas data ini, supaya tidak dibaca melebihi buktinya:
+
+- `verified = true` berarti **fasilitasnya ada, beroperasi, dan pin-nya jatuh di
+  desa/jalan yang benar**. Bukan berarti tim sudah survei ke lokasi, dan bukan
+  jaminan jam buka atau gerbang persisnya.
+- Akurasi pin sekitar tingkat desa/jalan, bukan pintu masuk. Untuk Bank Sampah
+  Induk Berlian, pin memakai jalan kantor DLH karena lokasi unitnya tidak
+  dipublikasikan. Untuk Bank Sampah Bumi Indramayu Lestari, alamatnya memang
+  bergilir sehingga tidak ada satu titik tetap.
+- Tidak ada baris yang mengklaim menerima sampah B3. Tidak ada sumber yang
+  memastikan fasilitas Indramayu menerima B3 dari warga.
+
+Kandidat yang sengaja **tidak** dimasukkan: Lamarantarung (Cantigi), Linggajati
+dan Arahan Kidul serta Sukasari (Arahan), Langut (Lohbener). Berita DLH 2023
+menyebut kelimanya baru **"diusulkan dibangun"** TPS 3R, jadi belum ada fasilitas
+di sana. Menaruhnya di peta akan mengarahkan warga ke pusat desa tanpa tujuan.
 
 ## Library & aset
 - Next.js, React, Tailwind CSS, shadcn/ui, Base UI.

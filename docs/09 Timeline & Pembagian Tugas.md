@@ -44,8 +44,8 @@
   - History page (`/history`) list scan.
   - Koreksi opsional di ResultCard.
 - **Radit**
-  - Peta drop point (`/map`) Leaflet + OSM + filter.
-  - Seed data drop point verified.
+  - Peta drop point (`/map`) Leaflet + OSM + filter. *(dikerjakan Rafli di PR #5)*
+  - Seed data drop point verified. *(selesai: 5 titik, lihat `docs/12`)*
 
 ### H4 — Admin & Leaderboard
 - **Habibi**
@@ -55,7 +55,7 @@
   - Admin UI drop points (`/admin/drop-points`).
   - Leaderboard page (`/leaderboard`) top 10.
 - **Radit**
-  - Data drop point lengkap (nama, koordinat, jenis, alamat).
+  - Data drop point lengkap (nama, koordinat, jenis, alamat). *(selesai: 5 titik terverifikasi, sumber di `docs/12`)*
   - Validasi data & uji peta.
 
 ### H5 — Deploy & Polish
