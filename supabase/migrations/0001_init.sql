@@ -113,6 +113,19 @@ create trigger trg_award_points
   after insert on public.scans
   for each row execute function public.award_points();
 
+-- storage bucket for scan images
+insert into storage.buckets (id, name, public)
+values ('scan-images', 'scan-images', false)
+on conflict (id) do nothing;
+
+create policy "scan_images_insert_own" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'scan-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "scan_images_select_own" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'scan-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
 -- seed drop points (Indramayu)
 insert into public.drop_points (name, lat, lng, accepted_types, address, verified) values
   ('TPS 3R Indramayu', -6.3264, 108.3249, array['organic','plastic','paper'], 'Jl. ...', true),
