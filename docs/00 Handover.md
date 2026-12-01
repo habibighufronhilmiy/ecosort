@@ -6,7 +6,9 @@
 - Next.js 16 (TS, Tailwind 4, ESLint) terpasang; node_modules ready.
 - Backend Habibi (T1–T5, T7, T10) selesai: Supabase clients, AI router, /api/classify, /api/scans, /api/drop-points, rate limit, image utils.
 - Build & typecheck & tests lulus.
-- Belum setup Supabase project & env; frontend (Rafli) & data (Radit) belum.
+- Data Radit (H1) sebagian: seed 10 drop point dummy + struktur/charter dataset 50 foto + README setup sudah ada.
+- Belum setup Supabase project & env; frontend (Rafli) belum; foto dataset (Radit) belum dikumpulkan.
+- Lint masih gagal di `dev`: `src/lib/ai/router.ts:14` pakai `any` (kode Habibi, belum diperbaiki).
 
 ## Keputusan
 - Tema: Lingkungan & Keberlanjutan (klasifikasi sampah AI).
@@ -32,4 +34,6 @@
 8. Proposal PDF + video demo + latihan presentasi.
 
 ## Catatan sesi
+- 2026-12-01 (Radit, H1): seed drop point dummy 10 baris (`supabase/seed/0001_drop_points.sql`, semua `verified = false`, idempotent) + test `tests/data/drop-point-seed.test.ts`; charter dataset 50 foto (`data/dataset/README.md`, `manifest.csv`); README setup + seed; branch `feature/drop-point-seed`.
+- Seed masih dummy: nama/koordinat placeholder di pusat kecamatan, wajib diganti data survei di H3/H4 sebelum ada yang ditandai `verified`.
 - Update file ini di akhir setiap sesi yang mengubah state proyek. Commit dengan `docs: update handover`.
