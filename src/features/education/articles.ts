@@ -2,7 +2,12 @@ import type { Article } from './types';
 
 /**
  * Static education content. Indonesian copy is intentional: this is user-facing
- * text (AGENTS.md §3), and slugs stay English for URLs.
+ * text (AGENTS.md section 3), and slugs stay English for URLs.
+ *
+ * ASCII-only on purpose. Accented and typographic characters (em dash, arrow,
+ * middle dot) render correctly in a UTF-8 checkout but show up as mojibake in
+ * terminals and editors that assume a legacy codepage, which is what happened
+ * in review. Plain ASCII removes the whole class of problem.
  *
  * Accuracy matters more than volume here. Every claim about handling a waste
  * type is a general practice, not a regulation citation; anything that depends
@@ -31,9 +36,9 @@ export const ARTICLES: Article[] = [
           'Pemilahan yang terlalu rumit biasanya berhenti setelah beberapa hari. Mulailah dari tiga wadah yang paling sering dipakai, lalu tambah hanya jika sudah terbiasa.',
         ],
         steps: [
-          'Wadah 1 — organik: sisa makanan, kulit buah, daun, dan ranting kecil.',
-          'Wadah 2 — anorganik: plastik, kertas, kaleng, dan kaca. Bisa dicampur dulu, dipisah lebih rinci saat diserahkan ke bank sampah.',
-          'Wadah 3 — B3: baterai, lampu, obat kedaluwarsa, dan barang elektronik kecil. Ini yang paling berbahaya jika tercampur.',
+          'Wadah 1 - organik: sisa makanan, kulit buah, daun, dan ranting kecil.',
+          'Wadah 2 - anorganik: plastik, kertas, kaleng, dan kaca. Bisa dicampur dulu, dipisah lebih rinci saat diserahkan ke bank sampah.',
+          'Wadah 3 - B3: baterai, lampu, obat kedaluwarsa, dan barang elektronik kecil. Ini yang paling berbahaya jika tercampur.',
         ],
       },
       {
@@ -52,8 +57,8 @@ export const ARTICLES: Article[] = [
       },
     ],
     sources: [
-      { label: 'Kementerian Lingkungan Hidup dan Kehutanan (KLHK) — panduan pengelolaan sampah rumah tangga' },
-      { label: 'Waste4Change — panduan pemilahan sampah' },
+      { label: 'Kementerian Lingkungan Hidup dan Kehutanan (KLHK) - panduan pengelolaan sampah rumah tangga', url: 'https://www.menlhk.go.id/' },
+      { label: 'Waste4Change - panduan pemilahan sampah', url: 'https://waste4change.com/blog/' },
     ],
   },
   {
@@ -100,8 +105,8 @@ export const ARTICLES: Article[] = [
       },
     ],
     sources: [
-      { label: 'Waste4Change — panduan daur ulang plastik' },
-      { label: 'KLHK — hierarki pengelolaan sampah: kurangi, pakai ulang, daur ulang' },
+      { label: 'Waste4Change - panduan daur ulang plastik', url: 'https://waste4change.com/blog/' },
+      { label: 'KLHK - hierarki pengelolaan sampah: kurangi, pakai ulang, daur ulang', url: 'https://www.menlhk.go.id/' },
     ],
   },
   {
@@ -149,8 +154,8 @@ export const ARTICLES: Article[] = [
       },
     ],
     sources: [
-      { label: 'KLHK — pengelolaan limbah B3 dan limbah domestik' },
-      { label: 'Dinas Lingkungan Hidup setempat — cek kanal penerimaan B3' },
+      { label: 'KLHK - pengelolaan limbah B3 dan limbah domestik', url: 'https://www.menlhk.go.id/' },
+      { label: 'Dinas Lingkungan Hidup setempat - cek kanal penerimaan B3' },
     ],
   },
 ];

@@ -1,17 +1,24 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ARTICLES } from '@/features/education/articles';
+import { CATEGORY_LABEL, SITE_URL } from '@/features/education/constants';
+
+const TITLE = 'Artikel Edukasi - EcoSort AI';
+const DESCRIPTION =
+  'Panduan praktis memilah sampah, mendaur ulang plastik, dan menangani sampah B3 rumah tangga.';
 
 export const metadata: Metadata = {
-  title: 'Artikel Edukasi — EcoSort AI',
-  description:
-    'Panduan praktis memilah sampah, mendaur ulang plastik, dan menangani sampah B3 rumah tangga.',
-};
-
-const CATEGORY_LABEL: Record<string, string> = {
-  pemilahan: 'Pemilahan',
-  'daur-ulang': 'Daur Ulang',
-  b3: 'Sampah B3',
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: `${SITE_URL}/artikel` },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: `${SITE_URL}/artikel`,
+    siteName: 'EcoSort AI',
+    locale: 'id_ID',
+    type: 'website',
+  },
 };
 
 export default function ArtikelPage() {

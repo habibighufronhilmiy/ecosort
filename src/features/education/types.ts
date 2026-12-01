@@ -1,3 +1,5 @@
+export type ArticleCategory = 'pemilahan' | 'daur-ulang' | 'b3';
+
 export type ArticleSection = {
   heading: string;
   paragraphs: string[];
@@ -13,7 +15,7 @@ export type Article = {
   slug: string;
   title: string;
   summary: string;
-  category: 'pemilahan' | 'daur-ulang' | 'b3';
+  category: ArticleCategory;
   minutes: number;
   updated: string;
   sections: ArticleSection[];

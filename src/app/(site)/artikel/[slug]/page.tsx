@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ARTICLES, getArticle, getRelatedArticles } from '@/features/education/articles';
+import { CATEGORY_LABEL, SITE_URL } from '@/features/education/constants';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -14,18 +15,23 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticle(slug);
-  if (!article) return { title: 'Artikel tidak ditemukan — EcoSort AI' };
+  if (!article) return { title: 'Artikel tidak ditemukan - EcoSort AI' };
+
+  const url = `${SITE_URL}/artikel/${article.slug}`;
   return {
-    title: `${article.title} — EcoSort AI`,
+    title: `${article.title} - EcoSort AI`,
     description: article.summary,
+    alternates: { canonical: url },
+    openGraph: {
+      title: article.title,
+      description: article.summary,
+      url,
+      siteName: 'EcoSort AI',
+      locale: 'id_ID',
+      type: 'article',
+    },
   };
 }
-
-const CATEGORY_LABEL: Record<string, string> = {
-  pemilahan: 'Pemilahan',
-  'daur-ulang': 'Daur Ulang',
-  b3: 'Sampah B3',
-};
 
 export default async function ArtikelDetailPage({ params }: Props) {
   const { slug } = await params;
@@ -41,7 +47,7 @@ export default async function ArtikelDetailPage({ params }: Props) {
           href="/artikel"
           className="text-green-700 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600"
         >
-          ← Semua artikel
+          &lt;- Semua artikel
         </Link>
       </nav>
 
@@ -52,7 +58,7 @@ export default async function ArtikelDetailPage({ params }: Props) {
               {CATEGORY_LABEL[article.category]}
             </span>
             <span className="text-neutral-500">{article.minutes} menit baca</span>
-            <span className="text-neutral-400">·</span>
+            <span className="text-neutral-400">/</span>
             <span className="text-neutral-500">
               Diperbarui{' '}
               <time dateTime={article.updated}>
