@@ -1,5 +1,5 @@
 import 'server-only';
-import { generateText } from 'ai';
+import { generateText, type LanguageModel } from 'ai';
 import { google } from '@ai-sdk/google';
 import { groq } from '@ai-sdk/groq';
 import { env } from '../env';
@@ -11,7 +11,7 @@ const PROMPT =
 
 async function tryProvider(
   name: string,
-  model: any,
+  model: LanguageModel,
   base64: string
 ): Promise<(Classification & { source: string }) | null> {
   const controller = new AbortController();
