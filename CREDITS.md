@@ -6,6 +6,7 @@ saat menambah library/aset/AI assistant baru (`AGENTS.md` §6).
 ## AI coding assistant
 
 - OpenCode (agent CLI) — dipakai untuk scaffolding dokumentasi, seed data, dan script dataset. Deklarasi untuk transparansi kompetisi.
+- Antigravity AI Assistant — bantuan implementasi komponen UI, layout, animasi, dan pengujian unit frontend.
 
 ## Dataset evaluasi (`data/dataset/`)
 
@@ -119,9 +120,16 @@ hapus entri lama di bagian ini.
 | Vercel AI SDK (`ai`, `@ai-sdk/google`, `@ai-sdk/groq`) | Apache-2.0 | AI router Gemini → Groq |
 | Zod | MIT | Validasi schema |
 | Vitest | MIT | Unit test |
+| Lucide React (`lucide-react`) | ISC | Ikon antarmuka |
+| Motion (`motion`) | MIT | Animasi masuk, pop-up, dan interaksi UI |
+| Canvas Confetti (`canvas-confetti`) | ISC | Efek petasan kertas warna-warni di papan peringkat |
+| Leaflet (`leaflet`) | BSD-2-Clause | Peta interaktif drop point |
+| STIX Two Text, Instrument Sans, Spline Sans Mono | SIL OFL (Google Fonts) | Tipografi antarmuka (`next/font/google`) |
 
 ## Aset lain
 
 | Aset | Lisensi | Catatan |
 |---|---|---|
 | Kartu peta OpenStreetMap | ODbL (data) / tile usage policy | Peta drop point, attribution wajib di UI |
+| Google Stitch | Referensi desain | Referensi arah visual editorial landing page |
+| `public/images/hero-recyclables.jpg` | Aset internal proyek | Ilustrasi hero lokal untuk pratinjau klasifikasi |
