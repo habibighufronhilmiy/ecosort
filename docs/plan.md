@@ -108,7 +108,7 @@ RLS: anonymous user hanya data sendiri (berdasarkan anon_id); admin role untuk d
 ## 12. Risiko & Mitigasi
 - Rate limit free tier -> cache + fallback router.
 - Internet juri lemah -> video cadangan; (opsional) fallback rule-based.
-- Akurasi -> evaluasi 50 foto; laporkan metrik di proposal.
+- Akurasi -> evaluasi 60 foto (10/kelas); laporkan metrik di proposal.
 - Key exposure -> server-side only; .env.example tanpa secret.
 - Scope creep -> kunci scope setelah H5; Web Push/cron opsional.
 

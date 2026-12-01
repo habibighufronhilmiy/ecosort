@@ -19,7 +19,7 @@
   - Landing page (`/`) hero + CTA.
   - Komponen UI dasar (Button, Card, Input, Toast).
 - **Radit**
-  - Kumpulkan 30–50 foto/kelas (dataset scan).
+  - Kumpulkan 10 foto/kelas (60 foto total untuk 6 kelas; dataset scan).
   - Seed 5–10 drop point (Indramayu) SQL.
   - Draft README & struktur docs.
 
