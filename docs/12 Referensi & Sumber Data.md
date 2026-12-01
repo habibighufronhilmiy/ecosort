@@ -1,7 +1,8 @@
 # 12 Referensi & Sumber Data
 
 ## Sumber data
-- Dataset foto sampah: koleksi tim (60/kelas, 360 total) dari Wikimedia Commons. Per-file attribution di `CREDITS.md`, manifest di `data/dataset/manifest.csv`.
+- Dataset foto sampah: 60 foto (10/kelas) dari Wikimedia Commons, lihat `data/dataset/`. Per-file attribution di `CREDITS.md`, manifest di `data/dataset/manifest.csv`.
+- Daftar drop point: kurasi manual (bank sampah/TPS 3R Indramayu) + OpenStreetMap.
 - Panduan daur ulang: KLHK, Waste4Change, sumber publik.
 
 ### Drop point (seed terverifikasi)
