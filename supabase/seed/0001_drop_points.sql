@@ -17,6 +17,23 @@
 --   - Bank Sampah Bumi Indramayu Lestari has no fixed site (weigh-ins rotate).
 --
 -- Idempotent: re-running inserts only rows whose name is not present yet.
+--
+-- Cleanup runs FIRST, and it is what makes the file a replacement rather than an
+-- addition. Two sources seed placeholder rows that must not survive a reseed:
+--   - supabase/migrations/0001_init.sql inserts 2 dummy rows, both verified = true
+--     ('TPS 3R Indramayu', 'Bank Sampah Sejahtera'). Their address is literally
+--     'Jl. ...', and leaving them in makes the map claim two facilities that do
+--     not exist.
+--   - the original H1 seed (PR #1) inserted 10 dummy rows, all verified = false.
+--
+-- Matching rule: verified = false OR one of the two known dummy names. The name
+-- arm is needed because those two are verified = true and would otherwise slip
+-- through. Rows created later by an admin through /admin/drop-points are
+-- verified = true with a real name, so they are kept.
+
+delete from public.drop_points
+where verified = false
+   or name in ('TPS 3R Indramayu', 'Bank Sampah Sejahtera');
 
 insert into public.drop_points (name, lat, lng, accepted_types, address, verified)
 select v.name, v.lat, v.lng, v.accepted_types, v.address, v.verified
@@ -61,5 +78,7 @@ where not exists (
   select 1 from public.drop_points d where d.name = v.name
 );
 
--- Verification check: expect 5 rows, all verified = true.
--- select count(*) total, count(*) filter (where verified) verified from public.drop_points;
+-- Verification check: expect exactly 5 rows on a clean database, all verified = true.
+-- If the count is higher, either an admin added a point (fine) or a placeholder
+-- survived the cleanup (not fine). The name list below tells the two apart.
+-- select name, verified from public.drop_points order by name;

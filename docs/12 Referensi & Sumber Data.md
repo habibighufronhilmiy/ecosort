@@ -37,6 +37,28 @@ dan Arahan Kidul serta Sukasari (Arahan), Langut (Lohbener). Berita DLH 2023
 menyebut kelimanya baru **"diusulkan dibangun"** TPS 3R, jadi belum ada fasilitas
 di sana. Menaruhnya di peta akan mengarahkan warga ke pusat desa tanpa tujuan.
 
+### Placeholder yang dibersihkan saat seed
+
+Ada dua sumber data dummy yang harus hilang begitu seed terverifikasi dijalankan:
+
+- `supabase/migrations/0001_init.sql` menyisipkan 2 baris dengan `verified = true`
+  dan alamat literal `'Jl. ...'`: **TPS 3R Indramayu** dan **Bank Sampah Sejahtera**.
+  Keduanya tidak ada di Indramayu; nama "Sejahtera" pun tidak muncul di sumber mana pun.
+- Seed H1 lama (PR #1) menyisipkan 10 baris `verified = false` di pusat kecamatan.
+
+Seed sekarang membuka dengan:
+
+```sql
+delete from public.drop_points
+where verified = false
+   or name in ('TPS 3R Indramayu', 'Bank Sampah Sejahtera');
+```
+
+Kenapa harus dua cabang: 10 baris H1 tertangkap `verified = false`, tapi 2 baris
+dari migration justru `verified = true` sehingga hanya bisa ditangkap lewat nama.
+Baris yang dibuat admin lewat `/admin/drop-points` aman karena `verified = true`
+dengan nama asli.
+
 ## Library & aset
 - Next.js, React, Tailwind CSS, shadcn/ui, Base UI.
 - Supabase JS, Leaflet, Vercel AI SDK.

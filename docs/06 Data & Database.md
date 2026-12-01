@@ -49,6 +49,17 @@
   Bank Sampah Jambangan Jaya, Bank Sampah Bumi Indramayu Lestari, TPS 3R Desa Ilir).
   Sumber dan batas akurasinya ada di `docs/12`. Semua `verified = true`.
 - Seed idempotent (`where not exists` per nama), jadi aman dijalankan ulang.
+- Seed **membersihkan placeholder dulu** sebelum insert:
+  `delete from public.drop_points where verified = false or name in (...)`. Ini
+  perlu karena `0001_init.sql` menyisipkan 2 baris dummy `verified = true`
+  (`TPS 3R Indramayu`, `Bank Sampah Sejahtera`, alamatnya `'Jl. ...'`), dan seed
+  H1 lama menyisipkan 10 baris dummy `verified = false`. Tanpa cleanup, peta
+  mencampur keduanya dengan data terverifikasi.
+- Setelah seed dijalankan pada database bersih (migration + seed saja), tabel
+  `drop_points` berisi **tepat 5 baris**, semua `verified = true`. Kalau admin
+  sudah menambah titik lewat `/admin/drop-points`, jumlahnya jadi 5 + N: baris
+  admin tidak ikut terhapus karena `verified = true` dengan nama asli, tidak
+  cocok aturan cleanup.
 - Anonymous profile dibuat on first scan.
 ## Catatan implementasi
 - Aktifkan Anonymous Sign-Ins di Supabase Dashboard (Authentication → Providers → Anonymous).

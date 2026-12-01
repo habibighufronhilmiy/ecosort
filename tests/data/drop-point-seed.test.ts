@@ -69,6 +69,40 @@ describe('drop point seed', () => {
     expect(sql).toContain('where not exists');
   });
 
+  it('cleans up placeholder rows before inserting verified ones', () => {
+    // Two sources seed placeholders: 0001_init.sql inserts 2 rows that claim
+    // verified = true with a 'Jl. ...' address, and the H1 seed inserted 10
+    // verified = false rows. Without the cleanup, the map ends up mixing them
+    // with the curated facilities and claims places that do not exist.
+    const deleteAt = sql.search(/delete\s+from\s+public\.drop_points/i);
+    const insertAt = sql.search(/insert\s+into\s+public\.drop_points/i);
+
+    expect(deleteAt, 'seed has no cleanup statement').toBeGreaterThan(-1);
+    expect(insertAt, 'seed has no insert statement').toBeGreaterThan(-1);
+    expect(deleteAt, 'cleanup must run before the insert').toBeLessThan(insertAt);
+
+    const cleanup = sql.slice(deleteAt, insertAt);
+    // verified = false covers the H1 seed rows.
+    expect(cleanup).toMatch(/where\s+verified\s*=\s*false/i);
+    // The two init-migration rows are verified = true, so they need name matching.
+    expect(cleanup).toContain("'TPS 3R Indramayu'");
+    expect(cleanup).toContain("'Bank Sampah Sejahtera'");
+  });
+
+  it('does not delete rows by a blanket rule that would drop curated data', () => {
+    // A bare 'delete from public.drop_points' or 'where true' would wipe the
+    // admin-created rows too. The cleanup must stay scoped.
+    const deleteAt = sql.search(/delete\s+from\s+public\.drop_points/i);
+    const insertAt = sql.search(/insert\s+into\s+public\.drop_points/i);
+    const cleanup = sql.slice(deleteAt, insertAt).replace(/--[^\n]*/g, '');
+
+    expect(cleanup).not.toMatch(/delete\s+from\s+public\.drop_points\s*;/i);
+    expect(cleanup).not.toMatch(/where\s+(?:true|1\s*=\s*1)/i);
+    expect(cleanup, 'cleanup must be scoped by verified or name').toMatch(
+      /where[\s\S]*verified[\s\S]*name/i,
+    );
+  });
+
   it('documents a public source for every verified row', () => {
     // The bug this guards against is marking a row verified because it looks
     // plausible. A verified row must point at something a reviewer can open.
