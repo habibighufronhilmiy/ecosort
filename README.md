@@ -15,7 +15,14 @@ npm ci
 cp .env.example .env.local
 # isi .env.local
 ```
-Jalankan migrasi `supabase/migrations/0001_init.sql` via Supabase SQL Editor.
+Jalankan migrasi `supabase/migrations/0001_init.sql` via Supabase SQL Editor, lalu seed drop point:
+
+```sql
+-- supabase/seed/0001_drop_points.sql
+```
+
+Seed berisi 10 drop point dummy di Kabupaten Indramayu (`verified = false`) dan aman dijalankan ulang. Lihat `supabase/seed/0001_drop_points.sql`.
+
 ```bash
 npm run dev
 ```
@@ -28,6 +35,9 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+## Dataset uji
+60 foto uji (10 per kelas × 6 kelas) untuk eval akurasi: struktur, aturan pengambilan, dan `manifest.csv` ada di `data/dataset/README.md`.
 
 ## Tim
 - Habibi — Backend, AI, Deploy (integrator)
