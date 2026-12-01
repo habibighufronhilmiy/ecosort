@@ -3,9 +3,9 @@
 **Status: 60/60 terkumpul** (10 per kelas × 6 kelas), semua dari Wikimedia
 Commons, lisensi bebas terverifikasi. Kredit lengkap di `CREDITS.md`.
 
-> Catatan: dokumen menyebut "50 foto (10/kelas)", tapi 6 kelas × 10 = 60.
-> Yang dipakai 60 agar tiap kelas setara. Lebih banyak lebih baik untuk
-> confusion matrix.
+> Angka baku: **60 foto (10/kelas × 6 kelas)**. Angka ini sudah disamakan di
+> `docs/01`, `docs/05`, `docs/09`, `docs/11`, `docs/12`, `docs/plan.md`, dan
+> `README.md`.
 
 Untuk menambah/mengganti foto, perbaiki filter di `scripts/fetch-dataset.mjs`
 lalu jalankan `node scripts/fetch-dataset.mjs` (aman diulang, file yang sudah

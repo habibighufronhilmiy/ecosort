@@ -37,7 +37,7 @@ npm run build
 ```
 
 ## Dataset uji
-50 foto (10 per kelas) untuk eval akurasi: struktur, aturan pengambilan, dan `manifest.csv` ada di `data/dataset/README.md`.
+60 foto uji (10 per kelas × 6 kelas) untuk eval akurasi: struktur, aturan pengambilan, dan `manifest.csv` ada di `data/dataset/README.md`.
 
 ## Tim
 - Habibi — Backend, AI, Deploy (integrator)
