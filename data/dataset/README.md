@@ -1,9 +1,15 @@
 # Dataset foto scan (H1)
 
-Target: **50 foto uji**, 10 per kelas, untuk eval akurasi di H5/H6
-(`docs/05 Desain AI.md` → Eval, `docs/02 PRD.md` → akurasi ≥80%).
+**Status: 60/60 terkumpul** (10 per kelas × 6 kelas), semua dari Wikimedia
+Commons, lisensi bebas terverifikasi. Kredit lengkap di `CREDITS.md`.
 
-Kelas: `organic`, `plastic`, `paper`, `metal`, `glass`, `hazardous`.
+> Catatan: dokumen menyebut "50 foto (10/kelas)", tapi 6 kelas × 10 = 60.
+> Yang dipakai 60 agar tiap kelas setara. Lebih banyak lebih baik untuk
+> confusion matrix.
+
+Untuk menambah/mengganti foto, perbaiki filter di `scripts/fetch-dataset.mjs`
+lalu jalankan `node scripts/fetch-dataset.mjs` (aman diulang, file yang sudah
+ada tidak diunduh ulang).
 
 ## Struktur
 
@@ -20,30 +26,32 @@ data/dataset/
 
 Nama file: `<kelas>/<nn>.<ext>` — `nn` = 01..10. Ekstensi `jpg`/`png`/`webp` apa adanya.
 
-## Aturan pengambilan foto
+## Sumber yang dipakai
 
-1. **Foto sendiri diutamakan** (kamera HP). Ini yang paling aman untuk kompetisi: tidak ada isu lisensi, dan sesuai kondisi nyata.
-2. **Satu objek dominan per foto.** Hindari tumpukan campur — model akan menebak kelas mayoritas dan eval jadi bias.
-3. **Variasi wajib**, per kelas minimal:
-   - 3 foto cahaya terang luar ruangan
-   - 3 foto dalam ruangan
-   - 2 foto sudut/jarak berbeda
-   - 2 foto objek "sulit" (kusut, kotor, sebagian tertutup)
-4. **Jangan** crop, filter, atau edit. Yang dinilai adalah akurasi model pada foto apa adanya.
-5. Resolusi bebas — pipeline sudah resize ke 512px (`src/lib/image.ts`).
-6. **Tidak boleh** foto yang sama dipakai untuk dua kelas.
+Semua foto berasal dari Wikimedia Commons (`source = wikimedia-commons`).
+Script hanya menerima lisensi bebas (CC0, CC BY, CC BY-SA, public domain),
+membuang judul yang bukan foto sampah (poster, grafik, bangunan, hewan), dan
+menolak deret foto hampir kembar agar tidak menumpuk di satu kelas.
 
-## Sumber yang diizinkan
+**Cara mencocokkan foto ke kelas:** filter memakai kata kunci + kata sampah
+pada judul file, bukan kategori Commons. Kategori Commons terlalu berisik
+("Plastic bottles" berisi botol madu, "Electronic waste" berisi bangku taman).
 
-| Sumber | Boleh | Catatan |
-|---|---|---|
-| Foto tim sendiri | Ya (utama) | Tulis `self` di kolom `source` |
-| Wikimedia Commons | Ya | Cek lisensi per file, catat di `license` |
-| Pexels / Unsplash | Ya | Catat URL + lisensi |
-| Google Images / hasil search | **Tidak** | Lisensi tidak jelas |
-| Screenshot dari dataset lain | **Tidak** | Kecuali lisensinya eksplisit (mis. TrashNet CC-BY) |
+## Keterbatasan yang harus disebut di proposal
 
-**Setiap aset pihak ketiga wajib masuk `CREDITS.md`** (`AGENTS.md` §6) — kalau ragu, foto sendiri saja.
+Foto Commons adalah foto dokumentasi, bukan foto HP warga saat membuang sampah.
+Akurasi yang diukur bisa **lebih tinggi** dari performa nyata di lapangan:
+background relatif bersih, objek tersorot jelas, dan sebagian berupa tumpukan
+bukan satu benda. Tulis keterbatasan ini di bagian metodologi proposal
+(alokasi: Radit, H6) supaya tidak dianggap klaim berlebihan.
+
+## Aturan penambahan foto
+
+1. **Satu objek dominan per foto** — tumpukan campur membuat ground truth ambigu.
+2. **Jangan** crop, filter, atau edit. Yang dinilai adalah akurasi pada foto apa adanya.
+3. Resolusi bebas — pipeline sudah resize ke 512px (`src/lib/image.ts`).
+4. **Tidak boleh** satu foto dipakai untuk dua kelas.
+5. Aset pihak ketiga wajib masuk `CREDITS.md` (`AGENTS.md` §6).
 
 ## Definisi kelas
 
@@ -60,7 +68,13 @@ Kalau satu foto masuk dua kelas, **jangan dipakai**. Eval butuh ground truth tun
 
 ## Progres
 
-Isi kolom `status` di `manifest.csv`: `todo` → `collected` → `checked`.
+Kolom `status` di `manifest.csv`: `todo` → `collected` → `checked`.
 
-Selesai kalau: 50 baris `checked`, 10 per kelas, tidak ada file duplikat
-(cek cepat: `Get-FileHash data/dataset/*/* | Group-Object Hash`).
+Semua 60 baris saat ini `collected` (belum dikurasi manual per foto).
+Naikkan ke `checked` setelah ada yang memeriksa satu per satu bahwa isi foto
+cocok dengan kelasnya — langkah ini belum dilakukan.
+
+Cek duplikat:
+```powershell
+Get-ChildItem data/dataset -Recurse -Include *.jpg,*.png | Get-FileHash | Group-Object Hash | Where-Object Count -gt 1
+```

@@ -6,8 +6,8 @@
 - Next.js 16 (TS, Tailwind 4, ESLint) terpasang; node_modules ready.
 - Backend Habibi (T1–T5, T7, T10) selesai: Supabase clients, AI router, /api/classify, /api/scans, /api/drop-points, rate limit, image utils.
 - Build & typecheck & tests lulus.
-- Data Radit (H1) sebagian: seed 10 drop point dummy + struktur/charter dataset 50 foto + README setup sudah ada.
-- Belum setup Supabase project & env; frontend (Rafli) belum; foto dataset (Radit) belum dikumpulkan.
+- Data Radit (H1) selesai: seed 10 drop point dummy, dataset 60 foto (10/kelas) dari Wikimedia Commons + `CREDITS.md` + script `scripts/fetch-dataset.mjs`, README setup.
+- Belum setup Supabase project & env; frontend (Rafli) belum; foto dataset belum dikurasi manual (`status = collected`, belum `checked`).
 - Lint masih gagal di `dev`: `src/lib/ai/router.ts:14` pakai `any` (kode Habibi, belum diperbaiki).
 
 ## Keputusan
@@ -34,6 +34,7 @@
 8. Proposal PDF + video demo + latihan presentasi.
 
 ## Catatan sesi
-- 2026-12-01 (Radit, H1): seed drop point dummy 10 baris (`supabase/seed/0001_drop_points.sql`, semua `verified = false`, idempotent) + test `tests/data/drop-point-seed.test.ts`; charter dataset 50 foto (`data/dataset/README.md`, `manifest.csv`); README setup + seed; branch `feature/drop-point-seed`.
+- 2026-12-01 (Radit, H1): dataset 60 foto (10/kelas) diunduh dari Wikimedia Commons via `scripts/fetch-dataset.mjs` — filter lisensi bebas + judul + dedupe; `CREDITS.md` dibuat dengan kredit per file; foto TIDAK di-commit (`.gitignore`, ~14 MB), diunduh ulang lewat script.
+- 2026-12-01 (Radit, H1): seed drop point dummy 10 baris (`supabase/seed/0001_drop_points.sql`, semua `verified = false`, idempotent) + test `tests/data/drop-point-seed.test.ts`; README setup + seed; branch `feature/drop-point-seed`.
 - Seed masih dummy: nama/koordinat placeholder di pusat kecamatan, wajib diganti data survei di H3/H4 sebelum ada yang ditandai `verified`.
 - Update file ini di akhir setiap sesi yang mengubah state proyek. Commit dengan `docs: update handover`.
