@@ -36,3 +36,8 @@ supabase/.temp/
 *.tsbuildinfo
 next-env.d.ts
 
+
+# ===== review before shipping: ~14 MB of eval photos =====
+data/dataset/*/*.jpg
+data/dataset/*/*.png
+
