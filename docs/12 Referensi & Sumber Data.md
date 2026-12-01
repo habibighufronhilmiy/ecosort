@@ -2,7 +2,7 @@
 
 ## Sumber data
 - Daftar drop point: kurasi manual (bank sampah/TPS 3R Indramayu) + OpenStreetMap.
-- Dataset foto sampah: koleksi tim (30-50/kelas) + augmentasi.
+- Dataset foto sampah: 60 foto (10/kelas) dari Wikimedia Commons, lihat `data/dataset/`.
 - Panduan daur ulang: KLHK, Waste4Change, sumber publik.
 
 ## Library & aset
