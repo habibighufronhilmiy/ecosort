@@ -20,6 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { MotionCard } from '@/components/ui/motion-primitives';
 import { useToast } from '@/components/ui/toast';
+import { ClientApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import type { DropPoint } from '@/lib/drop-points';
 import {
@@ -57,6 +58,13 @@ function toWasteClasses(types: string[]): WasteClass[] {
     (WASTE_CLASS_VALUES as readonly string[]).includes(item)
   );
   return valid.length > 0 ? valid : ['plastic'];
+}
+
+function formatAdminError(err: unknown, fallback: string): string {
+  if (err instanceof ClientApiError && err.status === 401) {
+    return 'Akses admin ditolak (401). Pastikan Token Admin sesuai dengan ADMIN_TOKEN di server.';
+  }
+  return err instanceof Error ? err.message : fallback;
 }
 
 /** Admin CRUD workspace for managing EcoSort recycling drop points. */
@@ -235,7 +243,7 @@ export function AdminDropPointsView() {
       handleCancelEdit();
       reloadList();
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Gagal menyimpan drop point.';
+      const message = formatAdminError(err, 'Gagal menyimpan drop point.');
       setFormError(message);
       showToast({ title: 'Operasi gagal', description: message, variant: 'error' });
     } finally {
@@ -266,7 +274,7 @@ export function AdminDropPointsView() {
         variant: 'success',
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Gagal mengubah status verifikasi.';
+      const message = formatAdminError(err, 'Gagal mengubah status verifikasi.');
       showToast({ title: 'Gagal memperbarui', description: message, variant: 'error' });
     } finally {
       setBusyId(null);
@@ -290,7 +298,7 @@ export function AdminDropPointsView() {
       }
       showToast({ title: 'Drop point dihapus', variant: 'success' });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Gagal menghapus drop point.';
+      const message = formatAdminError(err, 'Gagal menghapus drop point.');
       showToast({ title: 'Gagal menghapus', description: message, variant: 'error' });
     } finally {
       setBusyId(null);
@@ -306,27 +314,38 @@ export function AdminDropPointsView() {
         </p>
       ) : null}
 
-      {/* Optional Admin Token Bar */}
+      {/* Optional Admin Token Bar (in-memory only, never persisted to localStorage) */}
       <Card>
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-2.5">
             <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <div>
-              <p className="text-sm font-semibold text-on-surface">Token Admin (Opsional di Dev)</p>
+            <div className="space-y-0.5">
+              <p className="text-sm font-semibold text-on-surface">
+                Token Admin (Hanya di Memori Sesi)
+              </p>
               <p className="text-xs text-on-surface-variant">
-                Diisi hanya jika variabel <code className="font-mono">ADMIN_TOKEN</code> aktif di
-                server.
+                Wajib diisi saat <code className="font-mono">ADMIN_TOKEN</code> aktif di Vercel.
+                Token tidak disimpan di <code className="font-mono">localStorage</code> dan hilang
+                saat tab ditutup.
               </p>
             </div>
           </div>
-          <Input
-            type="password"
-            value={adminToken}
-            onChange={(e) => setAdminToken(e.target.value)}
-            placeholder="Masukkan x-admin-token..."
-            aria-label="Token admin"
-            className="sm:max-w-xs"
-          />
+          <div className="flex w-full items-center gap-2 sm:max-w-xs">
+            <Input
+              type="password"
+              autoComplete="off"
+              value={adminToken}
+              onChange={(e) => setAdminToken(e.target.value)}
+              placeholder="Masukkan x-admin-token..."
+              aria-label="Token admin"
+              className="flex-1"
+            />
+            {adminToken.length > 0 ? (
+              <Button variant="ghost" size="sm" onClick={() => setAdminToken('')}>
+                Bersihkan
+              </Button>
+            ) : null}
+          </div>
         </CardContent>
       </Card>
 
