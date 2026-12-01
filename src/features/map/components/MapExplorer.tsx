@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   ExternalLink,
   Loader2,
@@ -11,6 +12,7 @@ import {
   MapPin,
   RefreshCw,
   Search,
+  ShieldCheck,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -48,6 +50,7 @@ export function MapExplorer() {
   const [reloadNonce, setReloadNonce] = useState(0);
 
   const [wasteType, setWasteType] = useState<string>('all');
+  const [onlyVerified, setOnlyVerified] = useState(false);
   const [query, setQuery] = useState<string>('');
   const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
   const [isLocating, setIsLocating] = useState(false);
@@ -92,8 +95,9 @@ export function MapExplorer() {
         wasteType,
         query,
         userLocation,
+        onlyVerified,
       }),
-    [points, wasteType, query, userLocation]
+    [points, wasteType, query, userLocation, onlyVerified]
   );
 
   const handleFindNearest = () => {
@@ -119,6 +123,7 @@ export function MapExplorer() {
           wasteType,
           query,
           userLocation: coords,
+          onlyVerified,
         });
         if (sorted[0]) {
           setSelectedId(sorted[0].id);
@@ -195,6 +200,20 @@ export function MapExplorer() {
             className="pl-10"
           />
         </div>
+
+        <Button
+          variant={onlyVerified ? 'primary' : 'outline'}
+          size="md"
+          onClick={() => setOnlyVerified((prev) => !prev)}
+          aria-pressed={onlyVerified}
+          className="shrink-0"
+        >
+          <ShieldCheck
+            className={cn('h-4 w-4', onlyVerified ? 'text-on-primary' : 'text-primary')}
+            aria-hidden="true"
+          />
+          <span>Hanya Terverifikasi</span>
+        </Button>
 
         <Button
           variant="outline"
@@ -304,7 +323,12 @@ export function MapExplorer() {
                               <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                               <span>Terverifikasi</span>
                             </Badge>
-                          ) : null}
+                          ) : (
+                            <Badge variant="warning" className="gap-1">
+                              <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                              <span>Belum terverifikasi</span>
+                            </Badge>
+                          )}
                         </div>
 
                         <p className="flex items-start gap-1.5 text-xs text-on-surface-variant">
