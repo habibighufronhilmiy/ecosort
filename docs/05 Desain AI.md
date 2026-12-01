@@ -31,7 +31,7 @@ Output JSON (Zod):
 - Digunakan untuk eval akurasi, bukan retrain otomatis.
 
 ## Eval
-- Dataset 50 foto (10/kelas).
+- Dataset 60 foto uji (10 per kelas × 6 kelas: organic, plastic, paper, metal, glass, hazardous).
 - Metrik: accuracy, confusion matrix.
 - Laporan di proposal.
 
