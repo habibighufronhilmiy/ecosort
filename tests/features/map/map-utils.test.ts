@@ -33,6 +33,29 @@ describe('map drop point utilities and schemas', () => {
     expect((sorted[0].distanceKm ?? 0) < (sorted[1].distanceKm ?? 0)).toBe(true);
   });
 
+  it('filters out unverified drop points when onlyVerified is true', () => {
+    const mixed = [
+      ...PREVIEW_SEED_DROP_POINTS,
+      {
+        id: 'dp-unverified',
+        name: 'Titik Dummy',
+        lat: -6.34,
+        lng: 108.33,
+        accepted_types: ['plastic'],
+        address: 'Indramayu',
+        verified: false,
+      },
+    ];
+    const filtered = filterAndSortDropPoints(mixed, {
+      wasteType: 'all',
+      query: '',
+      userLocation: null,
+      onlyVerified: true,
+    });
+    expect(filtered.some((p) => p.id === 'dp-unverified')).toBe(false);
+    expect(filtered).toHaveLength(PREVIEW_SEED_DROP_POINTS.length);
+  });
+
   it('coerces numeric lat/lng strings in DropPointsListResponseSchema', () => {
     const parsed = DropPointsListResponseSchema.parse({
       items: [
