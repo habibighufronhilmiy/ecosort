@@ -6,8 +6,9 @@
 - Next.js 16 (TS, Tailwind 4, ESLint) terpasang; node_modules ready.
 - Backend Habibi (T1–T5, T7, T10) selesai: Supabase clients, AI router, /api/classify, /api/scans, /api/drop-points, rate limit, image utils.
 - Build & typecheck & tests lulus.
-- Data Radit (H1) selesai: seed 10 drop point dummy, dataset 60 foto (10/kelas) dari Wikimedia Commons + `CREDITS.md` + script `scripts/fetch-dataset.mjs`, README setup.
-- Belum setup Supabase project & env; frontend (Rafli) belum; foto dataset belum dikurasi manual (`status = collected`, belum `checked`).
+- Data Radit (H1) belum selesai: seed 10 drop point dummy, dataset 60 foto (10/kelas) dari Wikimedia Commons + `CREDITS.md` + script `scripts/fetch-dataset.mjs`, README setup. Sisa: kurasi foto (`collected` → `checked`), ganti seed dummy dengan data survei, push + PR.
+- Belum setup Supabase project & env; frontend (Rafli) belum.
+- Angka dataset tidak konsisten di dokumen: `docs/09` "30–50 foto/kelas", `docs/05` "50 foto (10/kelas)", `docs/02` "50 foto uji". Perlu keputusan Habibi sebelum masuk proposal.
 - Lint masih gagal di `dev`: `src/lib/ai/router.ts:14` pakai `any` (kode Habibi, belum diperbaiki).
 
 ## Keputusan
