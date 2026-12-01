@@ -14,10 +14,20 @@ export interface DropPointMapProps {
   onSelectPoint: (id: string) => void;
 }
 
-function createPinIcon(isSelected: boolean): L.DivIcon {
+function createPinIcon(isSelected: boolean, isVerified: boolean): L.DivIcon {
   const size = isSelected ? 34 : 26;
-  const bg = isSelected ? '#16a34a' : '#00351f';
-  const ring = isSelected ? '0 0 0 4px rgba(22, 163, 74, 0.25)' : '0 2px 6px rgba(0, 0, 0, 0.25)';
+  const bg = isVerified
+    ? isSelected
+      ? '#16a34a'
+      : '#00351f'
+    : isSelected
+      ? '#d97706'
+      : '#b45309';
+  const ring = isSelected
+    ? isVerified
+      ? '0 0 0 4px rgba(22, 163, 74, 0.25)'
+      : '0 0 0 4px rgba(217, 119, 6, 0.25)'
+    : '0 2px 6px rgba(0, 0, 0, 0.25)';
 
   return L.divIcon({
     className: '',
@@ -48,10 +58,22 @@ function buildPopupElement(point: DropPointWithDistance): HTMLElement {
   title.textContent = point.name;
   container.appendChild(title);
 
+  const status = document.createElement('span');
+  status.style.display = 'inline-block';
+  status.style.marginTop = '4px';
+  status.style.padding = '2px 8px';
+  status.style.borderRadius = '9999px';
+  status.style.fontSize = '11px';
+  status.style.fontWeight = '600';
+  status.style.backgroundColor = point.verified ? '#cee5d4' : '#fef3c7';
+  status.style.color = point.verified ? '#00351f' : '#78350f';
+  status.textContent = point.verified ? 'Terverifikasi' : 'Belum terverifikasi';
+  container.appendChild(status);
+
   if (point.address) {
     const addr = document.createElement('span');
     addr.style.display = 'block';
-    addr.style.marginTop = '2px';
+    addr.style.marginTop = '4px';
     addr.style.fontSize = '12px';
     addr.style.color = '#404942';
     addr.textContent = point.address;
@@ -116,7 +138,7 @@ export default function DropPointMap({
     for (const point of points) {
       const isSelected = point.id === selectedId;
       const marker = L.marker([point.lat, point.lng], {
-        icon: createPinIcon(isSelected),
+        icon: createPinIcon(isSelected, point.verified),
         title: point.name,
       });
 

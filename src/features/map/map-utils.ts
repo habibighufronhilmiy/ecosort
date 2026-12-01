@@ -16,11 +16,16 @@ export function filterAndSortDropPoints(
     wasteType: string;
     query: string;
     userLocation: Coordinates | null;
+    onlyVerified?: boolean;
   }
 ): DropPointWithDistance[] {
   const normalizedQuery = options.query.trim().toLowerCase();
 
   const filtered = points.filter((point) => {
+    if (options.onlyVerified && !point.verified) {
+      return false;
+    }
+
     const matchesType =
       !options.wasteType ||
       options.wasteType === 'all' ||
