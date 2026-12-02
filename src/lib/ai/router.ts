@@ -1,7 +1,7 @@
 import 'server-only';
 import { generateText, type LanguageModel } from 'ai';
-import { google } from '@ai-sdk/google';
-import { groq } from '@ai-sdk/groq';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { createGroq } from '@ai-sdk/groq';
 import { env } from '../env';
 import { ClassificationSchema, type Classification } from './schemas';
 import { fallbackClassification } from './fallback';
@@ -42,8 +42,12 @@ async function tryProvider(
 }
 
 export async function classifyImage(base64: string): Promise<Classification & { source: string }> {
-  const geminiModel = env.GEMINI_API_KEY ? google('gemini-2.0-flash') : null;
-  const groqModel = env.GROQ_API_KEY ? groq('llama-3.2-90b-vision-preview') : null;
+  const geminiModel = env.GEMINI_API_KEY
+    ? createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY })('gemini-2.0-flash')
+    : null;
+  const groqModel = env.GROQ_API_KEY
+    ? createGroq({ apiKey: env.GROQ_API_KEY })('llama-3.2-90b-vision-preview')
+    : null;
 
   if (geminiModel) {
     const res = await tryProvider('gemini', geminiModel, base64);
