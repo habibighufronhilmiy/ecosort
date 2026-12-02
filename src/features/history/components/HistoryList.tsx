@@ -131,8 +131,8 @@ export function HistoryList() {
   return (
     <div className="space-y-6">
       {/* Summary Strip */}
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-outline-variant bg-surface-lowest p-4 shadow-sm">
+      <dl className="flex flex-col divide-y divide-outline-variant border-y border-outline-variant sm:flex-row sm:divide-x sm:divide-y-0">
+        <div className="py-4 sm:flex-1 sm:px-5">
           <dt className="font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
             Total Scan
           </dt>
@@ -140,15 +140,15 @@ export function HistoryList() {
             {summary.totalScans}
           </dd>
         </div>
-        <div className="rounded-xl border border-outline-variant bg-surface-lowest p-4 shadow-sm">
+        <div className="py-4 sm:flex-1 sm:px-5">
           <dt className="font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
             Kategori Terbanyak
           </dt>
           <dd className="mt-1 font-display text-2xl font-semibold text-primary">
-            {topMeta ? topMeta.label : '—'}
+            {topMeta ? topMeta.label : 'Belum ada'}
           </dd>
         </div>
-        <div className="rounded-xl border border-outline-variant bg-surface-lowest p-4 shadow-sm">
+        <div className="py-4 sm:flex-1 sm:px-5">
           <dt className="font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
             Koreksi Pengguna
           </dt>
@@ -219,7 +219,7 @@ export function HistoryList() {
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={meta.badgeVariant}>{meta.label}</Badge>
-                    {isCorrected ? <Badge variant="warning">Dikoreksi</Badge> : null}
+                    <Badge variant="warning" className={isCorrected ? '' : 'hidden'}>Dikoreksi</Badge>
                     <span className="font-mono text-xs tabular-nums text-on-surface-variant">
                       {item.confidence > 0 ? `${confidencePct}% akurat` : 'Cek manual'}
                     </span>

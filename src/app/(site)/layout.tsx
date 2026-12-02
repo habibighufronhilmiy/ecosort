@@ -4,7 +4,6 @@ import { AnonAuthBootstrap } from '@/components/layout/anon-auth-bootstrap';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { Footer } from '@/components/layout/footer';
 import { TopNav } from '@/components/layout/top-nav';
-import { UiSoundListener } from '@/components/layout/ui-sound-listener';
 
 /** Shared shell for all public EcoSort pages with navigation and toast feedback. */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -12,9 +11,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <MotionProvider>
       <ToastProvider>
         <AnonAuthBootstrap />
-        <UiSoundListener />
         <TopNav />
-        <main className="flex-1">{children}</main>
+        <main className="relative z-10 flex-1">{children}</main>
         <Footer />
         <BottomNav />
       </ToastProvider>

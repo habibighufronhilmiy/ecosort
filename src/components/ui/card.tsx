@@ -1,14 +1,11 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
-/** Surface container with subtle hairline border, 12px radius, and light elevation. */
+/** Paper surface card with hairline border and lifted edge. */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn(
-        'rounded-xl border border-outline-variant bg-surface-lowest shadow-sm',
-        className
-      )}
+      className={cn('rounded-2xl border border-outline-variant bg-surface-lowest shadow-sm', className)}
       {...props}
     />
   );

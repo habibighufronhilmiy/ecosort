@@ -11,15 +11,12 @@ import {
   PartyPopper,
   RefreshCw,
   Trophy,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ConfettiBurst, launchCelebrationConfetti } from '@/components/ui/confetti-burst';
 import { MotionCard, MotionReveal } from '@/components/ui/motion-primitives';
-import { playCelebrationSound, setUiSoundMuted } from '@/lib/ui-sound';
 import { cn } from '@/lib/cn';
 import { fetchLeaderboard } from '@/features/leaderboard/leaderboard-api';
 import { rankLeaderboardEntries } from '@/features/leaderboard/leaderboard-utils';
@@ -39,7 +36,6 @@ export function LeaderboardView() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [soundEnabled, setSoundEnabled] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,7 +133,6 @@ export function LeaderboardView() {
       <ConfettiBurst
         active={!isLoading && !errorMessage && rankedEntries.length > 0}
         targetPath="/leaderboard"
-        soundEnabled={soundEnabled}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -156,35 +151,12 @@ export function LeaderboardView() {
             size="sm"
             data-no-tap-sound
             onClick={() => {
-              if (soundEnabled) {
-                void playCelebrationSound();
-              }
               launchCelebrationConfetti();
             }}
             className="rounded-full"
           >
             <PartyPopper className="h-4 w-4 text-primary" aria-hidden="true" />
             <span>Rayakan</span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() =>
-              setSoundEnabled((prev) => {
-                const next = !prev;
-                setUiSoundMuted(!next);
-                return next;
-              })
-            }
-            aria-label={soundEnabled ? 'Matikan suara selebrasi' : 'Nyalakan suara selebrasi'}
-            title={soundEnabled ? 'Suara aktif' : 'Suara dimatikan'}
-            className="rounded-full border border-outline-variant bg-surface-lowest"
-          >
-            {soundEnabled ? (
-              <Volume2 className="h-4 w-4 text-primary" aria-hidden="true" />
-            ) : (
-              <VolumeX className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
-            )}
           </Button>
         </div>
       </div>
@@ -217,7 +189,7 @@ export function LeaderboardView() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-base font-semibold text-on-surface">{entry.displayName}</p>
-                  {isMe ? <Badge variant="default">Kamu</Badge> : null}
+                  <Badge variant="default" className={isMe ? '' : 'hidden'}>Kamu</Badge>
                 </div>
                 <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-primary">
                   {entry.points} <span className="font-sans text-xs font-medium">poin</span>
@@ -263,7 +235,7 @@ export function LeaderboardView() {
                     <span className="text-sm font-semibold text-on-surface sm:text-base">
                       {entry.displayName}
                     </span>
-                    {isMe ? <Badge variant="default">Kamu</Badge> : null}
+                    <Badge variant="default" className={isMe ? '' : 'hidden'}>Kamu</Badge>
                   </div>
                 </div>
 

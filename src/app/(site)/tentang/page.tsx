@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   BookOpen,
   Camera,
@@ -16,22 +17,22 @@ import { MotionCard, MotionReveal } from '@/components/ui/motion-primitives';
 
 const AI_PIPELINE = [
   {
-    step: 'PRIORITAS 01',
-    name: 'Gemini Vision',
+    step: 'Model utama',
+    name: 'Gemini 3.5 Flash Lite',
     description:
       'Model visi utama yang mengidentifikasi 6 kelas sampah, tingkat keyakinan, dan panduan pembuangan berbahasa Indonesia.',
   },
   {
-    step: 'PRIORITAS 02',
-    name: 'Groq Vision',
+    step: 'Cadangan',
+    name: 'Gemini 3.5 Flash',
     description:
-      'Cadangan otomatis saat kuota utama habis (429), gangguan server (5xx), timeout, atau format JSON tidak lolos validasi Zod.',
+      'Dicoba otomatis saat model utama kena kuota, gangguan server, timeout, atau format JSON tidak lolos validasi Zod.',
   },
   {
-    step: 'PRIORITAS 03',
-    name: 'Fallback Lokal',
+    step: 'Fallback lokal',
+    name: 'Aturan dasar',
     description:
-      'Menjamin aplikasi tetap responsif dengan panduan pemilahan dasar tanpa menampilkan error mentah ke pengguna.',
+      'Menjaga aplikasi tetap responsif dengan panduan pemilahan dasar tanpa menampilkan error mentah ke pengguna.',
   },
 ];
 
@@ -57,7 +58,7 @@ const TEAM_MEMBERS = [
   {
     name: 'Habibi',
     role: 'Backend, AI Router & Deploy',
-    scope: 'Arsitektur API, router Gemini → Groq → fallback, Supabase, dan rilis produksi.',
+    scope: 'Arsitektur API, router Gemini 3.5 Flash Lite → 3.5 Flash → fallback, Supabase, dan rilis produksi.',
   },
   {
     name: 'Rafli',
@@ -76,7 +77,7 @@ const TECH_STACK = [
   'React 19 & TypeScript Strict',
   'Tailwind CSS v4',
   'Supabase (Postgres & Anonymous Auth)',
-  'Vercel AI SDK (Gemini & Groq)',
+  'Vercel AI SDK (Gemini)',
   'Leaflet & OpenStreetMap',
   'Motion & Lucide React',
   'Zod & Vitest',
@@ -88,29 +89,49 @@ export default function TentangPage() {
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-12 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       {/* Header */}
       <MotionReveal aboveFold>
-        <header className="space-y-4 rounded-2xl border border-outline-variant bg-surface-lowest p-6 shadow-sm sm:p-8">
-          <p className="font-mono text-xs font-medium uppercase tracking-wider text-primary">
-            Metodologi · Sumber Data · Kredit
-          </p>
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-on-surface sm:text-4xl">
-            Tentang EcoSort AI
-          </h1>
-          <p className="max-w-3xl text-base leading-relaxed text-on-surface-variant">
-            EcoSort AI adalah aplikasi web klasifikasi sampah otomatis untuk tema{' '}
-            <strong className="font-semibold text-on-surface">Lingkungan &amp; Keberlanjutan</strong>{' '}
-            (IT Competition 2026). Dirancang mobile-first dan tanpa login agar siapa pun bisa
-            langsung memilah sampah, memperoleh poin kontribusi, dan menemukan bank sampah atau TPS
-            3R terdekat.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-1">
-            <Link href="/scan" className={buttonVariants({ variant: 'primary', size: 'md' })}>
-              <Camera className="h-4 w-4" aria-hidden="true" />
-              <span>Coba Scan Sampah</span>
-            </Link>
-            <Link href="/map" className={buttonVariants({ variant: 'outline', size: 'md' })}>
-              <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>Jelajahi Drop Point</span>
-            </Link>
+        <header className="grid grid-cols-1 gap-6 overflow-hidden rounded-2xl border border-outline-variant bg-surface-lowest p-6 sm:p-8 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-on-surface sm:text-4xl">
+              Tentang EcoSort AI
+            </h1>
+            <p className="max-w-3xl text-base leading-relaxed text-on-surface-variant">
+              EcoSort AI adalah aplikasi web klasifikasi sampah otomatis untuk tema{' '}
+              <strong className="font-semibold text-on-surface">Lingkungan &amp; Keberlanjutan</strong>{' '}
+              (IT Competition 2026). Dirancang mobile-first dan tanpa login agar siapa pun bisa
+              langsung memilah sampah, memperoleh poin kontribusi, dan menemukan bank sampah atau TPS
+              3R terdekat.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link href="/scan" className={buttonVariants({ variant: 'primary', size: 'md' })}>
+                <Camera className="h-4 w-4" aria-hidden="true" />
+                <span>Coba Scan Sampah</span>
+              </Link>
+              <Link href="/map" className={buttonVariants({ variant: 'outline', size: 'md' })}>
+                <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>Jelajahi Drop Point</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="relative h-40 w-full overflow-hidden rounded-xl border border-outline-variant sm:h-56">
+              <Image
+                src="/images/hero-recyclables.jpg"
+                alt="Ilustrasi botol kaca dan kardus bersih di atas permukaan terang"
+                fill
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-primary/20 to-transparent" />
+              <div className="absolute bottom-3 left-4 right-4">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-eco-accent">
+                  Tema
+                </p>
+                <p className="text-sm font-semibold text-on-primary">
+                  Lingkungan &amp; Keberlanjutan
+                </p>
+              </div>
+            </div>
           </div>
         </header>
       </MotionReveal>

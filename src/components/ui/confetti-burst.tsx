@@ -3,21 +3,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import confetti from 'canvas-confetti';
-import { playCelebrationSound } from '@/lib/ui-sound';
 
-const CELEBRATION_COLORS = [
-  '#16a34a',
-  '#22c55e',
-  '#f59e0b',
-  '#0ea5e9',
-  '#ec4899',
-  '#8b5cf6',
-];
+const CELEBRATION_COLORS = ['#a3e635', '#ffffff', '#c26a4a', '#1b5e3f'];
 
 export interface ConfettiBurstProps {
   active: boolean;
   targetPath?: string;
-  soundEnabled?: boolean;
 }
 
 /** Launch side-cannon confetti particles without blocking reduced-motion users. */
@@ -59,25 +50,17 @@ export function launchCelebrationConfetti(): void {
   }, 220);
 }
 
-/** Triggers confetti and cute sound on every visit to targetPath (survives router caching and Strict Mode). */
+/** Triggers confetti on every visit to targetPath (survives router caching and Strict Mode). */
 export function ConfettiBurst({
   active,
   targetPath = '/leaderboard',
-  soundEnabled = true,
 }: ConfettiBurstProps) {
   const pathname = usePathname();
   const hasFiredThisVisitRef = useRef(false);
 
   const fireOnceForVisit = useCallback(() => {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (soundEnabled && !prefersReducedMotion) {
-      void playCelebrationSound();
-    }
     launchCelebrationConfetti();
-  }, [soundEnabled]);
+  }, []);
 
   useEffect(() => {
     if (pathname !== targetPath) {

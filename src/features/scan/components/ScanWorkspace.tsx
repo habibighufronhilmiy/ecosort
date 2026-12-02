@@ -281,7 +281,7 @@ export function ScanWorkspace() {
       {errorMessage ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-error-container p-4 text-sm text-on-error-container"
+          className="flex items-start gap-2.5 rounded-xl border border-error/40 bg-error-container p-4 text-sm text-on-error-container"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>{errorMessage}</p>
@@ -393,7 +393,7 @@ export function ScanWorkspace() {
                   className="aspect-[4/3] w-full object-cover"
                 />
                 {isClassifying ? (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/80 backdrop-blur-xs">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/90">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
                     <p className="text-sm font-semibold text-on-surface">Mengklasifikasi...</p>
                   </div>

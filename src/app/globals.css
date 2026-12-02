@@ -1,23 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --primary: #00351f;
-  --on-primary: #ffffff;
-  --primary-container: #154d32;
-  --on-primary-container: #85bd9a;
-  --secondary-container: #cee5d4;
-  --on-secondary-container: #213529;
-  --eco-accent: #16a34a;
-  --surface: #f8faf5;
-  --surface-low: #f2f4f0;
+  --primary: #1b5e3f;
+  --on-primary: #f7faf5;
+  --primary-container: #2e7a55;
+  --on-primary-container: #dff3e2;
+  --secondary-container: #e8f5e0;
+  --on-secondary-container: #123a24;
+  --eco-accent: #a3e635;
+  --clay: #c26a4a;
+  --on-clay: #fff8f2;
+  --surface: #f7f5f0;
+  --surface-low: #efece3;
   --surface-lowest: #ffffff;
-  --on-surface: #191c1a;
-  --on-surface-variant: #404942;
-  --outline: #717972;
-  --outline-variant: #c0c9c0;
-  --error: #ba1a1a;
+  --on-surface: #12211a;
+  --on-surface-variant: #4e5b52;
+  --outline: #6b7a6e;
+  --outline-variant: #d7d2c6;
+  --error: #b3261e;
   --error-container: #ffdad6;
-  --on-error-container: #93000a;
+  --on-error-container: #410e0b;
 }
 
 @theme inline {
@@ -28,6 +30,8 @@
   --color-secondary-container: var(--secondary-container);
   --color-on-secondary-container: var(--on-secondary-container);
   --color-eco-accent: var(--eco-accent);
+  --color-clay: var(--clay);
+  --color-on-clay: var(--on-clay);
   --color-surface: var(--surface);
   --color-surface-low: var(--surface-low);
   --color-surface-lowest: var(--surface-lowest);
@@ -43,8 +47,59 @@
   --font-mono: var(--font-spline-sans-mono), ui-monospace, monospace;
 }
 
+* {
+  border-color: var(--outline-variant);
+}
+
 body {
   background: var(--surface);
   color: var(--on-surface);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(27, 94, 63, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 94, 63, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+::selection {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .phone-float {
+    animation: phone-float 6s ease-in-out infinite;
+  }
+}
+
+@keyframes phone-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(1.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-float {
+    animation: none;
+  }
 }

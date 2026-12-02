@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Award, Check, CheckCircle2, Edit3, Info, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MotionCard } from '@/components/ui/motion-primitives';
 import { cn } from '@/lib/cn';
@@ -63,15 +62,18 @@ export function ResultCard({
 
   return (
     <MotionCard aboveFold className="overflow-hidden">
-      <div className="border-b border-outline-variant bg-surface-low px-5 py-4">
+      <div className="border-b border-outline-variant bg-surface-low px-5 py-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={activeMeta.badgeVariant}>{activeMeta.label}</Badge>
-            <Badge variant="neutral" className="font-mono">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              <span>{sourceLabel}</span>
-            </Badge>
-            {corrected ? <Badge variant="warning">Dikoreksi pengguna</Badge> : null}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-0.5 text-xs font-semibold text-on-surface-variant">
+              <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
+              {sourceLabel}
+            </span>
+            {corrected ? (
+              <span className="inline-flex items-center rounded-full border border-clay/40 bg-clay/10 px-2.5 py-0.5 text-xs font-semibold text-clay">
+                Dikoreksi pengguna
+              </span>
+            ) : null}
           </div>
 
           {typeof pointsAwarded === 'number' && pointsAwarded > 0 ? (
@@ -79,11 +81,10 @@ export function ResultCard({
               initial={{ opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.48, delay: 0.18, ease: PANEL_EASE }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold tabular-nums text-on-primary"
             >
-              <Badge variant="default" className="font-mono tabular-nums">
-                <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>+{pointsAwarded} poin</span>
-              </Badge>
+              <Award className="h-3.5 w-3.5" aria-hidden="true" />
+              +{pointsAwarded} poin
             </motion.div>
           ) : null}
         </div>
@@ -93,14 +94,25 @@ export function ResultCard({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.42, ease: PANEL_EASE }}
-          className="mt-3 flex items-baseline justify-between gap-3"
+          className="mt-4"
         >
-          <h2 className="font-display text-2xl font-semibold text-on-surface">
-            {activeMeta.label}
-          </h2>
-          <span className="font-mono text-xs font-medium tabular-nums text-on-surface-variant">
-            {isFallback ? 'Perlu cek manual' : `${confidencePct}% akurat`}
-          </span>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-on-surface-variant">
+            Terdeteksi
+          </p>
+          <div className="mt-1 flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-3xl font-semibold leading-none text-primary">
+              {activeMeta.label}
+            </h2>
+            <span className="font-mono text-xs tabular-nums text-on-surface-variant">
+              {isFallback ? 'Perlu cek manual' : `${confidencePct}%`}
+            </span>
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-lowest">
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-500"
+              style={{ width: `${isFallback ? 8 : Math.max(8, confidencePct)}%` }}
+            />
+          </div>
         </motion.div>
       </div>
 

@@ -3,6 +3,10 @@
 Aset pihak ketiga yang dipakai EcoSort AI. Wajib diperbarui di PR yang sama
 saat menambah library/aset/AI assistant baru (`AGENTS.md` §6).
 
+## Aset foto footer
+
+- `public/images/footer-jakarta.webp` — ilustrasi skyline Jakarta (Monas, pepohonan, sungai) yang disediakan tim EcoSort AI, dibuat dengan Gemini image generation lalu dikompres ke WebP.
+
 ## AI coding assistant
 
 - OpenCode (agent CLI) — dipakai untuk scaffolding dokumentasi, seed data, dan script dataset. Deklarasi untuk transparansi kompetisi.

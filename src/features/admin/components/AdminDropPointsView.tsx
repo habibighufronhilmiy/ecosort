@@ -363,7 +363,7 @@ export function AdminDropPointsView() {
             {formError ? (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-error-container p-3.5 text-sm text-on-error-container"
+                className="flex items-start gap-2 rounded-xl border border-error/40 bg-error-container p-3.5 text-sm text-on-error-container"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{formError}</span>

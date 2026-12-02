@@ -22,7 +22,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi mobile"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant/60 bg-surface-lowest/70 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_24px_rgba(0,53,31,0.06)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant bg-surface-lowest pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 py-1.5">
         {BOTTOM_NAV_LINKS.map((item) => {
@@ -42,6 +42,7 @@ export function BottomNav() {
               >
                 {isActive ? (
                   <motion.span
+                    aria-hidden="true"
                     layoutId="bottom-nav-active-pill"
                     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-0 -z-10 rounded-xl bg-secondary-container/80"
