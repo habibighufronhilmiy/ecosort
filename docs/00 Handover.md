@@ -5,11 +5,10 @@
 - Aturan kerja AI: `AGENTS.md`, `CLAUDE.md`.
 - Next.js 16 (TS, Tailwind 4, ESLint) terpasang; node_modules ready.
 - Backend Habibi (T1–T5, T7, T10) selesai: Supabase clients, AI router, /api/classify, /api/scans, /api/drop-points, rate limit, image utils.
+- Data Radit: seed 5 drop point Indramayu terverifikasi (TPA Pecuk, Bank Sampah Induk Berlian, Bank Sampah Jambangan Jaya, Bank Sampah Bumi Indramayu Lestari, TPS 3R Desa Ilir). Sumber dan batas akurasi di `docs/12`. Dataset foto 60/kelas (360 total) via Wikimedia Commons.
 - Build & typecheck & tests lulus.
-- Data Radit (H1) belum selesai: seed 10 drop point dummy, dataset 60 foto (10/kelas) dari Wikimedia Commons + `CREDITS.md` + script `scripts/fetch-dataset.mjs`, README setup. Sisa: kurasi foto (`collected` → `checked`), ganti seed dummy dengan data survei, push + PR.
+- Dataset 60 foto (10/kelas) dari Wikimedia Commons + `CREDITS.md` + `scripts/fetch-dataset.mjs`; foto sengaja tidak di-commit (~14 MB), diunduh ulang lewat script. Sisa: kurasi foto (`collected` → `checked`).
 - Belum setup Supabase project & env; frontend (Rafli) belum.
-- Angka dataset sudah disamakan ke **60 (10/kelas)** di `docs/01`, `05`, `09`, `11`, `12`, `plan.md`, `README.md`.
-- Lint masih gagal di `dev`: `src/lib/ai/router.ts:14` pakai `any` (kode Habibi, belum diperbaiki).
 
 ## Keputusan
 - Tema: Lingkungan & Keberlanjutan (klasifikasi sampah AI).
@@ -36,6 +35,7 @@
 
 ## Catatan sesi
 - 2026-12-01 (Radit, H1): dataset 60 foto (10/kelas) diunduh dari Wikimedia Commons via `scripts/fetch-dataset.mjs` — filter lisensi bebas + judul + dedupe; `CREDITS.md` dibuat dengan kredit per file; foto TIDAK di-commit (`.gitignore`, ~14 MB), diunduh ulang lewat script.
-- 2026-12-01 (Radit, H1): seed drop point dummy 10 baris (`supabase/seed/0001_drop_points.sql`, semua `verified = false`, idempotent) + test `tests/data/drop-point-seed.test.ts`; README setup + seed; branch `feature/drop-point-seed`.
-- Seed masih dummy: nama/koordinat placeholder di pusat kecamatan, wajib diganti data survei di H3/H4 sebelum ada yang ditandai `verified`.
+- 2026-12-01 (Radit, H1): seed drop point dummy 10 baris + test; README setup + seed; branch `feature/drop-point-seed` (sudah merge ke `dev` lewat PR #1).
+- 2026-12-01 (Radit, H3/H4): seed dummy diganti 5 titik terverifikasi di branch `feature/drop-point-verified`. Bukti per titik + batas akurasi pin ada di `docs/12`; test `tests/data/drop-point-seed.test.ts` menjaga setiap baris `verified` punya sumber dan tidak ada klaim B3.
+- Kandidat TPS 3R (Lamarantarung, Linggajati, Arahan Kidul, Sukasari, Langut) belum masuk seed karena di berita DLH statusnya baru "diusulkan dibangun".
 - Update file ini di akhir setiap sesi yang mengubah state proyek. Commit dengan `docs: update handover`.
