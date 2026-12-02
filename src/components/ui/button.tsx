@@ -5,12 +5,11 @@ export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'dan
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-on-primary hover:bg-primary-container shadow-sm',
+  primary: 'bg-primary text-on-primary hover:bg-primary-container',
   secondary: 'bg-secondary-container text-on-secondary-container hover:bg-secondary-container/80',
-  outline:
-    'border border-outline-variant bg-surface-lowest text-on-surface hover:bg-surface-low shadow-sm',
+  outline: 'border border-outline-variant bg-surface-lowest text-on-surface hover:bg-surface-low',
   ghost: 'text-on-surface-variant hover:bg-surface-low hover:text-primary',
-  danger: 'bg-error text-white hover:bg-on-error-container shadow-sm',
+  danger: 'bg-error text-[#410e0b] hover:bg-error/90',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -31,7 +30,7 @@ export function buttonVariants({
   className?: string;
 } = {}): string {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors duration-150 ease-out',
+    'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-150 ease-out',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
     'disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
     VARIANT_CLASSES[variant],

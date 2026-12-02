@@ -18,8 +18,8 @@ function createPinIcon(isSelected: boolean, isVerified: boolean): L.DivIcon {
   const size = isSelected ? 34 : 26;
   const bg = isVerified
     ? isSelected
-      ? '#16a34a'
-      : '#00351f'
+      ? '#b7e04a'
+      : '#1b5e3f'
     : isSelected
       ? '#d97706'
       : '#b45309';
@@ -54,7 +54,7 @@ function buildPopupElement(point: DropPointWithDistance): HTMLElement {
   const title = document.createElement('strong');
   title.style.display = 'block';
   title.style.fontSize = '13px';
-  title.style.color = '#191c1a';
+  title.style.color = '#12211a';
   title.textContent = point.name;
   container.appendChild(title);
 
@@ -65,8 +65,8 @@ function buildPopupElement(point: DropPointWithDistance): HTMLElement {
   status.style.borderRadius = '9999px';
   status.style.fontSize = '11px';
   status.style.fontWeight = '600';
-  status.style.backgroundColor = point.verified ? '#cee5d4' : '#fef3c7';
-  status.style.color = point.verified ? '#00351f' : '#78350f';
+  status.style.backgroundColor = point.verified ? '#a3e635' : '#c26a4a';
+  status.style.color = point.verified ? '#12211a' : '#3a1512';
   status.textContent = point.verified ? 'Terverifikasi' : 'Belum terverifikasi';
   container.appendChild(status);
 
@@ -75,7 +75,7 @@ function buildPopupElement(point: DropPointWithDistance): HTMLElement {
     addr.style.display = 'block';
     addr.style.marginTop = '4px';
     addr.style.fontSize = '12px';
-    addr.style.color = '#404942';
+    addr.style.color = '#4e5b52';
     addr.textContent = point.address;
     container.appendChild(addr);
   }
@@ -106,8 +106,8 @@ export default function DropPointMap({
       zoomControl: true,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
       maxZoom: 19,
     }).addTo(map);
 

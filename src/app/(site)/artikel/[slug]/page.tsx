@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import { ARTICLES, getArticle, getRelatedArticles } from '@/features/education/articles';
 import { CATEGORY_LABEL, SITE_URL } from '@/features/education/constants';
 
@@ -42,24 +43,25 @@ export default async function ArtikelDetailPage({ params }: Props) {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:py-14">
-      <nav className="mb-6 text-sm">
+      <nav className="mb-8 text-sm">
         <Link
           href="/artikel"
-          className="text-green-700 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600"
+          className="inline-flex min-h-11 items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          &lt;- Semua artikel
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Semua artikel
         </Link>
       </nav>
 
       <article>
-        <header className="mb-8 border-b border-neutral-200 pb-6">
+        <header className="mb-9 border-b border-outline-variant pb-7">
           <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-green-100 px-2.5 py-1 font-medium text-green-800">
+            <span className="rounded-full bg-secondary-container px-2.5 py-0.5 font-medium text-on-secondary-container">
               {CATEGORY_LABEL[article.category]}
             </span>
-            <span className="text-neutral-500">{article.minutes} menit baca</span>
-            <span className="text-neutral-400">/</span>
-            <span className="text-neutral-500">
+            <span className="text-on-surface-variant">{article.minutes} menit baca</span>
+            <span className="text-outline">/</span>
+            <span className="text-on-surface-variant">
               Diperbarui{' '}
               <time dateTime={article.updated}>
                 {new Date(article.updated).toLocaleDateString('id-ID', {
@@ -70,36 +72,40 @@ export default async function ArtikelDetailPage({ params }: Props) {
               </time>
             </span>
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl">
+          <h1 className="text-balance font-display text-3xl font-semibold tracking-tight text-on-surface sm:text-4xl">
             {article.title}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-neutral-600">{article.summary}</p>
+          <p className="mt-3 text-pretty text-base leading-relaxed text-on-surface-variant">
+            {article.summary}
+          </p>
         </header>
 
-        {article.sections.map((section) => (
-          <section key={section.heading} className="mb-8">
-            <h2 className="mb-3 text-xl font-semibold text-neutral-900">{section.heading}</h2>
-            {section.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="mb-3 leading-relaxed text-neutral-700">
-                {paragraph}
-              </p>
-            ))}
-            {section.steps && section.steps.length > 0 && (
-              <ol className="mt-4 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-700">
-                {section.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            )}
-          </section>
-        ))}
+        <div className="space-y-8">
+          {article.sections.map((section) => (
+            <section key={section.heading}>
+              <h2 className="mb-3 font-display text-xl font-semibold text-on-surface">
+                {section.heading}
+              </h2>
+              {section.paragraphs.map((paragraph) => (
+                <p key={paragraph} className="mb-3 text-[15px] leading-7 text-on-surface-variant">
+                  {paragraph}
+                </p>
+              ))}
+              {section.steps && section.steps.length > 0 && (
+                <ol className="mt-4 list-decimal space-y-2 pl-5 text-[15px] leading-7 text-on-surface-variant">
+                  {section.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          ))}
+        </div>
       </article>
 
-      <footer className="mt-10 rounded-xl bg-neutral-100 p-5">
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-700">
-          Sumber
-        </h2>
-        <ul className="space-y-1 text-sm leading-relaxed text-neutral-600">
+      <footer className="mt-12 rounded-2xl border border-outline-variant bg-surface-low p-5">
+        <h2 className="mb-2 text-sm font-semibold text-on-surface">Sumber</h2>
+        <ul className="space-y-1 text-sm leading-relaxed text-on-surface-variant">
           {article.sources.map((source) => (
             <li key={source.label}>
               {source.url ? (
@@ -107,7 +113,7 @@ export default async function ArtikelDetailPage({ params }: Props) {
                   href={source.url}
                   rel="noopener noreferrer"
                   target="_blank"
-                  className="underline underline-offset-4 hover:text-green-700"
+                  className="underline underline-offset-4 hover:text-primary"
                 >
                   {source.label}
                 </a>
@@ -117,23 +123,21 @@ export default async function ArtikelDetailPage({ params }: Props) {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-xs leading-relaxed text-neutral-500">
-          Aturan pengelolaan sampah berbeda tiap daerah. Informasi di sini bersifat panduan
-          umum, bukan pengganti ketentuan resmi setempat.
+        <p className="mt-4 text-xs leading-relaxed text-on-surface-variant">
+          Aturan pengelolaan sampah berbeda tiap daerah. Informasi di sini bersifat panduan umum,
+          bukan pengganti ketentuan resmi setempat.
         </p>
       </footer>
 
       {related.length > 0 && (
         <aside className="mt-10">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-700">
-            Baca juga
-          </h2>
+          <h2 className="mb-3 text-sm font-semibold text-on-surface">Baca juga</h2>
           <ul className="space-y-2">
             {related.map((item) => (
               <li key={item.slug}>
                 <Link
                   href={`/artikel/${item.slug}`}
-                  className="text-green-700 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600"
+                  className="text-sm text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   {item.title}
                 </Link>

@@ -72,8 +72,7 @@ export function MotionCard({
       whileInView={aboveFold ? undefined : target}
       viewport={aboveFold ? undefined : { once: true, amount: 0.15 }}
       whileHover={{
-        y: -3,
-        boxShadow: '0 10px 24px -10px rgba(0, 53, 31, 0.14)',
+        y: -2,
         transition: { duration: 0.28, ease: SURFACE_EASE },
       }}
       transition={{
@@ -82,7 +81,8 @@ export function MotionCard({
         ease: SURFACE_EASE,
       }}
       className={cn(
-        'rounded-xl border border-outline-variant bg-surface-lowest shadow-sm transition-colors duration-200',
+        'rounded-2xl border border-outline-variant transition-colors duration-200',
+        'bg-surface-lowest shadow-sm',
         className
       )}
       {...props}

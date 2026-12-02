@@ -4,11 +4,11 @@ import { cn } from '@/lib/cn';
 export type BadgeVariant = 'default' | 'neutral' | 'warning' | 'danger' | 'info';
 
 const BADGE_VARIANTS: Record<BadgeVariant, string> = {
-  default: 'border-outline-variant bg-secondary-container/70 text-primary',
+  default: 'border-primary/30 bg-primary/10 text-primary',
   neutral: 'border-outline-variant bg-surface-low text-on-surface-variant',
-  warning: 'border-amber-300 bg-amber-50 text-amber-900',
-  danger: 'border-red-200 bg-error-container text-on-error-container',
-  info: 'border-sky-200 bg-sky-50 text-sky-900',
+  warning: 'border-clay/40 bg-clay/10 text-clay',
+  danger: 'border-error/40 bg-error-container text-on-error-container',
+  info: 'border-sky-400/30 bg-sky-500/10 text-sky-200',
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

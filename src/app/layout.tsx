@@ -21,9 +21,16 @@ const splineSansMono = Spline_Sans_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'EcoSort AI — Pilah Sampah Lebih Tepat',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title: 'EcoSort AI - Pilah Sampah Lebih Tepat',
   description:
     'Aplikasi web klasifikasi sampah otomatis berbasis AI dengan panduan pemilahan, peta drop point daur ulang, dan papan peringkat.',
+  openGraph: {
+    title: 'EcoSort AI',
+    description: 'Klasifikasi sampah otomatis, panduan pembuangan, dan peta drop point daur ulang.',
+    type: 'website',
+    locale: 'id_ID',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

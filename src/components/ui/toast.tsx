@@ -27,9 +27,9 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const TOAST_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const TOAST_STYLES: Record<ToastVariant, string> = {
-  info: 'border-outline-variant bg-surface-lowest/95 text-on-surface backdrop-blur-md',
-  success: 'border-outline-variant bg-secondary-container/95 text-on-secondary-container backdrop-blur-md',
-  error: 'border-red-200 bg-error-container/95 text-on-error-container backdrop-blur-md',
+  info: 'border-outline-variant bg-surface-lowest/95 text-on-surface ',
+  success: 'border-outline-variant bg-secondary-container/95 text-on-secondary-container ',
+  error: 'border-error/40 bg-error-container/95 text-on-error-container ',
 };
 
 /** Provides animated transient toast notifications for site-wide feedback. */
