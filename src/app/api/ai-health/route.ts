@@ -31,6 +31,22 @@ export async function GET() {
     check('groq', groq),
   ]);
 
+  let geminiModels: string[] = [];
+  if (env.GEMINI_API_KEY) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${env.GEMINI_API_KEY}`
+      );
+      const json = (await res.json()) as { models?: Array<{ name: string }> };
+      geminiModels = (json.models ?? [])
+        .map((m) => m.name.replace('models/', ''))
+        .filter((id) => id.includes('flash'))
+        .slice(0, 50);
+    } catch {
+      geminiModels = [];
+    }
+  }
+
   let groqModels: string[] = [];
   if (env.GROQ_API_KEY) {
     try {
@@ -49,6 +65,7 @@ export async function GET() {
     groqKeyLength: env.GROQ_API_KEY.length,
     gemini: g,
     groq: q,
+    geminiModels,
     groqModels,
   });
 }
