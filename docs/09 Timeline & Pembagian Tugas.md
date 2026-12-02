@@ -40,13 +40,29 @@ Tambahkan:
 - Alur: landing -> scan foto -> hasil AI -> koreksi -> riwayat -> peta -> leaderboard -> artikel.
 - Siapkan versi cadangan jika jaringan bermasalah.
 
-### 4. Audit akhir drop point
-- Pastikan 5 drop point tampil di `/map` (bukan data dummy).
-- Cek koordinat jatuh di desa/jalan yang benar (bukan pintu fasilitas; sudah dicatat di `docs/12`).
-- Cek `accepted_types` sesuai sumber (tidak mengklaim B3 jika tidak ada bukti).
-- Pastikan semua `verified = true` dan sumber tercatat di `docs/12` + komentar SQL.
-- Opsional: tambah 1-2 titik Indramayu lain yang benar-benar ada dan punya sumber.
-- Jalankan `supabase/seed/0001_drop_points.sql` di Supabase, lalu cek `/api/drop-points` = 5 item.
+### 4. Ekspansi + audit drop point nasional
+Target: **30-50 titik terverifikasi** (mulai dari Indramayu, lalu Jawa Barat, lalu nasional jika waktu cukup).
+
+Sumber data:
+- OpenStreetMap via Overpass API: `amenity=recycling`, `recycling_type=centre`, `landuse=landfill`, `waste_transfer_station`.
+- DLH/SIPSN tiap daerah, direktori bank sampah, berita resmi pemerintah.
+- Jangan import titik tanpa nama + koordinat + sumber yang bisa dibuka.
+
+Aturan validasi per titik:
+- Nama fasilitas jelas.
+- Alamat minimal desa/kelurahan + kecamatan/kota.
+- Koordinat jatuh di lokasi yang benar (bukan pusat kota asal).
+- `accepted_types` hanya yang didukung sumber.
+- `verified = true` hanya jika ada sumber (URL/berita/OSM).
+- Simpan `source_url` + catatan bukti di `docs/12`.
+
+Output:
+- `supabase/seed/` SQL idempotent (insert/update by name, cleanup dummy).
+- Test Vitest: jumlah baris, nama unik, koordinat dalam bbox, class valid, tidak klaim B3 tanpa sumber.
+- Update `docs/12` tabel sumber.
+- Jalankan seed di Supabase, cek `/api/drop-points` dan `/map`.
+
+Catatan: kualitas > jumlah. Lebih baik 30 titik valid daripada 100 titik asal-asalan.
 
 ### 5. Finalisasi docs/data
 - Update `docs/00 Handover.md` status final.
