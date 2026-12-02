@@ -6,6 +6,8 @@ import { rateLimit } from '@/lib/rate-limit';
 import { getUserFromRequest } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/server';
 
+export const maxDuration = 60;
+
 const RequestSchema = z.object({
   imageBase64: z.string().min(10),
 });

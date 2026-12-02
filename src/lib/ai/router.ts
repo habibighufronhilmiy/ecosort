@@ -1,7 +1,6 @@
 import 'server-only';
 import { generateText, type LanguageModel } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { createGroq } from '@ai-sdk/groq';
 import { env } from '../env';
 import { ClassificationSchema, type Classification } from './schemas';
 import { fallbackClassification } from './fallback';
@@ -9,13 +8,14 @@ import { fallbackClassification } from './fallback';
 const PROMPT =
   'Klasifikasikan sampah pada gambar. Jawab HANYA JSON valid dengan field: predicted_class (organic|plastic|paper|metal|glass|hazardous), confidence (0-1), advice (Indonesia, max 3 kalimat), disposal (Indonesia).';
 
-async function tryProvider(
-  name: string,
+const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+
+async function tryModel(
   model: LanguageModel,
   base64: string
 ): Promise<(Classification & { source: string }) | null> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), 18000);
   try {
     const { text } = await generateText({
       model,
@@ -24,7 +24,7 @@ async function tryProvider(
         {
           role: 'user',
           content: [
-            { type: 'image', image: base64 },
+            { type: 'file', data: base64, mediaType: 'image/jpeg' },
             { type: 'text', text: PROMPT },
           ],
         },
@@ -32,8 +32,8 @@ async function tryProvider(
     });
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     const parsed = ClassificationSchema.parse(JSON.parse(jsonMatch ? jsonMatch[0] : text));
-    return { ...parsed, source: name };
-  } catch (err) {
+    return { ...parsed, source: 'gemini' };
+  } catch {
     // switch on 429/5xx/timeout/invalid output; never on safety block
     return null;
   } finally {
@@ -42,19 +42,11 @@ async function tryProvider(
 }
 
 export async function classifyImage(base64: string): Promise<Classification & { source: string }> {
-  const geminiModel = env.GEMINI_API_KEY
-    ? createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY })('gemini-3.8-flash')
-    : null;
-  const groqModel = env.GROQ_API_KEY
-    ? createGroq({ apiKey: env.GROQ_API_KEY })('meta-llama/llama-4-scout-17b-16e-instruct')
-    : null;
+  if (!env.GEMINI_API_KEY) return fallbackClassification();
 
-  if (geminiModel) {
-    const res = await tryProvider('gemini', geminiModel, base64);
-    if (res) return res;
-  }
-  if (groqModel) {
-    const res = await tryProvider('groq', groqModel, base64);
+  const provider = createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY });
+  for (const modelId of GEMINI_MODELS) {
+    const res = await tryModel(provider(modelId), base64);
     if (res) return res;
   }
   return fallbackClassification();
