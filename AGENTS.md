@@ -53,6 +53,7 @@ Hard rules (AI agents MUST follow):
 - **Never commit directly to `main` or `dev`.**
 - **Never `git push --force` and never rebase or rewrite pushed history.** Sync with merge, not rebase.
 - **Never merge a PR (to dev or main) without explicit approval from Habibi.** AI may prepare PRs but must wait for human approval before merging.
+- **Standing approval (2 Dec 2026):** Habibi delegates merging of PRs that pass `lint`, `typecheck`, `test`, `build`, have base `dev`, and need no revisions. Merge those directly (dev, then fast-forward main) and report the commit.
 - **Never delete a branch (local or remote) without explicit confirmation from Habibi or the PR author.** This includes `gh pr merge --delete-branch`, `git push --delete`, `git branch -D`.
 - Before changing code, AI agents check the current branch matches the work. If a new branch seems needed, **ask Habibi to confirm the branch name and base before creating it.**
 - AI agents must not push, merge, or deploy without explicit user approval. Ask first.
