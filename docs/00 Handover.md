@@ -38,4 +38,5 @@
 - 2026-12-01 (Radit, H1): seed drop point dummy 10 baris + test; README setup + seed; branch `feature/drop-point-seed` (sudah merge ke `dev` lewat PR #1).
 - 2026-12-01 (Radit, H3/H4): seed dummy diganti 5 titik terverifikasi di branch `feature/drop-point-verified`. Bukti per titik + batas akurasi pin ada di `docs/12`; test `tests/data/drop-point-seed.test.ts` menjaga setiap baris `verified` punya sumber dan tidak ada klaim B3.
 - Kandidat TPS 3R (Lamarantarung, Linggajati, Arahan Kidul, Sukasari, Langut) belum masuk seed karena di berita DLH statusnya baru "diusulkan dibangun".
+- 2026-12-02 (Radit, H4): validasi data & uji peta. `PREVIEW_SEED_DROP_POINTS` (fallback `/map` tanpa Supabase) diganti dari 2 placeholder yang sudah dihapus seed menjadi 5 titik terverifikasi; `tests/lib/drop-points.test.ts` menjaga preview tetap sama dengan `supabase/seed/0001_drop_points.sql`; test filter/urut peta ikut memakai data asli. Branch `fix/drop-point-preview-data`.
 - Update file ini di akhir setiap sesi yang mengubah state proyek. Commit dengan `docs: update handover`.

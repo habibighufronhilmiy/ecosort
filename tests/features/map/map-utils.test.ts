@@ -12,14 +12,14 @@ describe('map drop point utilities and schemas', () => {
       query: '',
       userLocation: null,
     });
-    expect(onlyOrganic.map((p) => p.name)).toEqual(['TPS 3R Indramayu']);
+    expect(onlyOrganic.map((p) => p.name)).toEqual(['TPA Pecuk', 'TPS 3R Desa Ilir']);
 
     const byName = filterAndSortDropPoints(PREVIEW_SEED_DROP_POINTS, {
       wasteType: 'all',
-      query: 'sejahtera',
+      query: 'berlian',
       userLocation: null,
     });
-    expect(byName.map((p) => p.name)).toEqual(['Bank Sampah Sejahtera']);
+    expect(byName.map((p) => p.name)).toEqual(['Bank Sampah Induk Berlian']);
   });
 
   it('sorts nearest drop points first when userLocation is provided', () => {
@@ -28,7 +28,7 @@ describe('map drop point utilities and schemas', () => {
       query: '',
       userLocation: { lat: -6.3301, lng: 108.3201 },
     });
-    expect(sorted[0].name).toBe('Bank Sampah Sejahtera');
+    expect(sorted[0].name).toBe('Bank Sampah Jambangan Jaya');
     expect(sorted[0].distanceKm).not.toBeNull();
     expect((sorted[0].distanceKm ?? 0) < (sorted[1].distanceKm ?? 0)).toBe(true);
   });

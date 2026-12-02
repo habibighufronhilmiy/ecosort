@@ -56,7 +56,7 @@
   - Leaderboard page (`/leaderboard`) top 10.
 - **Radit**
   - Data drop point lengkap (nama, koordinat, jenis, alamat). *(selesai: 5 titik terverifikasi, sumber di `docs/12`)*
-  - Validasi data & uji peta.
+  - Validasi data & uji peta. *(selesai: preview `/map` disamakan dengan seed, parity test di `tests/lib/drop-points.test.ts`)*
 
 ### H5 — Deploy & Polish
 - **Habibi**
