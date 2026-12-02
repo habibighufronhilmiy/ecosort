@@ -1,5 +1,9 @@
 # 13 Implementation Plan
 
+## Status
+- T1–T13 selesai; production live di https://ecosort-taupe.vercel.app.
+- Sisa: T14 deliverables (proposal, video, docs final) — owner Radit + Habibi.
+
 ## Global constraints
 - Next.js 16 App Router, TS strict, Node ≥20.
 - Supabase server-only (service role). RLS semua tabel.
