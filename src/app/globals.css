@@ -76,6 +76,10 @@ body::before {
   color: var(--on-secondary-container);
 }
 
+.leaflet-tile-pane {
+  filter: grayscale(0.5) saturate(0.75) contrast(1.03) brightness(1.02);
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
