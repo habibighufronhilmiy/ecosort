@@ -31,10 +31,24 @@ export async function GET() {
     check('groq', groq),
   ]);
 
+  let groqModels: string[] = [];
+  if (env.GROQ_API_KEY) {
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/models', {
+        headers: { Authorization: `Bearer ${env.GROQ_API_KEY}` },
+      });
+      const json = (await res.json()) as { data?: Array<{ id: string }> };
+      groqModels = (json.data ?? []).map((m) => m.id).slice(0, 50);
+    } catch {
+      groqModels = [];
+    }
+  }
+
   return NextResponse.json({
     geminiKeyLength: env.GEMINI_API_KEY.length,
     groqKeyLength: env.GROQ_API_KEY.length,
     gemini: g,
     groq: q,
+    groqModels,
   });
 }
