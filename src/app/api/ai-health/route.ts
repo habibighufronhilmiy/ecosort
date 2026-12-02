@@ -18,6 +18,31 @@ async function check(name: string, model: LanguageModel | null) {
   }
 }
 
+const TINY_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+X3oAAAAASUVORK5CYII=';
+
+async function checkVision(name: string, model: LanguageModel | null) {
+  if (!model) return { name, ok: false, error: 'missing key' };
+  try {
+    const { text } = await generateText({
+      model,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'file', data: TINY_PNG, mediaType: 'image/png' },
+            { type: 'text', text: 'Reply with exactly: OK' },
+          ],
+        },
+      ],
+    });
+    return { name, ok: true, text: text.trim().slice(0, 40) };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    return { name, ok: false, error: message.slice(0, 300) };
+  }
+}
+
 export async function GET() {
   const gemini = env.GEMINI_API_KEY
     ? createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY })('gemini-3.8-flash')
@@ -60,11 +85,22 @@ export async function GET() {
     }
   }
 
+  let vision: Array<{ name: string; ok: boolean; text?: string; error?: string }> = [];
+  if (env.GEMINI_API_KEY) {
+    const provider = createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY });
+    vision = await Promise.all(
+      ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'].map((id) =>
+        checkVision(id, provider(id))
+      )
+    );
+  }
+
   return NextResponse.json({
     geminiKeyLength: env.GEMINI_API_KEY.length,
     groqKeyLength: env.GROQ_API_KEY.length,
     gemini: g,
     groq: q,
+    vision,
     geminiModels,
     groqModels,
   });
