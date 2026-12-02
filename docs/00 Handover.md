@@ -1,41 +1,30 @@
 # 00 Handover
 
-## Status saat ini
-- Kerangka kerja detail selesai: `docs/00`–`docs/14`, plus `docs/plan.md`.
-- Aturan kerja AI: `AGENTS.md`, `CLAUDE.md`.
-- Next.js 16 (TS, Tailwind 4, ESLint) terpasang; node_modules ready.
-- Backend Habibi (T1–T5, T7, T10) selesai: Supabase clients, AI router, /api/classify, /api/scans, /api/drop-points, rate limit, image utils.
-- Data Radit: seed 5 drop point Indramayu terverifikasi (TPA Pecuk, Bank Sampah Induk Berlian, Bank Sampah Jambangan Jaya, Bank Sampah Bumi Indramayu Lestari, TPS 3R Desa Ilir). Sumber dan batas akurasi di `docs/12`. Dataset foto 60/kelas (360 total) via Wikimedia Commons.
-- Build & typecheck & tests lulus.
-- Dataset 60 foto (10/kelas) dari Wikimedia Commons + `CREDITS.md` + `scripts/fetch-dataset.mjs`; foto sengaja tidak di-commit (~14 MB), diunduh ulang lewat script. Sisa: kurasi foto (`collected` → `checked`).
-- Belum setup Supabase project & env; frontend (Rafli) belum.
+## Status saat ini (2 Desember 2026)
+- Semua fitur utama selesai dan live: https://ecosort-taupe.vercel.app
+- Backend/AI/deploy Habibi: selesai (Supabase, auth anonim, Gemini 3.5 Flash Lite -> 3.5 Flash -> fallback, scan, history, map, leaderboard, admin, upload).
+- Frontend Rafli: selesai (layout, landing, scan, history, map, leaderboard, admin, tentang).
+- Data/docs Radit: seed 5 drop point terverifikasi + artikel edukasi selesai.
+- Build, typecheck, 53 tests, lint 0 error; smoke production OK.
+- Sisa: proposal PDF, video demo, kurasi dataset/metrik, docs final, latihan presentasi.
 
 ## Keputusan
 - Tema: Lingkungan & Keberlanjutan (klasifikasi sampah AI).
-- AI: router Gemini → Groq → rule-based fallback (SiagaKU-style).
+- AI: Gemini 3.5 Flash Lite -> Gemini 3.5 Flash -> rule-based fallback. Groq tidak dipakai untuk vision (free tier tidak menyediakan model vision).
 - Auth: anonymous (tanpa login, tanpa PII).
 - Stack: Next.js 16, TS strict, Tailwind 4, shadcn/Base UI, Supabase, Vercel.
 - Struktur: feature-based (`src/features/*`).
 
 ## Risiko terbuka
-- Rate limit free tier Gemini/Groq.
-- Internet juri lemah saat demo.
-- Akurasi klasifikasi sampah.
-- Scope creep dalam 7 hari.
+- Kuota free tier Gemini.
+- Internet juri saat demo.
+- Akurasi dataset Commons vs foto HP warga.
+- Waktu tersisa untuk proposal/video.
 
-## Next steps (urut)
-1. Init Next.js 16 + dependencies + git (main/dev).
-2. Setup Supabase project + migrations + anonymous auth.
-3. Implement AI router + `/api/classify`.
-4. Scan page + result card + poin + riwayat.
-5. Peta drop point + admin CRUD.
-6. Leaderboard + koreksi opsional.
-7. Deploy staging → production + test incognito.
-8. Proposal PDF + video demo + latihan presentasi.
+## Next steps
+1. Radit: proposal PDF, video demo, kurasi dataset + metrik, docs final.
+2. Habibi: test admin dengan `ADMIN_TOKEN`, rapikan status PR, Q&A teknis.
+3. Semua: latihan presentasi 10 menit + Q&A 5 menit.
 
 ## Catatan sesi
-- 2026-12-01 (Radit, H1): dataset 60 foto (10/kelas) diunduh dari Wikimedia Commons via `scripts/fetch-dataset.mjs` — filter lisensi bebas + judul + dedupe; `CREDITS.md` dibuat dengan kredit per file; foto TIDAK di-commit (`.gitignore`, ~14 MB), diunduh ulang lewat script.
-- 2026-12-01 (Radit, H1): seed drop point dummy 10 baris + test; README setup + seed; branch `feature/drop-point-seed` (sudah merge ke `dev` lewat PR #1).
-- 2026-12-01 (Radit, H3/H4): seed dummy diganti 5 titik terverifikasi di branch `feature/drop-point-verified`. Bukti per titik + batas akurasi pin ada di `docs/12`; test `tests/data/drop-point-seed.test.ts` menjaga setiap baris `verified` punya sumber dan tidak ada klaim B3.
-- Kandidat TPS 3R (Lamarantarung, Linggajati, Arahan Kidul, Sukasari, Langut) belum masuk seed karena di berita DLH statusnya baru "diusulkan dibangun".
 - Update file ini di akhir setiap sesi yang mengubah state proyek. Commit dengan `docs: update handover`.
