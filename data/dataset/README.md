@@ -1,7 +1,9 @@
 # Dataset foto scan (H1)
 
-**Status: 60/60 terkumpul** (10 per kelas × 6 kelas), semua dari Wikimedia
-Commons, lisensi bebas terverifikasi. Kredit lengkap di `CREDITS.md`.
+**Status: 60/60 terkumpul, 52 `checked`, 8 `rejected`** (10 per kelas × 6 kelas,
+semua dari Wikimedia Commons, lisensi bebas terverifikasi). Kredit lengkap di
+`CREDITS.md`. Delapan foto yang tidak cocok dengan kelasnya dikeluarkan dari
+metrik, lihat bagian Progres.
 
 > Angka baku: **60 foto (10/kelas × 6 kelas)**. Angka ini sudah disamakan di
 > `docs/01`, `docs/05`, `docs/09`, `docs/11`, `docs/12`, `docs/plan.md`, dan
@@ -68,11 +70,35 @@ Kalau satu foto masuk dua kelas, **jangan dipakai**. Eval butuh ground truth tun
 
 ## Progres
 
-Kolom `status` di `manifest.csv`: `todo` → `collected` → `checked`.
+Kolom `status` di `manifest.csv`:
 
-Semua 60 baris saat ini `collected` (belum dikurasi manual per foto).
-Naikkan ke `checked` setelah ada yang memeriksa satu per satu bahwa isi foto
-cocok dengan kelasnya — langkah ini belum dilakukan.
+- `todo` belum diunduh
+- `collected` sudah diunduh, belum diperiksa
+- `checked` sudah diperiksa dan isinya cocok dengan kelas
+- `rejected` sudah diperiksa tetapi isinya tidak cocok, tidak dipakai untuk metrik
+
+Hasil kurasi 2 Desember 2026: **52 `checked`, 8 `rejected`**. Foto yang ditolak
+tidak diganti, hanya dikeluarkan dari evaluasi, sehingga metrik dihitung pada 52
+foto (masih di dalam rentang 50-60).
+
+| File | Alasan ditolak |
+|---|---|
+| `organic/06.jpg` | Foto dispenser food waste, tidak ada sampah yang terlihat |
+| `organic/07.jpg` | Makanan utuh dalam acara, bukan limbah makanan |
+| `plastic/06.jpg` | Tempat sampah plastik/kaleng, bukan sampah plastik |
+| `paper/07.jpg` | Limbah busa dari pabrik kertas, bukan kertas |
+| `paper/10.jpg` | Lemari sampah kertas kosong |
+| `glass/01.jpg` | Kontainer bottle bank, bukan kaca |
+| `glass/05.jpg` | Kontainer bottle bank, bukan kaca |
+| `glass/10.jpg` | Tangga dengan pecahan kaca yang hampir tidak terlihat |
+
+Evaluasi model dijalankan dengan `node scripts/eval-dataset.mjs`. Script hanya
+memakai baris `checked`, mengirim gambar ke `/api/classify`, dan menyimpan
+confusion matrix ke `data/dataset/eval-<tanggal>.json`.
+
+Hasil 2 Desember 2026: **51/52 benar (98,1%)**, 0 fallback. Laporan lengkap dan
+batas evaluasi ada di `docs/16 Evaluasi Model.md`; hasil mentah di
+`data/dataset/eval-2026-12-02.json`.
 
 Cek duplikat:
 ```powershell

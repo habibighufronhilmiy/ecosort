@@ -41,7 +41,7 @@ A: Data terverifikasi lebih penting daripada banyak tapi palsu. Titik berasal da
 A: Vercel serverless + Supabase. Bottleneck: rate limit API AI dan kuota free tier. Solusi: cache hash gambar, queue, provider fallback, upgrade plan.
 
 **Q: Bagaimana akurasi diukur?**
-A: Dataset 60 foto (10/kelas) dari Wikimedia Commons; dihitung accuracy + confusion matrix. Batas: foto Commons bukan foto HP warga, jadi akurasi lapangan bisa berbeda.
+A: Dataset 60 foto (10/kelas) dari Wikimedia Commons; 52 lolos kurasi, 8 ditolak. Evaluasi pada 52 foto menghasilkan 51 benar (98,1%), 0 fallback. Batas: foto Commons bukan foto HP warga, jadi akurasi lapangan bisa berbeda. Detail di `docs/16`.
 
 **Q: Apa bedanya dengan aplikasi bank sampah biasa?**
 A: Fokus pada klasifikasi otomatis + panduan pembuangan + peta drop point + gamifikasi poin, bukan hanya pencatatan tabungan sampah.
@@ -53,8 +53,10 @@ A: Model on-device (TF.js), dataset foto warga, integrasi bank sampah, reward UM
 A: Kualitas data drop point dan akurasi model pada foto dunia nyata. Kami memilih validasi data dan transparansi batas.
 
 ## Angka yang boleh diklaim
-- 53 tests lulus.
+- 57 tests lulus.
 - 5 drop point terverifikasi.
 - 3 artikel edukasi.
+- 52 foto dataset `checked`, 8 `rejected`.
+- Akurasi 51/52 (98,1%) pada dataset Commons, bukan foto lapangan.
 - Build & typecheck bersih.
-- Jangan klaim akurasi model sebelum kurasi dataset selesai.
+- Jangan klaim akurasi lapangan atau akurasi per-kelas di luar `docs/16`.

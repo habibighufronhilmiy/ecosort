@@ -1,0 +1,520 @@
+{
+  "generatedAt": "2026-12-02T12:39:08.939Z",
+  "baseUrl": "https://ecosort-taupe.vercel.app",
+  "dataset": {
+    "total": 60,
+    "checked": 52,
+    "rejected": 8,
+    "evaluated": 52,
+    "errors": 0
+  },
+  "fallbacks": 0,
+  "modelEvaluated": 52,
+  "modelAccuracy": 0.9807692307692307,
+  "overallAccuracy": 0.9807692307692307,
+  "perClass": {
+    "organic": {
+      "total": 8,
+      "correct": 8,
+      "recall": 1
+    },
+    "plastic": {
+      "total": 9,
+      "correct": 9,
+      "recall": 1
+    },
+    "paper": {
+      "total": 8,
+      "correct": 8,
+      "recall": 1
+    },
+    "metal": {
+      "total": 10,
+      "correct": 10,
+      "recall": 1
+    },
+    "glass": {
+      "total": 7,
+      "correct": 7,
+      "recall": 1
+    },
+    "hazardous": {
+      "total": 10,
+      "correct": 9,
+      "recall": 0.9
+    }
+  },
+  "confusion": {
+    "organic": {
+      "organic": 8
+    },
+    "plastic": {
+      "plastic": 9
+    },
+    "paper": {
+      "paper": 8
+    },
+    "metal": {
+      "metal": 10
+    },
+    "glass": {
+      "glass": 7
+    },
+    "hazardous": {
+      "hazardous": 9,
+      "glass": 1
+    }
+  },
+  "rejectedFiles": [
+    {
+      "file": "organic/06.jpg",
+      "actual": "organic"
+    },
+    {
+      "file": "organic/07.jpg",
+      "actual": "organic"
+    },
+    {
+      "file": "plastic/06.jpg",
+      "actual": "plastic"
+    },
+    {
+      "file": "paper/07.jpg",
+      "actual": "paper"
+    },
+    {
+      "file": "paper/10.jpg",
+      "actual": "paper"
+    },
+    {
+      "file": "glass/01.jpg",
+      "actual": "glass"
+    },
+    {
+      "file": "glass/05.jpg",
+      "actual": "glass"
+    },
+    {
+      "file": "glass/10.jpg",
+      "actual": "glass"
+    }
+  ],
+  "results": [
+    {
+      "file": "organic/01.jpg",
+      "actual": "organic",
+      "predicted": "organic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "organic/02.jpg",
+      "actual": "organic",
+      "predicted": "organic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "organic/03.jpg",
+      "actual": "organic",
+      "predicted": "organic",
+      "confidence": 0.85,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "organic/04.jpg",
+      "actual": "organic",
+      "predicted": "organic",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "organic/05.jpg",
+      "actual": "organic",
+      "predicted": "organic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "organic/08.jpg",
+      "actual": "organic",
+      "predicted": "organic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "organic/09.jpg",
+      "actual": "organic",
+      "predicted": "organic",
+      "confidence": 0.85,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "organic/10.jpg",
+      "actual": "organic",
+      "predicted": "organic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "plastic/01.jpg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "plastic/02.jpg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "plastic/03.jpg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "plastic/04.jpg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "plastic/05.jpg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "plastic/07.jpg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "plastic/08.jpg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "plastic/09.jpg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "plastic/10.jpg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "paper/01.jpg",
+      "actual": "paper",
+      "predicted": "paper",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "paper/02.jpg",
+      "actual": "paper",
+      "predicted": "paper",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "paper/03.jpg",
+      "actual": "paper",
+      "predicted": "paper",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "paper/04.jpg",
+      "actual": "paper",
+      "predicted": "paper",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "paper/05.jpg",
+      "actual": "paper",
+      "predicted": "paper",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "paper/06.jpg",
+      "actual": "paper",
+      "predicted": "paper",
+      "confidence": 0.85,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "paper/08.jpg",
+      "actual": "paper",
+      "predicted": "paper",
+      "confidence": 0.98,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "paper/09.jpg",
+      "actual": "paper",
+      "predicted": "paper",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/01.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/02.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.85,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/03.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/04.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/05.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/06.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/07.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/08.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.98,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/09.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "metal/10.jpg",
+      "actual": "metal",
+      "predicted": "metal",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "glass/02.jpg",
+      "actual": "glass",
+      "predicted": "glass",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "glass/03.jpg",
+      "actual": "glass",
+      "predicted": "glass",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "glass/04.jpg",
+      "actual": "glass",
+      "predicted": "glass",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "glass/06.jpg",
+      "actual": "glass",
+      "predicted": "glass",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "glass/07.jpg",
+      "actual": "glass",
+      "predicted": "glass",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "glass/08.jpg",
+      "actual": "glass",
+      "predicted": "glass",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "glass/09.jpg",
+      "actual": "glass",
+      "predicted": "glass",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "hazardous/01.jpg",
+      "actual": "hazardous",
+      "predicted": "hazardous",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "hazardous/02.jpg",
+      "actual": "hazardous",
+      "predicted": "hazardous",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "hazardous/03.jpg",
+      "actual": "hazardous",
+      "predicted": "hazardous",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "hazardous/04.jpg",
+      "actual": "hazardous",
+      "predicted": "hazardous",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "hazardous/05.jpg",
+      "actual": "hazardous",
+      "predicted": "hazardous",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "hazardous/06.jpg",
+      "actual": "hazardous",
+      "predicted": "hazardous",
+      "confidence": 0.99,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "hazardous/07.jpg",
+      "actual": "hazardous",
+      "predicted": "hazardous",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "hazardous/08.jpg",
+      "actual": "hazardous",
+      "predicted": "hazardous",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    },
+    {
+      "file": "hazardous/09.jpg",
+      "actual": "hazardous",
+      "predicted": "glass",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": false
+    },
+    {
+      "file": "hazardous/10.jpg",
+      "actual": "hazardous",
+      "predicted": "hazardous",
+      "confidence": 0.95,
+      "source": "gemini",
+      "correct": true
+    }
+  ]
+}

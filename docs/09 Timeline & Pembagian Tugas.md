@@ -29,11 +29,12 @@ Tambahkan:
 - Sumber drop point (DLH Indramayu, OSM) dan batas `verified`.
 - Screenshot produk.
 
-### 2. Kurasi dataset (untuk metrik)
-- Dataset 60 foto (10/kelas x 6 kelas) status `collected`.
-- Periksa satu per satu apakah isi foto cocok dengan kelas.
-- Hitung akurasi pada 50-60 foto, simpan confusion matrix.
-- Laporkan angka apa adanya; jangan mengklaim lebih dari hasil.
+### 2. Kurasi dataset (untuk metrik) *(selesai)*
+- Dataset 60 foto (10/kelas x 6 kelas): **52 `checked`, 8 `rejected`**. Alasan
+  penolakan ada di `data/dataset/README.md`.
+- Akurasi diukur pada 52 foto: **51/52 benar (98,1%)**, 0 fallback.
+- Confusion matrix dan batas evaluasi ada di `docs/16 Evaluasi Model.md`.
+- Angka wajib dilaporkan apa adanya: ini dataset Commons, bukan foto HP warga.
 
 ### 3. Video demo (wajib lomba)
 - Screen record 3-5 menit, YouTube **unlisted**.
