@@ -43,10 +43,10 @@ async function tryProvider(
 
 export async function classifyImage(base64: string): Promise<Classification & { source: string }> {
   const geminiModel = env.GEMINI_API_KEY
-    ? createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY })('gemini-2.0-flash')
+    ? createGoogleGenerativeAI({ apiKey: env.GEMINI_API_KEY })('gemini-3.8-flash')
     : null;
   const groqModel = env.GROQ_API_KEY
-    ? createGroq({ apiKey: env.GROQ_API_KEY })('llama-3.2-90b-vision-preview')
+    ? createGroq({ apiKey: env.GROQ_API_KEY })('meta-llama/llama-4-scout-17b-16e-instruct')
     : null;
 
   if (geminiModel) {
