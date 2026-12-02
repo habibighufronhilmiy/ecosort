@@ -4,7 +4,9 @@
 
 - Tanggal: 2 Desember 2026
 - Endpoint: `https://ecosort-taupe.vercel.app/api/classify`
-- Model: Gemini 3.5 Flash Lite, fallback ke Gemini 3.5 Flash
+- Model: Gemini lewat router (`gemini-3.5-flash-lite` lalu `gemini-3.5-flash`).
+  Respons hanya mencatat `source = gemini`, jadi laporan ini tidak mengklaim
+  model mana yang menjawab tiap foto.
 - Dataset evaluasi: **52 foto** Commons yang lolos kurasi (8 foto ditolak)
 - Hasil: **51/52 benar, akurasi 98,1%**
 - Fallback: **0** (semua prediksi berasal dari Gemini)
