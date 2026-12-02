@@ -56,6 +56,22 @@ describe('map drop point utilities and schemas', () => {
     expect(filtered).toHaveLength(PREVIEW_SEED_DROP_POINTS.length);
   });
 
+  it('matches address text together with a waste type filter', () => {
+    const matches = filterAndSortDropPoints(PREVIEW_SEED_DROP_POINTS, {
+      wasteType: 'glass',
+      query: 'rawadalem',
+      userLocation: null,
+    });
+    expect(matches.map((p) => p.name)).toEqual(['Bank Sampah Bumi Indramayu Lestari']);
+
+    const noMatches = filterAndSortDropPoints(PREVIEW_SEED_DROP_POINTS, {
+      wasteType: 'organic',
+      query: 'rawadalem',
+      userLocation: null,
+    });
+    expect(noMatches).toHaveLength(0);
+  });
+
   it('coerces numeric lat/lng strings in DropPointsListResponseSchema', () => {
     const parsed = DropPointsListResponseSchema.parse({
       items: [
