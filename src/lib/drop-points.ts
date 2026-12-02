@@ -16,24 +16,56 @@ export const DropPointsListResponseSchema = z.object({
 
 export type DropPoint = z.infer<typeof DropPointSchema>;
 
-/** Fallback seed drop points matching supabase/migrations/0001_init.sql for unconfigured local preview. */
+/**
+ * Fallback drop points for an unconfigured local preview (no Supabase env).
+ * Mirrors supabase/seed/0001_drop_points.sql; tests/lib/drop-points.test.ts
+ * fails when the two drift apart. Never add placeholder rows here: the seed
+ * deletes them, so the preview must not claim facilities that do not exist.
+ */
 export const PREVIEW_SEED_DROP_POINTS: DropPoint[] = [
   {
-    id: 'seed-tps-3r-indramayu',
-    name: 'TPS 3R Indramayu',
-    lat: -6.3264,
-    lng: 108.3249,
-    accepted_types: ['organic', 'plastic', 'paper'],
-    address: 'Kabupaten Indramayu, Jawa Barat',
+    id: 'seed-tpa-pecuk',
+    name: 'TPA Pecuk',
+    lat: -6.339987,
+    lng: 108.300092,
+    accepted_types: ['organic', 'plastic', 'paper', 'metal', 'glass'],
+    address: 'Desa Pecuk, Kecamatan Sindang, Kabupaten Indramayu',
     verified: true,
   },
   {
-    id: 'seed-bank-sampah-sejahtera',
-    name: 'Bank Sampah Sejahtera',
-    lat: -6.33,
-    lng: 108.32,
-    accepted_types: ['plastic', 'paper', 'metal'],
-    address: 'Indramayu Kota, Jawa Barat',
+    id: 'seed-bank-sampah-induk-berlian',
+    name: 'Bank Sampah Induk Berlian',
+    lat: -6.321127,
+    lng: 108.318755,
+    accepted_types: ['plastic', 'paper', 'metal', 'glass'],
+    address: 'Jl. Mayor Dasuki No. 1, Penganjang, Kecamatan Sindang, Kabupaten Indramayu',
+    verified: true,
+  },
+  {
+    id: 'seed-bank-sampah-jambangan-jaya',
+    name: 'Bank Sampah Jambangan Jaya',
+    lat: -6.330961,
+    lng: 108.323541,
+    accepted_types: ['plastic', 'paper', 'metal', 'glass'],
+    address: 'Kelurahan Lemahabang, Kecamatan Indramayu, Kabupaten Indramayu',
+    verified: true,
+  },
+  {
+    id: 'seed-bank-sampah-bumi-indramayu-lestari',
+    name: 'Bank Sampah Bumi Indramayu Lestari',
+    lat: -6.373557,
+    lng: 108.365472,
+    accepted_types: ['plastic', 'paper', 'metal', 'glass'],
+    address: 'Penimbangan bergilir, Desa Rawadalem, Kecamatan Balongan, Kabupaten Indramayu',
+    verified: true,
+  },
+  {
+    id: 'seed-tps-3r-desa-ilir',
+    name: 'TPS 3R Desa Ilir',
+    lat: -6.353795,
+    lng: 108.102463,
+    accepted_types: ['organic', 'plastic', 'paper'],
+    address: 'Desa Ilir, Kecamatan Kandanghaur, Kabupaten Indramayu',
     verified: true,
   },
 ];

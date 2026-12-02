@@ -60,6 +60,11 @@
   sudah menambah titik lewat `/admin/drop-points`, jumlahnya jadi 5 + N: baris
   admin tidak ikut terhapus karena `verified = true` dengan nama asli, tidak
   cocok aturan cleanup.
+- Preview tanpa Supabase memakai `PREVIEW_SEED_DROP_POINTS` di
+  `src/lib/drop-points.ts`. Isinya **harus sama** dengan 5 baris seed (nama,
+  koordinat, jenis, alamat, `verified`); `tests/lib/drop-points.test.ts` gagal
+  kalau keduanya berbeda. Jangan menaruh placeholder di preview, karena seed
+  menghapusnya dari database dan peta akan kembali mengklaim titik yang tidak ada.
 - Anonymous profile dibuat on first scan.
 ## Catatan implementasi
 - Aktifkan Anonymous Sign-Ins di Supabase Dashboard (Authentication → Providers → Anonymous).

@@ -28,3 +28,4 @@
 
 ## Catatan sesi
 - Update file ini di akhir setiap sesi yang mengubah state proyek. Commit dengan `docs: update handover`.
+- 2026-12-02 (Radit, H4): validasi data & uji peta. Fallback preview `/map` tanpa Supabase sebelumnya memakai 2 titik placeholder yang sudah dihapus seed (`TPS 3R Indramayu`, `Bank Sampah Sejahtera`). Preview sekarang memakai 5 titik terverifikasi; `tests/lib/drop-points.test.ts` memastikan preview sama dengan `supabase/seed/0001_drop_points.sql` (nama, koordinat, jenis, alamat, `verified`), dan test filter/urut peta ikut memakai data asli. Branch `fix/drop-point-preview-data`.

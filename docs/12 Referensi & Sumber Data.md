@@ -59,6 +59,17 @@ dari migration justru `verified = true` sehingga hanya bisa ditangkap lewat nama
 Baris yang dibuat admin lewat `/admin/drop-points` aman karena `verified = true`
 dengan nama asli.
 
+## Audit data & peta (2 Desember 2026)
+
+- `GET https://ecosort-taupe.vercel.app/api/drop-points` mengembalikan **5 baris**,
+  semuanya `verified = true`, dan tidak ada placeholder lama.
+- Nama, koordinat, `accepted_types`, dan alamat kelima baris sama dengan seed dan
+  preview lokal. Tidak ada baris yang mengklaim B3.
+- `GET /map` mengembalikan 200. Uji unit filter/urut peta mencakup pencarian nama,
+  pencarian alamat, filter jenis sampah, filter `verified`, dan urutan jarak.
+- Batas yang sama seperti di atas tetap berlaku: pin akurat sampai desa/jalan,
+  bukan pintu masuk, dan data ini belum disurvei langsung ke lokasi.
+
 ## Library & aset
 - Next.js, React, Tailwind CSS, shadcn/ui, Base UI.
 - Supabase JS, Leaflet, Vercel AI SDK.
