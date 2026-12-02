@@ -3,7 +3,7 @@
 ## Global constraints
 - Next.js 16 App Router, TS strict, Node ≥20.
 - Supabase server-only (service role). RLS semua tabel.
-- AI model ids dari env. Provider order gemini → groq → fallback.
+- AI model ids dari env. Provider order: gemini-3.5-flash-lite -> gemini-3.5-flash -> fallback.
 - No login, no PII.
 - API error format standar.
 - Tests first untuk logic (Vitest).

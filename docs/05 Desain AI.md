@@ -1,7 +1,9 @@
 # 05 Desain AI
 
 ## Provider order (image)
-Gemini Vision → Groq → rule-based fallback.
+Gemini `gemini-3.5-flash-lite` → `gemini-3.5-flash` → rule-based fallback.
+
+Catatan: Groq tidak dipakai untuk klasifikasi gambar karena akun free tier tidak menyediakan model vision. Groq tetap bisa dipakai untuk fitur teks di masa depan.
 
 ## Perpindahan provider
 - 429 (quota), 5xx, timeout, output tidak valid (Zod fail).

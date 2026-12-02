@@ -4,7 +4,7 @@
 - Browser (Next.js client components): scan UI, peta, leaderboard.
 - Server (Next.js route handlers): validasi Zod, rate limit, AI router, Supabase service role.
 - Supabase Postgres: profiles, scans, scan_feedback, drop_points.
-- AI: Gemini Vision → Groq → rule-based fallback.
+- AI: Gemini 3.5 Flash Lite -> Gemini 3.5 Flash -> rule-based fallback.
 - Peta: Leaflet + OpenStreetMap (client).
 
 ## Alur request: Scan
@@ -12,7 +12,7 @@
 2. POST /api/classify { imageBase64 }.
 3. Server validasi Zod + rate limit.
 4. Cek cache (hash gambar).
-5. AI router: Gemini → (fallback) Groq → (fallback) rule-based.
+5. AI router: Gemini 3.5 Flash Lite -> (fallback) Gemini 3.5 Flash -> (fallback) rule-based.
 6. Validasi output Zod; simpan cache.
 7. Return { predicted_class, confidence, advice, source }.
 8. Client tampilkan result + poin (POST /api/scans).

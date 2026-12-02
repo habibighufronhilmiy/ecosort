@@ -2,7 +2,7 @@
 
 Guide for anyone (human or AI agent) working in this repo.
 
-EcoSort AI is a waste-classification web app (Lingkungan & Keberlanjutan) for IT Competition 2026 (Web Development). Next.js 16 monolith on Vercel with Supabase (Postgres) and an AI router (Gemini → Groq → rule-based fallback).
+EcoSort AI is a waste-classification web app (Lingkungan & Keberlanjutan) for IT Competition 2026 (Web Development). Next.js 16 monolith on Vercel with Supabase (Postgres) and an AI router (Gemini model chain -> rule-based fallback).
 
 ## 1. Read the docs first
 
@@ -61,7 +61,7 @@ Hard rules (AI agents MUST follow):
 
 - Next.js 16 App Router, TypeScript `strict: true`, Node ≥ 20.
 - Supabase accessed **server-side only** (service role, `import 'server-only'`). RLS on every table.
-- AI model ids **always from env**. Provider order: gemini → groq → rule-based. Switch on 429/5xx/timeout/invalid output; never on safety block. Every AI feature has a non-AI fallback.
+- AI model ids **always from env**. Provider order: gemini-3.5-flash-lite -> gemini-3.5-flash -> rule-based. Groq is optional for text only. Switch on 429/5xx/timeout/invalid output; never on safety block. Every AI feature has a non-AI fallback.
 - No login. No name/address/phone fields in forms (anonymous auth only).
 - API error format: `{ "error": { "code": "...", "message": "..." } }` with code `INVALID_INPUT|UNAUTHORIZED|NOT_FOUND|RATE_LIMITED|UPSTREAM_FAILED|INTERNAL`.
 - Never commit secrets. Only `.env.example` tracked.
