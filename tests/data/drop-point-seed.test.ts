@@ -19,6 +19,7 @@ type SeedRow = {
   name: string;
   lat: number;
   lng: number;
+  kind: string;
   types: string[];
   address: string;
   verified: boolean;
@@ -27,7 +28,7 @@ type SeedRow = {
 };
 
 const ROW_RE =
-  /\('([^']+)',\s*(-?[\d.]+)::numeric,\s*(-?[\d.]+)::numeric,\s*array\[([^\]]*)\]::text\[\],\s*'([^']+)',\s*(true|false)\)/g;
+  /\('([^']+)',\s*(-?[\d.]+)::numeric,\s*(-?[\d.]+)::numeric,\s*'([^']+)',\s*array\[([^\]]*)\]::text\[\],\s*'([^']+)',\s*(true|false)\)/g;
 
 function parseRows(): SeedRow[] {
   const rows: SeedRow[] = [];
@@ -49,9 +50,10 @@ function parseRows(): SeedRow[] {
       name: m[1],
       lat: Number(m[2]),
       lng: Number(m[3]),
-      types: Array.from(m[4].matchAll(/'([^']+)'/g)).map((t) => t[1]),
-      address: m[5],
-      verified: m[6] === 'true',
+      kind: m[4],
+      types: Array.from(m[5].matchAll(/'([^']+)'/g)).map((t) => t[1]),
+      address: m[6],
+      verified: m[7] === 'true',
       evidence: block.join('\n'),
     });
   }
@@ -151,9 +153,23 @@ describe('drop point seed', () => {
     }
   });
 
-  it('gives every row at least one accepted type', () => {
+  it('gives every row at least one accepted type unless it is a reference pin', () => {
     for (const row of rows) {
+      if (row.kind === 'reference') {
+        expect(row.types, `${row.name} is a reference pin but claims accepted types`).toHaveLength(
+          0,
+        );
+        continue;
+      }
       expect(row.types.length, `${row.name} accepts nothing`).toBeGreaterThan(0);
+    }
+  });
+
+  it('marks every row with a known kind', () => {
+    for (const row of rows) {
+      expect(['collection_point', 'reference'], `${row.name} kind "${row.kind}"`).toContain(
+        row.kind,
+      );
     }
   });
 

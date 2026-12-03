@@ -12,6 +12,7 @@ type CsvRow = {
   name: string;
   lat: number;
   lng: number;
+  kind: string;
   types: string[];
   address: string;
   sourceUrl: string;
@@ -58,12 +59,13 @@ function parseCsv(text: string): CsvRow[] {
   }
 
   const [header, ...records] = rows.filter((r) => r.length > 1);
-  expect(header.join(',')).toBe('name,lat,lng,types,address,source_url,evidence');
+  expect(header.join(',')).toBe('name,lat,lng,kind,types,address,source_url,evidence');
 
-  return records.map(([name, lat, lng, types, address, sourceUrl, evidence]) => ({
+  return records.map(([name, lat, lng, kind, types, address, sourceUrl, evidence]) => ({
     name: name.trim(),
     lat: Number(lat),
     lng: Number(lng),
+    kind: kind.trim(),
     types: types.split('|').map((t) => t.trim()).filter(Boolean),
     address: address.trim(),
     sourceUrl: (sourceUrl ?? '').trim(),
@@ -114,12 +116,46 @@ describe('national drop point source file', () => {
 
   it('uses known classes and never claims hazardous intake', () => {
     for (const row of csvRows) {
-      expect(row.types.length, `${row.name} accepts nothing`).toBeGreaterThan(0);
       for (const type of row.types) {
         expect(VALID_CLASSES, `${row.name} has unknown class "${type}"`).toContain(type);
       }
       expect(row.types, `${row.name} claims hazardous waste`).not.toContain('hazardous');
     }
+  });
+
+  it('separates resident drop-offs from landfill reference pins', () => {
+    for (const row of csvRows) {
+      expect(['collection_point', 'reference'], `${row.name} kind "${row.kind}"`).toContain(
+        row.kind,
+      );
+    }
+
+    const collectionPoints = csvRows.filter((row) => row.kind === 'collection_point');
+    expect(collectionPoints.length, 'need at least one real drop-off point').toBeGreaterThan(0);
+  });
+
+  it('does not claim accepted types for landfill reference pins', () => {
+    // A TPA cannot be walked up to by a resident. Listing plastic there sends
+    // users to a gate that turns them away, so the array must stay empty.
+    for (const row of csvRows) {
+      if (row.kind !== 'reference') continue;
+      expect(row.types, `${row.name} is a reference pin but claims accepted types`).toHaveLength(
+        0,
+      );
+    }
+  });
+
+  it('gives every resident drop-off point at least one accepted type', () => {
+    for (const row of csvRows) {
+      if (row.kind !== 'collection_point') continue;
+      expect(row.types.length, `${row.name} accepts nothing`).toBeGreaterThan(0);
+    }
+  });
+
+  it('drops the TPA that officially closed', () => {
+    // TPA Piyungan was closed permanently in March 2024 and again scheduled for
+    // a full stop in Jan 2026. Pinning it as a facility would mislead users.
+    expect(csvRows.map((row) => row.name)).not.toContain('TPA Piyungan');
   });
 
   it('gives every row evidence a reviewer can open', () => {
@@ -154,27 +190,29 @@ describe('national drop point source file', () => {
 
 describe('generated seed stays in sync with the source file', () => {
   const ROW_RE =
-    /\('([^']+)',\s*(-?[\d.]+)::numeric,\s*(-?[\d.]+)::numeric,\s*array\[([^\]]*)\]::text\[\],\s*'([^']+)',\s*(true|false)\)/g;
+    /\('([^']+)',\s*(-?[\d.]+)::numeric,\s*(-?[\d.]+)::numeric,\s*'([^']+)',\s*array\[([^\]]*)\]::text\[\],\s*'([^']+)',\s*(true|false)\)/g;
 
   const sqlRows = Array.from(sql.matchAll(ROW_RE), (m) => ({
     name: m[1],
     lat: Number(m[2]),
     lng: Number(m[3]),
-    types: Array.from(m[4].matchAll(/'([^']+)'/g), (t) => t[1]),
-    address: m[5],
-    verified: m[6] === 'true',
+    kind: m[4],
+    types: Array.from(m[5].matchAll(/'([^']+)'/g), (t) => t[1]),
+    address: m[6],
+    verified: m[7] === 'true',
   }));
 
   it('contains exactly the CSV rows', () => {
     expect(sqlRows.map((r) => r.name)).toEqual(csvRows.map((r) => r.name));
   });
 
-  it('carries the same coordinates, types, and addresses as the CSV', () => {
+  it('carries the same coordinates, kind, types, and addresses as the CSV', () => {
     for (const row of csvRows) {
       const generated = sqlRows.find((r) => r.name === row.name);
       expect(generated, `${row.name} missing from seed`).toBeDefined();
       expect(generated?.lat, `${row.name} lat`).toBe(row.lat);
       expect(generated?.lng, `${row.name} lng`).toBe(row.lng);
+      expect(generated?.kind, `${row.name} kind`).toBe(row.kind);
       expect(generated?.types, `${row.name} types`).toEqual(row.types);
       expect(generated?.address, `${row.name} address`).toBe(row.address);
       expect(generated?.verified, `${row.name} verified`).toBe(true);
@@ -188,6 +226,7 @@ describe('generated seed stays in sync with the source file', () => {
       expect(preview, `${row.name} missing from PREVIEW_SEED_DROP_POINTS`).toBeDefined();
       expect(preview?.lat, `${row.name} lat`).toBe(row.lat);
       expect(preview?.lng, `${row.name} lng`).toBe(row.lng);
+      expect(preview?.kind, `${row.name} kind`).toBe(row.kind);
       expect(preview?.accepted_types, `${row.name} types`).toEqual(row.types);
       expect(preview?.address, `${row.name} address`).toBe(row.address);
       expect(preview?.verified, `${row.name} verified`).toBe(true);

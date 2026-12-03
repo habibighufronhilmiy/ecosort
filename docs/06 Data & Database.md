@@ -32,11 +32,15 @@
 - name text
 - lat numeric
 - lng numeric
+- kind text default 'collection_point' (`collection_point` | `reference`, migrasi `0002`)
 - accepted_types text[] (organic,plastic,paper,metal,glass,hazardous)
 - address text
 - verified bool default false
 - created_by text
 - created_at timestamptz
+
+Constraint dari `0002_drop_point_kind.sql`: `kind` harus salah satu dari dua nilai,
+dan baris `reference` tidak boleh punya `accepted_types`.
 
 ## RLS
 - profiles: user hanya row dengan anon_id = current (via header/cookie).
@@ -45,13 +49,15 @@
 - drop_points: read public; write admin (role claim).
 
 ## Seed
-- Source of truth: `data/drop-points/national.csv` (50 titik terverifikasi, 16 provinsi).
+- Source of truth: `data/drop-points/national.csv` (49 titik terverifikasi: 4 tempat
+  setor + 45 referensi TPA/TPST, 16 provinsi).
   Seed SQL dan `PREVIEW_SEED_DROP_POINTS` digenerate dari CSV oleh
   `scripts/build-drop-point-seed.mjs`; jangan edit dua file hasil generate langsung.
-- 5 titik Indramayu tetap dari sumber DLH (TPA Pecuk, Bank Sampah Induk Berlian,
-  Bank Sampah Jambangan Jaya, Bank Sampah Bumi Indramayu Lestari, TPS 3R Desa Ilir);
-  45 titik lain adalah TPA/TPST bernama dari OpenStreetMap. Sumber dan batas
-  akurasinya ada di `docs/12`. Semua `verified = true`.
+- 4 titik Indramayu ber-`kind = collection_point` dari sumber DLH (Bank Sampah Induk
+  Berlian, Bank Sampah Jambangan Jaya, Bank Sampah Bumi Indramayu Lestari, TPS 3R
+  Desa Ilir). TPA Pecuk dan 44 TPA/TPST lain ber-`kind = reference` dengan
+  `accepted_types` kosong: warga tidak bisa menyetor ke TPA, jadi pin itu bukan
+  tujuan setor. Sumber dan batas akurasinya ada di `docs/12`. Semua `verified = true`.
 - Seed idempotent (`where not exists` per nama), jadi aman dijalankan ulang.
 - Seed **membersihkan placeholder dulu** sebelum insert:
   `delete from public.drop_points where verified = false or name in (...)`. Ini
@@ -60,14 +66,14 @@
   H1 lama menyisipkan 10 baris dummy `verified = false`. Tanpa cleanup, peta
   mencampur keduanya dengan data terverifikasi.
 - Setelah seed dijalankan pada database bersih (migration + seed saja), tabel
-  `drop_points` berisi **tepat 50 baris**, semua `verified = true`. Kalau admin
-  sudah menambah titik lewat `/admin/drop-points`, jumlahnya jadi 50 + N: baris
+  `drop_points` berisi **tepat 49 baris**, semua `verified = true`. Kalau admin
+  sudah menambah titik lewat `/admin/drop-points`, jumlahnya jadi 49 + N: baris
   admin tidak ikut terhapus karena `verified = true` dengan nama asli, tidak
   cocok aturan cleanup.
 - Preview tanpa Supabase memakai `PREVIEW_SEED_DROP_POINTS` di
-  `src/lib/drop-points.ts`. Isinya **harus sama** dengan 50 baris seed (nama,
-  koordinat, jenis, alamat, `verified`); `tests/lib/drop-points.test.ts` dan
-  `tests/data/drop-point-national.test.ts` gagal kalau keduanya berbeda. Jangan
+  `src/lib/drop-points.ts`. Isinya **harus sama** dengan 49 baris seed (nama,
+  koordinat, `kind`, jenis, alamat, `verified`); `tests/lib/drop-points.test.ts`
+  dan `tests/data/drop-point-national.test.ts` gagal kalau keduanya berbeda. Jangan
   menaruh placeholder di preview, karena seed menghapusnya dari database dan peta
   akan kembali mengklaim titik yang tidak ada.
 - Anonymous profile dibuat on first scan.

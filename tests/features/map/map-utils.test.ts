@@ -12,11 +12,11 @@ describe('map drop point utilities and schemas', () => {
       query: '',
       userLocation: null,
     });
-    // The national set has several organic-accepting sites; every result must
-    // actually accept organic, and the Indramayu rows must stay in the list.
+    // Only collection points advertise accepted types, so every result must be
+    // a real drop-off that accepts organic.
     expect(onlyOrganic.length).toBeGreaterThan(0);
     expect(onlyOrganic.every((p) => p.accepted_types.includes('organic'))).toBe(true);
-    expect(onlyOrganic.map((p) => p.name)).toContain('TPA Pecuk');
+    expect(onlyOrganic.every((p) => p.kind === 'collection_point')).toBe(true);
     expect(onlyOrganic.map((p) => p.name)).toContain('TPS 3R Desa Ilir');
 
     const byName = filterAndSortDropPoints(PREVIEW_SEED_DROP_POINTS, {
@@ -27,11 +27,37 @@ describe('map drop point utilities and schemas', () => {
     expect(byName.map((p) => p.name)).toEqual(['Bank Sampah Induk Berlian']);
   });
 
+  it('keeps landfill pins out of the default drop-off view', () => {
+    // The audit rule: a TPA is a reference pin, not a place residents deposit
+    // waste. Asking for reference pins must return only those rows.
+    const collection = filterAndSortDropPoints(PREVIEW_SEED_DROP_POINTS, {
+      wasteType: 'all',
+      query: '',
+      userLocation: null,
+      kinds: ['collection_point'],
+    });
+    expect(collection.length).toBeGreaterThan(0);
+    expect(collection.every((p) => p.kind === 'collection_point')).toBe(true);
+    expect(collection.every((p) => p.accepted_types.length > 0)).toBe(true);
+
+    const reference = filterAndSortDropPoints(PREVIEW_SEED_DROP_POINTS, {
+      wasteType: 'all',
+      query: '',
+      userLocation: null,
+      kinds: ['reference'],
+    });
+    expect(reference.length).toBeGreaterThan(0);
+    expect(reference.every((p) => p.kind === 'reference')).toBe(true);
+    expect(reference.every((p) => p.accepted_types.length === 0)).toBe(true);
+    expect(reference.map((p) => p.name)).toContain('TPA Bantar Gebang');
+  });
+
   it('sorts nearest drop points first when userLocation is provided', () => {
     const sorted = filterAndSortDropPoints(PREVIEW_SEED_DROP_POINTS, {
       wasteType: 'all',
       query: '',
       userLocation: { lat: -6.3301, lng: 108.3201 },
+      kinds: ['collection_point'],
     });
     expect(sorted[0].name).toBe('Bank Sampah Jambangan Jaya');
     expect(sorted[0].distanceKm).not.toBeNull();
@@ -46,6 +72,7 @@ describe('map drop point utilities and schemas', () => {
         name: 'Titik Dummy',
         lat: -6.34,
         lng: 108.33,
+        kind: 'collection_point' as const,
         accepted_types: ['plastic'],
         address: 'Indramayu',
         verified: false,

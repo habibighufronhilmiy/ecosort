@@ -6,6 +6,7 @@ const PatchSchema = z.object({
   name: z.string().min(1).optional(),
   lat: z.number().optional(),
   lng: z.number().optional(),
+  kind: z.enum(['collection_point', 'reference']).optional(),
   accepted_types: z.array(z.string()).optional(),
   address: z.string().optional(),
   verified: z.boolean().optional(),

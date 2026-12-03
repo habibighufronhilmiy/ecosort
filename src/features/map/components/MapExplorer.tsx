@@ -25,7 +25,20 @@ import { formatDistance, type Coordinates } from '@/lib/geo';
 import { getWasteClassMeta, WASTE_CLASS_META, WASTE_CLASS_VALUES } from '@/lib/waste-classes';
 import { fetchDropPoints } from '@/features/map/map-api';
 import { filterAndSortDropPoints } from '@/features/map/map-utils';
-import type { DropPoint } from '@/features/map/types';
+import type { DropPoint, DropPointKind } from '@/features/map/types';
+
+const SCOPES: { value: DropPointKind; label: string; hint: string }[] = [
+  {
+    value: 'collection_point',
+    label: 'Tempat setor',
+    hint: 'Bank sampah dan TPS 3R tempat warga bisa menyerahkan sampah terpilah.',
+  },
+  {
+    value: 'reference',
+    label: 'Fasilitas referensi',
+    hint: 'TPA/TPST pengolahan sampah. Pin ini untuk konteks, bukan lokasi setor warga.',
+  },
+];
 
 const DropPointMap = dynamic(() => import('@/features/map/components/DropPointMap'), {
   ssr: false,
@@ -50,6 +63,7 @@ export function MapExplorer() {
   const [reloadNonce, setReloadNonce] = useState(0);
 
   const [wasteType, setWasteType] = useState<string>('all');
+  const [scope, setScope] = useState<DropPointKind>('collection_point');
   const [onlyVerified, setOnlyVerified] = useState(false);
   const [query, setQuery] = useState<string>('');
   const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
@@ -96,8 +110,9 @@ export function MapExplorer() {
         query,
         userLocation,
         onlyVerified,
+        kinds: [scope],
       }),
-    [points, wasteType, query, userLocation, onlyVerified]
+    [points, wasteType, query, userLocation, onlyVerified, scope]
   );
 
   const handleFindNearest = () => {
@@ -124,6 +139,7 @@ export function MapExplorer() {
           query,
           userLocation: coords,
           onlyVerified,
+          kinds: [scope],
         });
         if (sorted[0]) {
           setSelectedId(sorted[0].id);
@@ -231,6 +247,39 @@ export function MapExplorer() {
         </Button>
       </div>
 
+      {/* Scope: drop-off points vs landfill reference pins */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Jenis lokasi">
+          {SCOPES.map((item) => {
+            const isActive = scope === item.value;
+            const count = points.filter((point) => point.kind === item.value).length;
+            return (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => {
+                  setScope(item.value);
+                  setSelectedId(null);
+                }}
+                aria-pressed={isActive}
+                className={cn(
+                  'min-h-11 rounded-full border px-4 text-xs font-semibold transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  isActive
+                    ? 'border-primary bg-primary text-on-primary'
+                    : 'border-outline-variant bg-surface-lowest text-on-surface-variant hover:bg-surface-low'
+                )}
+              >
+                {item.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs text-on-surface-variant">
+          {SCOPES.find((item) => item.value === scope)?.hint}
+        </p>
+      </div>
+
       {/* Category Filter Pills */}
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter jenis sampah">
         <button
@@ -244,7 +293,7 @@ export function MapExplorer() {
               : 'border-outline-variant bg-surface-lowest text-on-surface-variant hover:bg-surface-low'
           )}
         >
-          Semua ({points.length})
+          Semua ({filteredPoints.length})
         </button>
         {WASTE_CLASS_VALUES.map((value) => {
           const meta = WASTE_CLASS_META[value];
@@ -346,14 +395,20 @@ export function MapExplorer() {
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant pt-3">
                       <div className="flex flex-wrap gap-1.5">
-                        {point.accepted_types.map((type) => {
-                          const meta = getWasteClassMeta(type);
-                          return (
-                            <Badge key={type} variant={meta.badgeVariant}>
-                              {meta.label}
-                            </Badge>
-                          );
-                        })}
+                        {point.accepted_types.length > 0 ? (
+                          point.accepted_types.map((type) => {
+                            const meta = getWasteClassMeta(type);
+                            return (
+                              <Badge key={type} variant={meta.badgeVariant}>
+                                {meta.label}
+                              </Badge>
+                            );
+                          })
+                        ) : (
+                          <span className="text-xs text-on-surface-variant">
+                            Titik referensi, bukan lokasi setor warga.
+                          </span>
+                        )}
                       </div>
 
                       <a

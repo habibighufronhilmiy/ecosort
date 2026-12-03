@@ -217,6 +217,7 @@ export function AdminDropPointsView() {
             name: parsed.data.name,
             lat: parsed.data.lat,
             lng: parsed.data.lng,
+            kind: 'collection_point',
             accepted_types: parsed.data.accepted_types,
             address: parsed.data.address ?? null,
             verified: true,
@@ -536,6 +537,11 @@ export function AdminDropPointsView() {
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-base font-semibold text-on-surface">{point.name}</h3>
+                      {point.kind === 'reference' ? (
+                        <Badge variant="warning" className="gap-1">
+                          <span>Fasilitas referensi</span>
+                        </Badge>
+                      ) : null}
                       {point.verified ? (
                         <Badge variant="default" className="gap-1">
                           <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -557,14 +563,20 @@ export function AdminDropPointsView() {
                     </div>
 
                     <div className="flex flex-wrap gap-1.5">
-                      {point.accepted_types.map((type) => {
-                        const meta = getWasteClassMeta(type);
-                        return (
-                          <Badge key={type} variant={meta.badgeVariant}>
-                            {meta.label}
-                          </Badge>
-                        );
-                      })}
+                      {point.accepted_types.length > 0 ? (
+                        point.accepted_types.map((type) => {
+                          const meta = getWasteClassMeta(type);
+                          return (
+                            <Badge key={type} variant={meta.badgeVariant}>
+                              {meta.label}
+                            </Badge>
+                          );
+                        })
+                      ) : (
+                        <span className="text-xs text-on-surface-variant">
+                          Tanpa kategori: titik referensi, bukan lokasi setor.
+                        </span>
+                      )}
                     </div>
                   </div>
 

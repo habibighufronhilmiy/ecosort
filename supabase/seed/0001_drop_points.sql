@@ -14,9 +14,14 @@
 -- surveyed the site, and it does NOT confirm opening hours or the exact gate.
 -- See docs/12 for the source table and the limits of this data.
 --
--- accepted_types is conservative: a TPA is listed as taking the dry recyclables
--- the app classifies, but no row claims B3 intake because no source confirms a
--- public B3 drop-off at these sites.
+-- kind separates what the pin is:
+--   collection_point = a bank sampah / TPS 3R that takes household waste.
+--   reference        = a TPA/TPST that processes waste; residents cannot hand
+--                      waste over there, so it carries no accepted_types.
+-- A reference row with accepted_types would tell users a landfill accepts their
+-- sorted plastic. No source says that, so those arrays stay empty.
+--
+-- No row claims B3 intake: no source confirms a public B3 drop-off at these sites.
 --
 -- Idempotent: re-running inserts only rows whose name is not present yet.
 
@@ -24,314 +29,357 @@ delete from public.drop_points
 where verified = false
    or name in ('TPS 3R Indramayu', 'Bank Sampah Sejahtera');
 
-insert into public.drop_points (name, lat, lng, accepted_types, address, verified)
-select v.name, v.lat, v.lng, v.accepted_types, v.address, v.verified
+insert into public.drop_points (name, lat, lng, kind, accepted_types, address, verified)
+select v.name, v.lat, v.lng, v.kind, v.accepted_types, v.address, v.verified
 from (values
   -- TPA Pecuk: DLH Indramayu news (fire report); OSM landuse=landfill. See docs/12.
   ('TPA Pecuk',
    -6.339987::numeric, 108.300092::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Pecuk, Kecamatan Sindang, Kabupaten Indramayu', true),
 
   -- Bank Sampah Induk Berlian: DLH Indramayu news 22 Jun 2026. Pin is the DLH office street; unit has no public pin.
   ('Bank Sampah Induk Berlian',
    -6.321127::numeric, 108.318755::numeric,
+   'collection_point',
    array['plastic','paper','metal','glass']::text[],
    'Jl. Mayor Dasuki No. 1, Penganjang, Kecamatan Sindang, Kabupaten Indramayu', true),
 
   -- Bank Sampah Jambangan Jaya: DLH Indramayu news Feb 2025 (HPSN). Dry recyclables, pays cash or savings.
   ('Bank Sampah Jambangan Jaya',
    -6.330961::numeric, 108.323541::numeric,
+   'collection_point',
    array['plastic','paper','metal','glass']::text[],
    'Kelurahan Lemahabang, Kecamatan Indramayu, Kabupaten Indramayu', true),
 
   -- Bank Sampah Bumi Indramayu Lestari: DLH Indramayu news 2 Sep 2026. Weigh-ins rotate, so there is no fixed site.
   ('Bank Sampah Bumi Indramayu Lestari',
    -6.373557::numeric, 108.365472::numeric,
+   'collection_point',
    array['plastic','paper','metal','glass']::text[],
    'Penimbangan bergilir, Desa Rawadalem, Kecamatan Balongan, Kabupaten Indramayu', true),
 
   -- TPS 3R Desa Ilir: DLH Indramayu news Feb 2025. Produces liquid compost, so organic belongs.
   ('TPS 3R Desa Ilir',
    -6.353795::numeric, 108.102463::numeric,
+   'collection_point',
    array['organic','plastic','paper']::text[],
    'Desa Ilir, Kecamatan Kandanghaur, Kabupaten Indramayu', true),
 
   -- TPA Bantar Gebang: OSM landuse=landfill. Regional TPA for Jakarta, Bekasi, Depok, Tangerang. https://www.openstreetmap.org/way/463512088
   ('TPA Bantar Gebang',
    -6.3495367::numeric, 106.9981295::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Ciketingudik, Kecamatan Bantar Gebang, Kota Bekasi, Jawa Barat', true),
 
   -- TPA Burangkeng: OSM landuse=landfill. https://www.openstreetmap.org/way/754939233
   ('TPA Burangkeng',
    -6.3495386::numeric, 107.0191794::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Burangkeng, Kabupaten Bekasi, Jawa Barat', true),
 
   -- TPA Sumur Batu: OSM landuse=landfill. https://www.openstreetmap.org/way/1300470312
   ('TPA Sumur Batu',
    -6.3452355::numeric, 107.0016174::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Sumurbatu, Kecamatan Bantar Gebang, Kota Bekasi, Jawa Barat', true),
 
   -- TPA Cipayung: OSM landuse=landfill. https://www.openstreetmap.org/way/511972557
   ('TPA Cipayung',
    -6.421493::numeric, 106.787792::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Cipayung, Kecamatan Cipayung, Kota Depok, Jawa Barat', true),
 
   -- TPA Cipeucang: OSM landuse=landfill. https://www.openstreetmap.org/way/699326324
   ('TPA Cipeucang',
    -6.325537::numeric, 106.6604629::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Serpong, Kecamatan Serpong, Kota Tangerang Selatan, Banten', true),
 
   -- TPA Rawa Kucing: OSM landuse=landfill. https://www.openstreetmap.org/way/512842357
   ('TPA Rawa Kucing',
    -6.1365705::numeric, 106.6182482::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Kedaung Wetan, Kecamatan Neglasari, Kota Tangerang, Banten', true),
 
   -- TPA Jatiwaringin: OSM landuse=landfill. https://www.openstreetmap.org/way/513328593
   ('TPA Jatiwaringin',
    -6.101841::numeric, 106.5438489::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Gintung, Kabupaten Tangerang, Banten', true),
 
   -- TPAS Cilowong: OSM landuse=landfill. https://www.openstreetmap.org/way/1226153893
   ('TPAS Cilowong',
    -6.138984::numeric, 106.0875567::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Cilowong, Kota Serang, Banten', true),
 
   -- TPST Kertamukti: OSM amenity=recycling tagged TPST. https://www.openstreetmap.org/node/12355750565
   ('TPST Kertamukti',
    -6.2274218::numeric, 107.1151868::numeric,
-   array['organic','plastic','paper']::text[],
+   'reference',
+   array[]::text[],
    'Desa Kertamukti, Kabupaten Bogor, Jawa Barat', true),
 
   -- TPPASR Lulut-Nambo: OSM landuse=landfill. Regional TPA (TPPASR). https://www.openstreetmap.org/way/1226205059
   ('TPPASR Lulut-Nambo',
    -6.4881831::numeric, 106.93731::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Nambo, Kabupaten Bogor, Jawa Barat', true),
 
   -- TPA Galuga: OSM landuse=landfill. Regional TPA for Bogor. https://www.openstreetmap.org/way/1285647554
   ('TPA Galuga',
    -6.5651971::numeric, 106.6440344::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Galuga, Kabupaten Bogor, Jawa Barat', true),
 
   -- TPA Sarimukti: OSM landuse=landfill. Regional TPA for Bandung Raya. https://www.openstreetmap.org/way/1188317859
   ('TPA Sarimukti',
    -6.8004622::numeric, 107.3483294::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Sarimukti, Kabupaten Bandung Barat, Jawa Barat', true),
 
   -- TPA Makmur Sadaya: OSM landuse=landfill, addr street Jl. TPA. https://www.openstreetmap.org/way/1568139623
   ('TPA Makmur Sadaya',
    -6.7289622::numeric, 108.2999647::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Buniwangi, Kecamatan Palasah, Kabupaten Majalengka, Jawa Barat', true),
 
   -- TPA Kopi Luhur: OSM landuse=landfill. https://www.openstreetmap.org/way/1478496545
   ('TPA Kopi Luhur',
    -6.7798489::numeric, 108.5461772::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Argasunya, Kecamatan Harjamukti, Kota Cirebon, Jawa Barat', true),
 
   -- TPA Cijeruk: OSM landuse=landfill. https://www.openstreetmap.org/way/1125828613
   ('TPA Cijeruk',
    -6.8725933::numeric, 107.8519611::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Cijeruk, Kabupaten Sumedang, Jawa Barat', true),
 
   -- TPA Sukabumi: OSM landuse=landfill. https://www.openstreetmap.org/way/1103252414
   ('TPA Sukabumi',
    -6.9307352::numeric, 106.7680089::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Tenjojaya, Kabupaten Sukabumi, Jawa Barat', true),
 
   -- TPPAS Legoknangka: OSM landuse=landfill. Regional TPA (TPPAS) under construction. https://www.openstreetmap.org/way/1351514660
   ('TPPAS Legoknangka',
    -7.019731::numeric, 107.9061498::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Nagreg, Kabupaten Bandung, Jawa Barat', true),
 
   -- TPA Darupono: OSM landuse=landfill. https://www.openstreetmap.org/way/1335884813
   ('TPA Darupono',
    -7.0321707::numeric, 110.2640274::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Legogsari, Kecamatan Kendal, Kabupaten Kendal, Jawa Tengah', true),
-
-  -- TPA Piyungan: OSM landuse=landfill. Regional TPA for DIY. https://www.openstreetmap.org/way/483704705
-  ('TPA Piyungan',
-   -7.8699284::numeric, 110.4300062::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
-   'Desa Sitimulyo, Kecamatan Piyungan, Kabupaten Bantul, Daerah Istimewa Yogyakarta', true),
 
   -- TPA Banyuroto: OSM landuse=landfill. https://www.openstreetmap.org/way/530767278
   ('TPA Banyuroto',
    -7.8022293::numeric, 110.1847145::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Banyuroto, Kabupaten Kulon Progo, Daerah Istimewa Yogyakarta', true),
 
   -- TPST KIT Batang: OSM landuse=landfill tagged TPST KIT Batang. https://www.openstreetmap.org/way/1323544024
   ('TPST KIT Batang',
    -6.9196144::numeric, 109.9143307::numeric,
-   array['organic','plastic','paper']::text[],
+   'reference',
+   array[]::text[],
    'Desa Kedawung, Kabupaten Batang, Jawa Tengah', true),
 
   -- TPA Benowo: OSM landuse=landfill. Main TPA for Surabaya. https://www.openstreetmap.org/way/640711010
   ('TPA Benowo',
    -7.2195241::numeric, 112.6296229::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Romokalisari, Kecamatan Benowo, Kota Surabaya, Jawa Timur', true),
 
   -- TPA Supit Urang: OSM landuse=landfill. TPA for Kota Malang. https://www.openstreetmap.org/way/1311332172
   ('TPA Supit Urang',
    -7.9826823::numeric, 112.5790514::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Jedong, Kabupaten Malang, Jawa Timur', true),
 
   -- TPA Ngipik: OSM landuse=landfill. https://www.openstreetmap.org/way/640068104
   ('TPA Ngipik',
    -7.152624::numeric, 112.6322544::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Karangturi, Kabupaten Gresik, Jawa Timur', true),
 
   -- TPA Klotok: OSM landuse=landfill. TPA for Kota Kediri. https://www.openstreetmap.org/way/1157609089
   ('TPA Klotok',
    -7.8184778::numeric, 111.9748033::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Pojok, Kecamatan Mojoroto, Kota Kediri, Jawa Timur', true),
 
   -- TPA Jabon: OSM landuse=landfill. https://www.openstreetmap.org/way/1000266304
   ('TPA Jabon',
    -7.5496657::numeric, 112.7650666::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Tambak Kalisogo, Kabupaten Sidoarjo, Jawa Timur', true),
 
   -- TPA Gunung Panggung: OSM landuse=landfill. https://www.openstreetmap.org/way/1047659717
   ('TPA Gunung Panggung',
    -6.9220003::numeric, 112.0723265::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Gedongombo, Kabupaten Tuban, Jawa Timur', true),
 
   -- TPST MulyoAgung Dau: OSM amenity=recycling tagged TPST. https://www.openstreetmap.org/way/1185288082
   ('TPST MulyoAgung Dau',
    -7.9215346::numeric, 112.5835454::numeric,
-   array['organic','plastic','paper']::text[],
+   'reference',
+   array[]::text[],
    'Desa Mulyoagung, Kabupaten Malang, Jawa Timur', true),
 
   -- TPA Suwung: OSM landuse=landfill. Main TPA for Denpasar and Badung. https://www.openstreetmap.org/way/315778520
   ('TPA Suwung',
    -8.7217661::numeric, 115.2201874::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Pedungan, Kota Denpasar, Bali', true),
 
   -- TPA Tejakula: OSM landuse=landfill. https://www.openstreetmap.org/way/1444684369
   ('TPA Tejakula',
    -8.1369351::numeric, 115.3526017::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Tejakula, Kabupaten Buleleng, Bali', true),
 
   -- TPA Linggasana: OSM landuse=landfill. https://www.openstreetmap.org/way/431129577
   ('TPA Linggasana',
    -8.4056089::numeric, 115.5643803::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Bhuana Giri, Kabupaten Karangasem, Bali', true),
 
   -- TPA Terjun: OSM landuse=landfill. Main TPA for Medan. https://www.openstreetmap.org/way/1042974502
   ('TPA Terjun',
    3.7192428::numeric, 98.6483282::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Paya Pasir, Kecamatan Medan Marelan, Kota Medan, Sumatera Utara', true),
 
   -- TPA Gampong Jawa: OSM landuse=landfill. https://www.openstreetmap.org/way/309600834
   ('TPA Gampong Jawa',
    5.5788757::numeric, 95.3158614::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Gampong Jawa, Kecamatan Kuta Raja, Kota Banda Aceh, Aceh', true),
 
   -- TPA Basirih: OSM landuse=landfill. https://www.openstreetmap.org/way/434301541
   ('TPA Basirih',
    -3.3685651::numeric, 114.579127::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Basirih Selatan, Kecamatan Banjarmasin Selatan, Kota Banjarmasin, Kalimantan Selatan', true),
 
   -- TPA Manggar: OSM landuse=landfill. https://www.openstreetmap.org/way/565187191
   ('TPA Manggar',
    -1.2104472::numeric, 116.9373205::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Manggar, Kecamatan Balikpapan Timur, Kota Balikpapan, Kalimantan Timur', true),
 
   -- TPA Buluminung: OSM landuse=landfill. https://www.openstreetmap.org/way/1300799624
   ('TPA Buluminung',
    -1.2419747::numeric, 116.7280171::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Gunung Seteleng, Kabupaten Penajam Paser Utara, Kalimantan Timur', true),
 
   -- TPA Tamangapa: OSM landuse=landfill. Main TPA for Makassar. https://www.openstreetmap.org/way/818092160
   ('TPA Tamangapa',
    -5.1769206::numeric, 119.4905623::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Tamangapa, Kota Makassar, Sulawesi Selatan', true),
 
   -- TPA Puuwatu: OSM landuse=landfill. https://www.openstreetmap.org/way/1068182056
   ('TPA Puuwatu',
    -3.9891071::numeric, 122.4690113::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Puwatu, Kota Kendari, Sulawesi Tenggara', true),
 
   -- TPA Parepare: OSM landuse=landfill. https://www.openstreetmap.org/relation/18791283
   ('TPA Parepare',
    -3.9776548::numeric, 119.6651564::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Lapadde, Kota Parepare, Sulawesi Selatan', true),
 
   -- TPA Airmadidi: OSM landuse=landfill. https://www.openstreetmap.org/way/1314077794
   ('TPA Airmadidi',
    1.4112062::numeric, 124.9648288::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Rap-Rap, Kecamatan Airmadidi, Kabupaten Minahasa Utara, Sulawesi Utara', true),
 
   -- TPA Sumompo: OSM landuse=landfill. https://www.openstreetmap.org/way/296093169
   ('TPA Sumompo',
    1.519609::numeric, 124.8633488::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Kelurahan Bengkol, Kecamatan Mapanget, Kota Manado, Sulawesi Utara', true),
 
   -- TPA Santiago: OSM landuse=landfill. https://www.openstreetmap.org/way/617292632
   ('TPA Santiago',
    3.622374::numeric, 125.4652042::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Apeng Sembeka, Kabupaten Kepulauan Sangihe, Sulawesi Utara', true),
 
   -- TPA Soe: OSM landuse=landfill. https://www.openstreetmap.org/way/734721487
   ('TPA Soe',
    -9.8165819::numeric, 124.2875227::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Klani, Kecamatan Noebeba, Kabupaten Timor Tengah Selatan, Nusa Tenggara Timur', true),
 
   -- TPA Bokem: OSM landuse=landfill. https://www.openstreetmap.org/relation/13538966
   ('TPA Bokem',
    -8.5507272::numeric, 140.4676898::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Nasem, Kabupaten Merauke, Papua Selatan', true),
 
   -- TPA Morotai Selatan: OSM landuse=landfill. https://www.openstreetmap.org/way/1204713394
   ('TPA Morotai Selatan',
    2.0877087::numeric, 128.2976522::numeric,
-   array['organic','plastic','paper','metal','glass']::text[],
+   'reference',
+   array[]::text[],
    'Desa Falila, Kabupaten Pulau Morotai, Maluku Utara', true)
-) as v(name, lat, lng, accepted_types, address, verified)
+) as v(name, lat, lng, kind, accepted_types, address, verified)
 where not exists (
   select 1 from public.drop_points d where d.name = v.name
 );
 
--- Verification check: on a clean database this returns 50 rows, all verified = true.
+-- Verification check: on a clean database this returns 49 rows, all verified = true.
 -- If the count is higher, either an admin added a point (fine) or a placeholder
 -- survived the cleanup (not fine). The name list below tells the two apart.
 -- select count(*) filter (where verified), count(*) from public.drop_points;

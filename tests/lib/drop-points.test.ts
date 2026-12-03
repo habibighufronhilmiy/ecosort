@@ -7,12 +7,13 @@ const SEED_PATH = join(process.cwd(), 'supabase', 'seed', '0001_drop_points.sql'
 const seedSql = readFileSync(SEED_PATH, 'utf8');
 
 const ROW_RE =
-  /\('([^']+)',\s*(-?[\d.]+)::numeric,\s*(-?[\d.]+)::numeric,\s*array\[([^\]]*)\]::text\[\],\s*'([^']+)',\s*(true|false)\)/g;
+  /\('([^']+)',\s*(-?[\d.]+)::numeric,\s*(-?[\d.]+)::numeric,\s*'([^']+)',\s*array\[([^\]]*)\]::text\[\],\s*'([^']+)',\s*(true|false)\)/g;
 
 type SeedRow = {
   name: string;
   lat: number;
   lng: number;
+  kind: string;
   types: string[];
   address: string;
   verified: boolean;
@@ -22,9 +23,10 @@ const seedRows: SeedRow[] = Array.from(seedSql.matchAll(ROW_RE), (m) => ({
   name: m[1],
   lat: Number(m[2]),
   lng: Number(m[3]),
-  types: Array.from(m[4].matchAll(/'([^']+)'/g), (t) => t[1]).sort(),
-  address: m[5],
-  verified: m[6] === 'true',
+  kind: m[4],
+  types: Array.from(m[5].matchAll(/'([^']+)'/g), (t) => t[1]).sort(),
+  address: m[6],
+  verified: m[7] === 'true',
 }));
 
 describe('preview drop points', () => {
@@ -37,6 +39,7 @@ describe('preview drop points', () => {
       expect(preview, `${row.name} is seeded but missing from the preview`).toBeDefined();
       expect(preview?.lat, `${row.name} lat`).toBe(row.lat);
       expect(preview?.lng, `${row.name} lng`).toBe(row.lng);
+      expect(preview?.kind, `${row.name} kind`).toBe(row.kind);
       expect(preview?.accepted_types.slice().sort(), `${row.name} types`).toEqual(row.types);
       expect(preview?.address, `${row.name} address`).toBe(row.address);
       expect(preview?.verified, `${row.name} verified`).toBe(row.verified);

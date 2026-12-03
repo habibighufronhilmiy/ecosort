@@ -19,9 +19,13 @@ import { MotionReveal } from '@/components/ui/motion-primitives';
 import { PhoneMockup } from '@/components/layout/phone-mockup';
 import { PREVIEW_SEED_DROP_POINTS } from '@/lib/drop-points';
 
+const COLLECTION_POINT_COUNT = PREVIEW_SEED_DROP_POINTS.filter(
+  (point) => point.kind === 'collection_point'
+).length;
+
 const FIELD_STATS = [
   { value: '6', label: 'kategori sampah' },
-  { value: '5', label: 'drop point terverifikasi' },
+  { value: String(COLLECTION_POINT_COUNT), label: 'tempat setor terverifikasi' },
   { value: '10', label: 'poin per scan' },
 ];
 
@@ -196,8 +200,9 @@ export default function LandingPage() {
               Titik setor terverifikasi di Indramayu.
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-on-surface-variant sm:text-base">
-              Data lokasi dikurasi dari sumber resmi dan dipetakan ulang agar tidak menyesatkan.
-              Kamu bisa langsung buka peta lengkap di halaman berikutnya.
+              Peta memuat {COLLECTION_POINT_COUNT} tempat setor yang bisa menerima sampah warga,
+              plus titik TPA/TPST nasional sebagai referensi. Data lokasi dikurasi dari sumber
+              resmi dan dipetakan ulang agar tidak menyesatkan.
             </p>
             <Link
               href="/map"
@@ -209,22 +214,26 @@ export default function LandingPage() {
           </div>
 
           <ul className="grid grid-cols-1 gap-x-8 gap-y-1 lg:col-span-7">
-            {PREVIEW_SEED_DROP_POINTS.slice(0, 3).map((point) => (
-              <li key={point.id} className="flex gap-3 border-t border-outline-variant py-4 transition-colors hover:bg-surface-low/60">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-low text-primary">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-on-surface">{point.name}</p>
-                  <p className="text-xs leading-relaxed text-on-surface-variant">
-                    {point.address}
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-primary">
-                    {point.accepted_types.join(' · ')}
-                  </p>
-                </div>
-              </li>
-            ))}
+            {PREVIEW_SEED_DROP_POINTS.filter(
+              (point) => point.kind === 'collection_point'
+            )
+              .slice(0, 3)
+              .map((point) => (
+                <li key={point.id} className="flex gap-3 border-t border-outline-variant py-4 transition-colors hover:bg-surface-low/60">
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-low text-primary">
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-on-surface">{point.name}</p>
+                    <p className="text-xs leading-relaxed text-on-surface-variant">
+                      {point.address}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-primary">
+                      {point.accepted_types.join(' · ')}
+                    </p>
+                  </div>
+                </li>
+              ))}
           </ul>
         </div>
       </section>
