@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.129",
-    "@ai-sdk/groq": "^4.0.89",
     "@supabase/supabase-js": "^2.120.0",
     "ai": "^7.0.185",
     "canvas-confetti": "^1.9.4",
