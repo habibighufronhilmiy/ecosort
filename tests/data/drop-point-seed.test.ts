@@ -89,9 +89,8 @@ describe('drop point seed', () => {
     expect(deleteAt, 'cleanup must run before the insert').toBeLessThan(insertAt);
 
     const cleanup = sql.slice(deleteAt, insertAt);
-    // verified = false covers the H1 seed rows.
-    expect(cleanup).toMatch(/where\s+verified\s*=\s*false/i);
-    // The two init-migration rows are verified = true, so they need name matching.
+    // Cleanup is scoped to known legacy names, so admin-created rows survive.
+    expect(cleanup).toMatch(/where\s+name\s+in/i);
     expect(cleanup).toContain("'TPS 3R Indramayu'");
     expect(cleanup).toContain("'Bank Sampah Sejahtera'");
   });
@@ -105,8 +104,8 @@ describe('drop point seed', () => {
 
     expect(cleanup).not.toMatch(/delete\s+from\s+public\.drop_points\s*;/i);
     expect(cleanup).not.toMatch(/where\s+(?:true|1\s*=\s*1)/i);
-    expect(cleanup, 'cleanup must be scoped by verified or name').toMatch(
-      /where[\s\S]*verified[\s\S]*name/i,
+    expect(cleanup, 'cleanup must be scoped by known names').toMatch(
+      /where[\s\S]*name\s+in/i,
     );
   });
 

@@ -3,7 +3,6 @@ import {
   ApiErrorSchema,
   ClassifyResponseSchema,
   CorrectScanResponseSchema,
-  SaveScanResponseSchema,
 } from '../../../src/features/scan/schemas';
 
 describe('scan API response schemas', () => {
@@ -15,10 +14,22 @@ describe('scan API response schemas', () => {
       disposal: 'Masukkan ke tempat sampah plastik.',
     });
     expect(parsed.source).toBe('fallback');
+    expect(parsed.saved).toBe(false);
+    expect(parsed.points_awarded).toBe(0);
   });
 
-  it('validates save and correction responses', () => {
-    expect(SaveScanResponseSchema.safeParse({ id: 'abc', points_awarded: 10 }).success).toBe(true);
+  it('accepts the explicit unknown class', () => {
+    const parsed = ClassifyResponseSchema.parse({
+      predicted_class: 'unknown',
+      confidence: 0,
+      advice: 'Tidak dapat dikenali.',
+      disposal: 'Foto ulang.',
+      source: 'fallback',
+    });
+    expect(parsed.predicted_class).toBe('unknown');
+  });
+
+  it('validates correction responses', () => {
     expect(CorrectScanResponseSchema.safeParse({ id: 'abc', corrected: true }).success).toBe(true);
   });
 

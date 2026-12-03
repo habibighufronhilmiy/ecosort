@@ -11,30 +11,49 @@
 Request: `{ "imageBase64": "string" }`
 Response 200:
 ```
-{ "predicted_class": "plastic", "confidence": 0.92, "advice": "...", "disposal": "...", "source": "gemini" }
+{
+  "predicted_class": "plastic",
+  "confidence": 0.92,
+  "advice": "...",
+  "disposal": "...",
+  "source": "gemini",
+  "scan_id": "uuid | null",
+  "points_awarded": 10,
+  "points_limited": false,
+  "saved": true
+}
 ```
-Errors: 400 INVALID_INPUT, 429 RATE_LIMITED, 502 UPSTREAM_FAILED.
+- Scan disimpan **server-side** oleh endpoint ini memakai service role.
+- `unknown` / confidence < 0.35 tidak disimpan dan tidak memberi poin.
+- Maksimal 50 scan berpoin per 24 jam per user.
+- Errors: 400 INVALID_INPUT, 429 RATE_LIMITED, 500 INTERNAL.
 
-### POST /api/scans
-Request: `{ "imageBase64?": "...", "predicted_class": "...", "confidence": 0.9, "final_class": "..." }`
-Response 201: `{ "id": "uuid", "points_awarded": 10 }`
+### GET /api/scans
+Header: `Authorization: Bearer <supabase access token>`
+Response 200: `{ "items": [ { id, predicted_class, final_class, confidence, created_at } ] }`
+
+> POST /api/scans sengaja dihapus. Client tidak boleh membuat scan/poin sendiri.
 
 ### PATCH /api/scans/:id
 Request: `{ "final_class": "metal" }`
 Response 200: `{ "id": "uuid", "corrected": true }`
 
-### GET /api/scans?anon_id=...
-Response 200: `{ "items": [ { id, predicted_class, final_class, confidence, created_at } ] }`
-
 ### GET /api/drop-points
-Response 200: `{ "items": [ { id, name, lat, lng, accepted_types, address, verified } ] }`
+Response 200:
+```
+{ "items": [ { id, name, lat, lng, kind, accepted_types, address, verified } ] }
+```
+`kind`: `collection_point` | `reference`.
 
 ### POST /api/drop-points (admin)
-Request: `{ "name", "lat", "lng", "accepted_types", "address" }`
+Header: `x-admin-token: <ADMIN_TOKEN>`
+Request: `{ "name", "lat", "lng", "kind", "accepted_types", "address" }`
 Response 201: `{ "id": "uuid" }`
 
 ### PATCH/DELETE /api/drop-points/:id (admin)
+Header: `x-admin-token: <ADMIN_TOKEN>`
 Response 200/204.
+
 ## Contoh (curl)
 ```bash
 curl -X POST http://localhost:3000/api/classify \

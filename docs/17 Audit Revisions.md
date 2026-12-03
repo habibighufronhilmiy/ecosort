@@ -11,27 +11,27 @@ Tujuan: membagi revisi sesuai ownership di `AGENTS.md`, dengan urutan kerja yang
 
 ## Habibi — Backend, AI, Deploy, Security
 ### P1 — wajib sebelum penjurian
-- [ ] Cabut hak tulis client Supabase:
+- [x] Cabut hak tulis client Supabase:
   ```sql
   revoke insert, update, delete on public.profiles, public.scans, public.scan_feedback
   from anon, authenticated;
   ```
   Server tetap memakai service role. Pastikan RLS select tetap jalan.
-- [ ] Pindahkan simpan scan + poin ke server (`/api/classify`), jangan percaya `/api/scans` dari client.
-- [ ] Validasi kelas dengan `z.enum(['organic','plastic','paper','metal','glass','hazardous','unknown'])`.
-- [ ] Batasi poin harian per user (mis. maks 50 scan/hari) dan jangan beri poin saat fallback/unknown.
-- [ ] Ubah fallback AI: `unknown`, confidence 0, tidak disimpan, tidak diberi poin.
-- [ ] `isAdmin()` menolak jika `ADMIN_TOKEN` kosong.
-- [ ] Pastikan `ADMIN_TOKEN` terpasang di Vercel Production.
+- [x] Pindahkan simpan scan + poin ke server (`/api/classify`), jangan percaya `/api/scans` dari client.
+- [x] Validasi kelas dengan `z.enum([...])` termasuk `unknown`.
+- [x] Batasi poin harian per user (50 scan/24 jam) dan jangan beri poin saat fallback/unknown.
+- [x] Ubah fallback AI: `unknown`, confidence 0, tidak disimpan, tidak diberi poin.
+- [x] `isAdmin()` menolak jika `ADMIN_TOKEN` kosong (shared `admin-auth.ts` + test).
+- [ ] Pastikan `ADMIN_TOKEN` terpasang di Vercel Production (aksi manual).
 
 ### P2 — AI & data
-- [ ] ID model Gemini dari env (`GEMINI_MODEL_PRIMARY`, `GEMINI_MODEL_FALLBACK`).
-- [ ] Prompt menyebut batas `disposal` ≤200 karakter; potong/validasi output.
-- [ ] Log error per model (`console.error`) + cache hash gambar.
-- [ ] Rate limit durable (Upstash/Postgres) bila waktu cukup; minimal catat limit in-memory di README.
-- [ ] `GET /api/drop-points` pakai try/catch.
-- [ ] Hapus `GROQ_API_KEY`/`ALT_AI_*` dari env jika tidak dipakai.
-- [ ] Hapus insert 2 dummy dari migrasi; batasi `delete` seed hanya untuk nama dummy yang diketahui.
+- [x] ID model Gemini dari env (`GEMINI_MODEL_PRIMARY`, `GEMINI_MODEL_FALLBACK`).
+- [x] Prompt menyebut batas `disposal` ≤200 karakter; potong/validasi output.
+- [x] Log error per model (`console.error`) + cache hash gambar.
+- [ ] Rate limit durable (Upstash/Postgres) belum; saat ini in-memory.
+- [x] `GET /api/drop-points` pakai try/catch.
+- [x] Hapus `GROQ_API_KEY`/`ALT_AI_*` dari env.
+- [x] Hapus insert 2 dummy dari migrasi; batasi `delete` seed hanya untuk nama dummy yang diketahui.
 
 ## Rafli — Frontend, UI/UX
 ### P1 — wajib

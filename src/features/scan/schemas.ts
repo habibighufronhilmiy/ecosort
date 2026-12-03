@@ -1,18 +1,17 @@
 import { z } from 'zod';
-import { WASTE_CLASS_VALUES } from '@/lib/waste-classes';
+import { ALL_WASTE_CLASS_VALUES } from '@/lib/waste-classes';
 import { ApiErrorEnvelopeSchema } from '@/lib/api-client';
 
 export const ClassifyResponseSchema = z.object({
-  predicted_class: z.enum(WASTE_CLASS_VALUES),
+  predicted_class: z.enum(ALL_WASTE_CLASS_VALUES),
   confidence: z.number().min(0).max(1),
   advice: z.string(),
   disposal: z.string(),
   source: z.string().default('fallback'),
-});
-
-export const SaveScanResponseSchema = z.object({
-  id: z.string().min(1),
-  points_awarded: z.number().int().nonnegative(),
+  scan_id: z.string().nullable().optional().default(null),
+  points_awarded: z.number().int().nonnegative().optional().default(0),
+  points_limited: z.boolean().optional().default(false),
+  saved: z.boolean().optional().default(false),
 });
 
 export const CorrectScanResponseSchema = z.object({

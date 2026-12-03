@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceClient } from '@/lib/supabase/server';
+import { isAdminRequest } from '@/lib/admin-auth';
 
 const PatchSchema = z.object({
   name: z.string().min(1).optional(),
@@ -12,14 +13,8 @@ const PatchSchema = z.object({
   verified: z.boolean().optional(),
 });
 
-function isAdmin(request: NextRequest): boolean {
-  const token = process.env.ADMIN_TOKEN;
-  if (!token) return true;
-  return request.headers.get('x-admin-token') === token;
-}
-
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!isAdmin(request)) {
+  if (!isAdminRequest(request)) {
     return NextResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Akses admin diperlukan.' } }, { status: 401 });
   }
   const { id } = await params;
@@ -33,13 +28,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const { error } = await supabase.from('drop_points').update(parsed.data).eq('id', id);
     if (error) throw error;
     return NextResponse.json({ id });
-  } catch (e) {
+  } catch (error) {
+    console.error('[drop-points] update failed:', error);
     return NextResponse.json({ error: { code: 'INTERNAL', message: 'Gagal memperbarui drop point.' } }, { status: 500 });
   }
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!isAdmin(request)) {
+  if (!isAdminRequest(request)) {
     return NextResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Akses admin diperlukan.' } }, { status: 401 });
   }
   const { id } = await params;

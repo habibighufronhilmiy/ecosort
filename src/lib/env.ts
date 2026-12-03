@@ -6,10 +6,9 @@ const EnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().default(''),
   SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
   GEMINI_API_KEY: z.string().optional().default(''),
-  GROQ_API_KEY: z.string().optional().default(''),
-  ALT_AI_BASE_URL: z.string().optional().default(''),
-  ALT_AI_API_KEY: z.string().optional().default(''),
-  ALT_AI_MODEL: z.string().optional().default(''),
+  GEMINI_MODEL_PRIMARY: z.string().default('gemini-3.5-flash-lite'),
+  GEMINI_MODEL_FALLBACK: z.string().default('gemini-3.5-flash'),
+  ADMIN_TOKEN: z.string().optional().default(''),
   IP_SALT: z.string().optional().default('ecosort'),
 });
 

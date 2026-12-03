@@ -137,8 +137,6 @@ create policy "scan_images_select_own" on storage.objects
   for select to authenticated
   using (bucket_id = 'scan-images' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- seed drop points (Indramayu)
-insert into public.drop_points (name, lat, lng, accepted_types, address, verified) values
-  ('TPS 3R Indramayu', -6.3264, 108.3249, array['organic','plastic','paper'], 'Jl. ...', true),
-  ('Bank Sampah Sejahtera', -6.3300, 108.3200, array['plastic','paper','metal'], 'Jl. ...', true)
-on conflict do nothing;
+-- Drop points are seeded only by supabase/seed/0001_drop_points.sql.
+-- Do not insert placeholder rows here: they were the source of the fake
+-- "verified" TPS 3R Indramayu / Bank Sampah Sejahtera rows.

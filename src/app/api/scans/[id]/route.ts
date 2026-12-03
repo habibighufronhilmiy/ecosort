@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getUserFromRequest, createServiceClient } from '@/lib/supabase/server';
+import { WASTE_CLASS_VALUES } from '@/lib/waste-classes';
 
 const PatchSchema = z.object({
-  final_class: z.string(),
+  final_class: z.enum(WASTE_CLASS_VALUES),
 });
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -37,7 +38,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       corrected_class: parsed.data.final_class,
     });
     return NextResponse.json({ id, corrected: scan.predicted_class !== parsed.data.final_class });
-  } catch (e) {
+  } catch (error) {
+    console.error('[scans] correction failed:', error);
     return NextResponse.json({ error: { code: 'INTERNAL', message: 'Gagal mengoreksi scan.' } }, { status: 500 });
   }
 }
