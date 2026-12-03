@@ -1,9 +1,9 @@
 # Dataset foto scan (H1)
 
-**Status: 60/60 terkumpul, 52 `checked`, 8 `rejected`** (10 per kelas × 6 kelas,
-semua dari Wikimedia Commons, lisensi bebas terverifikasi). Kredit lengkap di
-`CREDITS.md`. Delapan foto yang tidak cocok dengan kelasnya dikeluarkan dari
-metrik, lihat bagian Progres.
+**Versi: 2026-12-02** (60/60 terkumpul, 52 `checked`, 8 `rejected`; 10 per kelas ×
+6 kelas, semua dari Wikimedia Commons, lisensi bebas terverifikasi). Kredit
+lengkap di `CREDITS.md`. Delapan foto yang tidak cocok dengan kelasnya
+dikeluarkan dari metrik, lihat bagian Progres.
 
 > Angka baku: **60 foto (10/kelas × 6 kelas)**. Angka ini sudah disamakan di
 > `docs/01`, `docs/05`, `docs/09`, `docs/11`, `docs/12`, `docs/plan.md`, dan

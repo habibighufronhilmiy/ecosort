@@ -31,6 +31,7 @@ Tujuan: membagi revisi sesuai ownership di `AGENTS.md`, dengan urutan kerja yang
 - [ ] Rate limit durable (Upstash/Postgres) belum; saat ini in-memory.
 - [x] `GET /api/drop-points` pakai try/catch.
 - [x] Hapus `GROQ_API_KEY`/`ALT_AI_*` dari env.
+- [ ] Hapus dependency `@ai-sdk/groq` dari `package.json` (masih terpasang, tidak diimpor).
 - [x] Hapus insert 2 dummy dari migrasi; batasi `delete` seed hanya untuk nama dummy yang diketahui.
 
 ## Rafli — Frontend, UI/UX
@@ -51,19 +52,21 @@ Tujuan: membagi revisi sesuai ownership di `AGENTS.md`, dengan urutan kerja yang
 
 ## Radit — Data, Content, Docs, Testing
 ### P1 — data peta
-- [ ] Audit ulang 50 titik: hapus/Nonaktifkan TPA yang sudah tutup (contoh: TPA Piyungan).
-- [ ] Pisahkan **terverifikasi** (bank sampah/TPS 3R yang bisa menerima warga) vs **referensi** (TPA/TPST).
-- [ ] Jangan klaim `accepted_types` per TPA tanpa bukti.
-- [ ] Samakan angka beranda: jangan hardcode “5 drop point”; ambil dari data atau tulis “50 titik referensi”.
-- [ ] Update `docs/12`, `docs/06`, `docs/09` dengan status verified vs reference.
+- [x] Audit ulang dataset: TPA Piyungan dihapus (tutup permanen Maret 2024). Dataset jadi 49 titik.
+- [x] Pisahkan **terverifikasi** 4 tempat setor (bank sampah/TPS 3R) vs **referensi** 45 TPA/TPST via kolom `kind`.
+- [x] Jangan klaim `accepted_types` per TPA tanpa bukti: baris `reference` wajib kosong, ditegakkan di generator, constraint DB, dan test.
+- [x] Samakan angka beranda: dihitung dari `PREVIEW_SEED_DROP_POINTS` (4 tempat setor + 45 referensi), bukan hardcode.
+- [x] Update `docs/12`, `docs/06`, `docs/09`, `docs/15` dengan status verified vs reference.
+- [x] Migrasi `0002_drop_point_kind.sql` + PR #14 (merge `4033849`).
 
 ### P2 — dokumentasi & evaluasi
-- [ ] README: hapus Groq, “10 dummy”; sesuaikan dengan router Gemini + seed 50.
-- [ ] CREDITS: samakan jumlah dataset (50 vs 60).
-- [ ] `docs/plan.md`: hapus Groq/anon_id/“belum ada kode”.
-- [ ] Tambah `LICENSE`.
-- [ ] Dataset: tambah foto HP asli, objek campuran, dan bukan sampah; tulis cara reproduksi + versi.
-- [ ] Tambah test API untuk poin, fallback, admin, dan akses tidak sah (koordinasi dengan Habibi).
+- [x] README: hapus Groq, “10 dummy”; sesuaikan dengan router Gemini + seed 49.
+- [x] CREDITS: samakan jumlah dataset (60 file, 52 checked/8 rejected) + rincian lisensi.
+- [x] `docs/plan.md`: hapus Groq/anon_id/“belum ada kode”.
+- [x] Tambah `LICENSE` (MIT) + `license` di `package.json`.
+- [x] Dataset: cara reproduksi (`scripts/fetch-dataset.mjs`) + versi (`2026-12-02`) di `data/dataset/README.md`.
+- [ ] Dataset: tambah foto HP asli, objek campuran, dan bukan sampah (butuh foto nyata dari tim).
+- [x] Test API poin/fallback/admin/akses tidak sah: `tests/app/api/**` (classify, drop-points, drop-points/:id).
 
 ## Urutan merge
 1. Habibi: security SQL + server-side scan/points + fallback unknown + admin token.
