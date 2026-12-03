@@ -34,7 +34,8 @@ export async function POST(request: NextRequest) {
     });
     if (error) throw error;
     return NextResponse.json({ path }, { status: 201 });
-  } catch (e) {
+  } catch (error) {
+    console.error('[upload] failed:', error);
     return NextResponse.json({ error: { code: 'INTERNAL', message: 'Gagal mengunggah gambar.' } }, { status: 500 });
   }
 }

@@ -8,11 +8,10 @@ export interface ClassifyResult {
   advice: string;
   disposal: string;
   source: AiSource;
-}
-
-export interface SaveScanResult {
-  id: string;
-  points_awarded: number;
+  scan_id?: string | null;
+  points_awarded?: number;
+  points_limited?: boolean;
+  saved?: boolean;
 }
 
 export interface CorrectScanResult {

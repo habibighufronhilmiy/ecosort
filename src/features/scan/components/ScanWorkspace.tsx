@@ -21,12 +21,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { MotionReveal } from '@/components/ui/motion-primitives';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
-import type { WasteClass } from '@/lib/waste-classes';
+import { getWasteClassMeta, type WasteClass } from '@/lib/waste-classes';
 import { captureVideoFrameToDataUrl, resizeImageToDataUrl } from '@/features/scan/client-image';
 import {
   classifyWasteImage,
   correctScanClass,
-  saveScanResult,
   ScanApiError,
 } from '@/features/scan/scan-api';
 
@@ -160,26 +159,15 @@ export function ScanWorkspace() {
 
     try {
       const classification = await classifyWasteImage(previewDataUrl);
-      let saved: { id: string; points_awarded: number } | null = null;
-      let localOnly = false;
-
-      try {
-        saved = await saveScanResult({
-          predicted_class: classification.predicted_class,
-          confidence: classification.confidence,
-          final_class: classification.predicted_class,
-          source: classification.source,
-        });
-        if (!saved) {
-          localOnly = true;
-        }
-      } catch {
-        localOnly = true;
-      }
+      const isUnknown = classification.predicted_class === 'unknown';
+      const localOnly =
+        !classification.saved &&
+        !isUnknown &&
+        !classification.points_limited;
 
       setScanState({
-        scanId: saved?.id ?? null,
-        pointsAwarded: saved?.points_awarded ?? null,
+        scanId: classification.scan_id ?? null,
+        pointsAwarded: classification.points_awarded ?? null,
         corrected: false,
         localOnly,
         result: {
@@ -192,11 +180,23 @@ export function ScanWorkspace() {
         },
       });
 
-      if (saved) {
+      if (classification.saved) {
         showToast({
           title: 'Klasifikasi berhasil',
-          description: `Riwayat tersimpan (+${saved.points_awarded} poin).`,
+          description: `Riwayat tersimpan (+${classification.points_awarded} poin).`,
           variant: 'success',
+        });
+      } else if (classification.points_limited) {
+        showToast({
+          title: 'Batas poin harian tercapai',
+          description: 'Hasil tetap tampil, tetapi poin tidak ditambahkan hari ini.',
+          variant: 'info',
+        });
+      } else if (isUnknown) {
+        showToast({
+          title: 'Tidak dapat dikenali',
+          description: 'Coba foto ulang dengan objek lebih dekat dan cahaya cukup.',
+          variant: 'info',
         });
       }
     } catch (err) {
@@ -219,35 +219,37 @@ export function ScanWorkspace() {
     if (!scanState) return;
     setIsCorrecting(true);
 
+    const meta = getWasteClassMeta(nextClass);
+    const correctedResult = (prev: NonNullable<typeof scanState>) => ({
+      ...prev,
+      corrected: prev.result.predicted_class !== nextClass,
+      result: {
+        ...prev.result,
+        final_class: nextClass,
+        disposal: meta.shortHint,
+        advice: `Jenis sampah dikoreksi menjadi ${meta.label}. ${meta.shortHint}.`,
+      },
+    });
+
     try {
       if (scanState.scanId) {
         const res = await correctScanClass(scanState.scanId, nextClass);
         setScanState((prev) =>
-          prev
-            ? {
-                ...prev,
-                corrected: res.corrected,
-                result: { ...prev.result, final_class: nextClass },
-              }
-            : null
+          prev ? { ...correctedResult(prev), corrected: res.corrected } : null
         );
+        showToast({
+          title: 'Koreksi tersimpan',
+          description: 'Terima kasih sudah membantu meningkatkan akurasi.',
+          variant: 'success',
+        });
       } else {
-        setScanState((prev) =>
-          prev
-            ? {
-                ...prev,
-                corrected: prev.result.predicted_class !== nextClass,
-                result: { ...prev.result, final_class: nextClass },
-              }
-            : null
-        );
+        setScanState((prev) => (prev ? correctedResult(prev) : null));
+        showToast({
+          title: 'Koreksi diterapkan',
+          description: 'Koreksi hanya berlaku di perangkat ini karena scan belum tersimpan.',
+          variant: 'info',
+        });
       }
-
-      showToast({
-        title: 'Koreksi tersimpan',
-        description: 'Terima kasih sudah membantu meningkatkan akurasi.',
-        variant: 'success',
-      });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Gagal menyimpan koreksi.';
       showToast({

@@ -26,8 +26,20 @@
 -- Idempotent: re-running inserts only rows whose name is not present yet.
 
 delete from public.drop_points
-where verified = false
-   or name in ('TPS 3R Indramayu', 'Bank Sampah Sejahtera');
+where name in (
+  'TPS 3R Indramayu',
+  'Bank Sampah Sejahtera',
+  'TPS 3R Indramayu Kota',
+  'Bank Sampah Jatibarang',
+  'Bank Sampah Haurgeulis',
+  'TPS 3R Karangampel',
+  'Bank Sampah Losarang',
+  'TPS 3R Balongan',
+  'Bank Sampah Patrol',
+  'Bank Sampah Kroya',
+  'TPS 3R Gabuswetan',
+  'Bank Sampah Cantigi'
+);
 
 insert into public.drop_points (name, lat, lng, kind, accepted_types, address, verified)
 select v.name, v.lat, v.lng, v.kind, v.accepted_types, v.address, v.verified

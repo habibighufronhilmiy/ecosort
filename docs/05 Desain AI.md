@@ -9,7 +9,7 @@ Catatan: Groq tidak dipakai untuk klasifikasi gambar karena akun free tier tidak
 - 429 (quota), 5xx, timeout, output tidak valid (Zod fail).
 - BUKAN pada safety block (jangan switch karena safety).
 
-## Prompt (Gemini/Groq)
+## Prompt (Gemini)
 Input: gambar sampah (base64, ≤512px).
 Output JSON (Zod):
 ```
@@ -22,7 +22,7 @@ Output JSON (Zod):
 ```
 
 ## Rule-based fallback
-- Jika semua AI gagal: kembalikan kelas "unknown" dengan confidence 0 + advice "Foto tidak dapat diklasifikasi, coba ulang dengan pencahayaan lebih baik."
+- Jika semua AI gagal: kembalikan kelas `unknown` dengan confidence 0 + advice "Tidak dapat dikenali. Coba foto ulang." Tidak disimpan dan tidak diberi poin.
 
 ## Cache
 - Key: SHA-256 hash gambar (base64).
@@ -74,7 +74,7 @@ export async function classifyImage(base64: string) {
       continue;
     }
   }
-  return { predicted_class: 'unknown' as const, confidence: 0, advice: 'Foto tidak dapat diklasifikasi, coba ulang.', disposal: '', source: 'fallback' };
+  return { predicted_class: 'unknown' as const, confidence: 0, advice: 'Tidak dapat dikenali. Coba foto ulang.', disposal: 'Foto ulang sebelum membuang.', source: 'fallback' };
 }
 ```
 

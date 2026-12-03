@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceClient } from '@/lib/supabase/server';
 import { rateLimit } from '@/lib/rate-limit';
+import { isAdminRequest } from '@/lib/admin-auth';
 
 const CreateSchema = z.object({
   name: z.string().min(1),
@@ -12,26 +13,23 @@ const CreateSchema = z.object({
   address: z.string().optional(),
 });
 
-function isAdmin(request: NextRequest): boolean {
-  const token = process.env.ADMIN_TOKEN;
-  if (!token) return true; // dev mode
-  return request.headers.get('x-admin-token') === token;
-}
-
 export async function GET() {
-  const supabase = createServiceClient();
-  const { data, error } = await supabase
-    .from('drop_points')
-    .select('id, name, lat, lng, kind, accepted_types, address, verified')
-    .order('created_at', { ascending: false });
-  if (error) {
+  try {
+    const supabase = createServiceClient();
+    const { data, error } = await supabase
+      .from('drop_points')
+      .select('id, name, lat, lng, kind, accepted_types, address, verified')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return NextResponse.json({ items: data ?? [] });
+  } catch (error) {
+    console.error('[drop-points] list failed:', error);
     return NextResponse.json({ error: { code: 'INTERNAL', message: 'Gagal memuat drop point.' } }, { status: 500 });
   }
-  return NextResponse.json({ items: data ?? [] });
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAdmin(request)) {
+  if (!isAdminRequest(request)) {
     return NextResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Akses admin diperlukan.' } }, { status: 401 });
   }
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
@@ -61,7 +59,8 @@ export async function POST(request: NextRequest) {
       .single();
     if (error) throw error;
     return NextResponse.json({ id: data.id }, { status: 201 });
-  } catch (e) {
+  } catch (error) {
+    console.error('[drop-points] create failed:', error);
     return NextResponse.json({ error: { code: 'INTERNAL', message: 'Gagal menyimpan drop point.' } }, { status: 500 });
   }
 }

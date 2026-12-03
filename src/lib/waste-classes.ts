@@ -9,7 +9,9 @@ export const WASTE_CLASS_VALUES = [
   'hazardous',
 ] as const;
 
-export type WasteClass = (typeof WASTE_CLASS_VALUES)[number];
+export const ALL_WASTE_CLASS_VALUES = [...WASTE_CLASS_VALUES, 'unknown'] as const;
+
+export type WasteClass = (typeof ALL_WASTE_CLASS_VALUES)[number];
 
 export interface WasteClassMeta {
   value: WasteClass;
@@ -54,6 +56,12 @@ export const WASTE_CLASS_META: Record<WasteClass, WasteClassMeta> = {
     label: 'B3 (Berbahaya)',
     shortHint: 'Jangan campur ke sampah rumah tangga biasa',
     badgeVariant: 'danger',
+  },
+  unknown: {
+    value: 'unknown',
+    label: 'Tidak dikenali',
+    shortHint: 'Coba foto ulang dengan objek lebih dekat',
+    badgeVariant: 'neutral',
   },
 };
 

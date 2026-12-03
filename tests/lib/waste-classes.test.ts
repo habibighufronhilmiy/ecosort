@@ -14,6 +14,12 @@ describe('waste classes metadata', () => {
     }
   });
 
+  it('has an explicit unknown class for unrecognized images', () => {
+    const meta = getWasteClassMeta('unknown');
+    expect(meta.label).toBe('Tidak dikenali');
+    expect(meta.badgeVariant).toBe('neutral');
+  });
+
   it('returns safe fallback metadata for unknown waste class strings', () => {
     const meta = getWasteClassMeta('unknown-material');
     expect(meta.label).toBe('unknown-material');

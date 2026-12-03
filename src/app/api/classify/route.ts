@@ -1,16 +1,21 @@
+import { createHash } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { classifyImage } from '@/lib/ai/router';
+import type { Classification } from '@/lib/ai/schemas';
 import { stripDataUrl, isValidBase64 } from '@/lib/image';
 import { rateLimit } from '@/lib/rate-limit';
-import { getUserFromRequest } from '@/lib/supabase/server';
-import { createServiceClient } from '@/lib/supabase/server';
+import { getUserFromRequest, createServiceClient } from '@/lib/supabase/server';
 
 export const maxDuration = 60;
 
 const RequestSchema = z.object({
   imageBase64: z.string().min(10),
 });
+
+const DAILY_SCAN_LIMIT = 50;
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const cache = new Map<string, { value: Classification & { source: string }; expires: number }>();
 
 export async function POST(request: NextRequest) {
   try {
@@ -39,18 +44,66 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await classifyImage(base64);
-
-    // optional cache by hash could be added here
-
-    const user = await getUserFromRequest(request);
-    if (user) {
-      const supabase = createServiceClient();
-      await supabase.from('profiles').upsert({ id: user.id }, { onConflict: 'id', ignoreDuplicates: true });
+    const hash = createHash('sha256').update(base64).digest('hex');
+    const cached = cache.get(hash);
+    const result =
+      cached && cached.expires > Date.now() ? cached.value : await classifyImage(base64);
+    if (!cached || cached.expires <= Date.now()) {
+      cache.set(hash, { value: result, expires: Date.now() + CACHE_TTL_MS });
     }
 
-    return NextResponse.json(result);
-  } catch (e) {
+    const user = await getUserFromRequest(request);
+    let scanId: string | null = null;
+    let pointsAwarded = 0;
+    let pointsLimited = false;
+
+    if (user) {
+      const supabase = createServiceClient();
+      await supabase
+        .from('profiles')
+        .upsert({ id: user.id }, { onConflict: 'id', ignoreDuplicates: true });
+
+      // Do not persist or award points for unrecognized/low-confidence images.
+      if (result.predicted_class !== 'unknown' && result.confidence >= 0.35) {
+        const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+        const { count } = await supabase
+          .from('scans')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', user.id)
+          .gte('created_at', since);
+
+        if ((count ?? 0) >= DAILY_SCAN_LIMIT) {
+          pointsLimited = true;
+        } else {
+          const { data, error } = await supabase
+            .from('scans')
+            .insert({
+              user_id: user.id,
+              predicted_class: result.predicted_class,
+              confidence: result.confidence,
+              final_class: result.predicted_class,
+              source: result.source,
+              corrected: false,
+            })
+            .select('id, points_awarded')
+            .single();
+          if (!error && data) {
+            scanId = data.id;
+            pointsAwarded = data.points_awarded;
+          }
+        }
+      }
+    }
+
+    return NextResponse.json({
+      ...result,
+      scan_id: scanId,
+      points_awarded: pointsAwarded,
+      points_limited: pointsLimited,
+      saved: scanId !== null,
+    });
+  } catch (error) {
+    console.error('[classify] unexpected error:', error);
     return NextResponse.json(
       { error: { code: 'INTERNAL', message: 'Terjadi kesalahan server.' } },
       { status: 500 }
