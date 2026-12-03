@@ -14,11 +14,13 @@ saat menambah library/aset/AI assistant baru (`AGENTS.md` §6).
 
 ## Dataset evaluasi (`data/dataset/`)
 
-50 foto uji (10 per kelas) untuk mengukur akurasi klasifikasi di H5/H6.
+60 foto uji (10 per kelas × 6 kelas) untuk mengukur akurasi klasifikasi di H5/H6.
+52 lolos kurasi (`checked`), 8 ditolak (`rejected`) dengan alasan di
+`data/dataset/README.md`; akurasi dihitung pada 52 foto itu (`docs/16`).
 Semua berasal dari **Wikimedia Commons** dengan lisensi bebas, diunduh via
 `scripts/fetch-dataset.mjs`. Gambar diperkecil ke 800px oleh script.
 
-Ringkasan lisensi: CC BY-SA 3.0 (10) · CC BY 2.0 (7) · CC BY-SA 2.0 (10) · CC0 (9) · CC BY-SA 4.0 (13) · Public domain (8) · CC BY 2.5 (1) · CC BY 3.0 (1) · CC BY 4.0 (1)
+Ringkasan lisensi (60 file): CC BY-SA 4.0 (13) · CC BY-SA 3.0 (10) · CC BY-SA 2.0 (10) · CC0 (9) · Public domain (8) · CC BY 2.0 (7) · CC BY 4.0 (1) · CC BY 3.0 (1) · CC BY 2.5 (1)
 
 Kredit per file wajib dipertahankan (CC BY / CC BY-SA). Jika dataset diganti,
 hapus entri lama di bagian ini.
@@ -121,7 +123,7 @@ hapus entri lama di bagian ini.
 | React 19 | MIT | UI |
 | Tailwind CSS 4 | MIT | Styling |
 | Supabase JS | Apache-2.0 | Database & anonymous auth |
-| Vercel AI SDK (`ai`, `@ai-sdk/google`, `@ai-sdk/groq`) | Apache-2.0 | AI router Gemini → Groq |
+| Vercel AI SDK (`ai`, `@ai-sdk/google`) | Apache-2.0 | AI router Gemini (Flash Lite → Flash → fallback) |
 | Zod | MIT | Validasi schema |
 | Vitest | MIT | Unit test |
 | Lucide React (`lucide-react`) | ISC | Ikon antarmuka |
