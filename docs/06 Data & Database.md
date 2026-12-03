@@ -45,9 +45,13 @@
 - drop_points: read public; write admin (role claim).
 
 ## Seed
-- 5 drop point terverifikasi di Indramayu (TPA Pecuk, Bank Sampah Induk Berlian,
-  Bank Sampah Jambangan Jaya, Bank Sampah Bumi Indramayu Lestari, TPS 3R Desa Ilir).
-  Sumber dan batas akurasinya ada di `docs/12`. Semua `verified = true`.
+- Source of truth: `data/drop-points/national.csv` (50 titik terverifikasi, 16 provinsi).
+  Seed SQL dan `PREVIEW_SEED_DROP_POINTS` digenerate dari CSV oleh
+  `scripts/build-drop-point-seed.mjs`; jangan edit dua file hasil generate langsung.
+- 5 titik Indramayu tetap dari sumber DLH (TPA Pecuk, Bank Sampah Induk Berlian,
+  Bank Sampah Jambangan Jaya, Bank Sampah Bumi Indramayu Lestari, TPS 3R Desa Ilir);
+  45 titik lain adalah TPA/TPST bernama dari OpenStreetMap. Sumber dan batas
+  akurasinya ada di `docs/12`. Semua `verified = true`.
 - Seed idempotent (`where not exists` per nama), jadi aman dijalankan ulang.
 - Seed **membersihkan placeholder dulu** sebelum insert:
   `delete from public.drop_points where verified = false or name in (...)`. Ini
@@ -56,15 +60,16 @@
   H1 lama menyisipkan 10 baris dummy `verified = false`. Tanpa cleanup, peta
   mencampur keduanya dengan data terverifikasi.
 - Setelah seed dijalankan pada database bersih (migration + seed saja), tabel
-  `drop_points` berisi **tepat 5 baris**, semua `verified = true`. Kalau admin
-  sudah menambah titik lewat `/admin/drop-points`, jumlahnya jadi 5 + N: baris
+  `drop_points` berisi **tepat 50 baris**, semua `verified = true`. Kalau admin
+  sudah menambah titik lewat `/admin/drop-points`, jumlahnya jadi 50 + N: baris
   admin tidak ikut terhapus karena `verified = true` dengan nama asli, tidak
   cocok aturan cleanup.
 - Preview tanpa Supabase memakai `PREVIEW_SEED_DROP_POINTS` di
-  `src/lib/drop-points.ts`. Isinya **harus sama** dengan 5 baris seed (nama,
-  koordinat, jenis, alamat, `verified`); `tests/lib/drop-points.test.ts` gagal
-  kalau keduanya berbeda. Jangan menaruh placeholder di preview, karena seed
-  menghapusnya dari database dan peta akan kembali mengklaim titik yang tidak ada.
+  `src/lib/drop-points.ts`. Isinya **harus sama** dengan 50 baris seed (nama,
+  koordinat, jenis, alamat, `verified`); `tests/lib/drop-points.test.ts` dan
+  `tests/data/drop-point-national.test.ts` gagal kalau keduanya berbeda. Jangan
+  menaruh placeholder di preview, karena seed menghapusnya dari database dan peta
+  akan kembali mengklaim titik yang tidak ada.
 - Anonymous profile dibuat on first scan.
 ## Catatan implementasi
 - Aktifkan Anonymous Sign-Ins di Supabase Dashboard (Authentication → Providers → Anonymous).

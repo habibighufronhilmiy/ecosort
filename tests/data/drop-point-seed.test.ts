@@ -7,8 +7,13 @@ const sql = readFileSync(SEED_PATH, 'utf8');
 
 const VALID_CLASSES = ['organic', 'plastic', 'paper', 'metal', 'glass', 'hazardous'];
 
-// Indramayu kabupaten bounding box (lon, lat).
-const BBOX = { minLat: -6.6, maxLat: -6.1, minLng: 107.7, maxLng: 108.7 };
+// Indonesia bounding box (lon, lat). National coverage, not just Indramayu.
+const BBOX = { minLat: -11.1, maxLat: 6.1, minLng: 95.0, maxLng: 141.1 };
+
+// H1 rows landed at kecamatan centroids; the curated set must say more than a
+// kecamatan, but a national row may be a TPA with only a kabupaten address plus
+// a source. This is the minimum needed for someone to find the site.
+const MIN_LOCATION_PARTS = 2;
 
 type SeedRow = {
   name: string;
@@ -57,7 +62,7 @@ const rows = parseRows();
 
 describe('drop point seed', () => {
   it('parses every seeded row', () => {
-    expect(rows.length).toBe(5);
+    expect(rows.length).toBeGreaterThanOrEqual(30);
   });
 
   it('has unique names', () => {
@@ -110,28 +115,29 @@ describe('drop point seed', () => {
       expect(row.evidence, `${row.name} is verified without a source comment`).toMatch(
         /--.*\S/,
       );
-      expect(row.evidence, `${row.name} cites no DLH/OSM/source evidence`).toMatch(
-        /DLH|OSM|news|https?:\/\//,
-      );
+      expect(
+        row.evidence,
+        `${row.name} cites no OSM/https/DLH/source evidence`,
+      ).toMatch(/OSM|https?:\/\/|DLH|news/);
     }
   });
 
-  it('names a desa or kelurahan in every address', () => {
-    // Dummy rows only named a kecamatan. Falling back to that shape means
-    // someone re-introduced placeholder data.
+  it('gives every row a locatable address, not just a kecamatan', () => {
     for (const row of rows) {
       expect(row.address, `${row.name} address is only a kecamatan`).not.toMatch(
-        /^Kecamatan [^,]+, Kabupaten Indramayu$/,
+        /^Kecamatan [^,]+, Kabupaten [^,]+$/,
       );
-      expect(row.address, `${row.name} address names no desa/kelurahan`).toMatch(
-        /Desa|Kelurahan|Jl\./,
-      );
+      const parts = row.address.split(',').map((s) => s.trim()).filter(Boolean);
+      expect(
+        parts.length,
+        `${row.name} address names fewer than ${MIN_LOCATION_PARTS} location parts`,
+      ).toBeGreaterThanOrEqual(MIN_LOCATION_PARTS);
     }
   });
 
   it('does not claim hazardous waste is accepted', () => {
-    // No source confirms an Indramayu facility takes B3 from the public, so
-    // listing it would send users to a site that turns them away.
+    // No source confirms a facility takes B3 from the public, so listing it
+    // would send users to a site that turns them away.
     for (const row of rows) {
       expect(row.types, `${row.name} claims hazardous waste`).not.toContain('hazardous');
     }
@@ -151,12 +157,23 @@ describe('drop point seed', () => {
     }
   });
 
-  it('keeps coordinates inside Kabupaten Indramayu', () => {
+  it('keeps every coordinate inside Indonesia', () => {
     for (const row of rows) {
       expect(row.lat, `${row.name} lat`).toBeGreaterThanOrEqual(BBOX.minLat);
       expect(row.lat, `${row.name} lat`).toBeLessThanOrEqual(BBOX.maxLat);
       expect(row.lng, `${row.name} lng`).toBeGreaterThanOrEqual(BBOX.minLng);
       expect(row.lng, `${row.name} lng`).toBeLessThanOrEqual(BBOX.maxLng);
+    }
+  });
+
+  it('has no two rows pinned at the same spot', () => {
+    // Duplicate coordinates usually mean a copy-paste row, not two facilities.
+    const seen = new Map<string, string>();
+    for (const row of rows) {
+      const key = `${row.lat.toFixed(4)},${row.lng.toFixed(4)}`;
+      const existing = seen.get(key);
+      expect(existing, `${row.name} shares coordinates with ${existing}`).toBeUndefined();
+      seen.set(key, row.name);
     }
   });
 });

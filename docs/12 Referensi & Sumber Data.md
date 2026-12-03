@@ -2,15 +2,62 @@
 
 ## Sumber data
 - Dataset foto sampah: 60 foto (10/kelas) dari Wikimedia Commons, lihat `data/dataset/`. Per-file attribution di `CREDITS.md`, manifest di `data/dataset/manifest.csv`.
-- Daftar drop point: kurasi manual (bank sampah/TPS 3R Indramayu) + OpenStreetMap.
+- Daftar drop point: kurasi manual (bank sampah/TPS 3R Indramayu) + OpenStreetMap, lihat `data/drop-points/national.csv`.
 - Panduan daur ulang: KLHK, Waste4Change, sumber publik.
 
-### Drop point (seed terverifikasi)
+## Drop point: sumber, cara kurasi, batas
 
-Sumber utama berita resmi DLH Kabupaten Indramayu, `https://dlh.indramayukab.go.id`
-(diakses lewat `/wp-json/wp/v2/posts`: 164 berita, disaring kata kunci bank sampah /
-TPS 3R / TPA / TPST). Koordinat diambil dari OpenStreetMap lewat Photon geocoder,
-lalu dicocokkan namanya satu per satu.
+Source of truth sekarang **satu file**: `data/drop-points/national.csv`. Seed SQL
+(`supabase/seed/0001_drop_points.sql`) dan daftar preview lokal
+(`PREVIEW_SEED_DROP_POINTS` di `src/lib/drop-points.ts`) **digenerate** dari CSV itu
+oleh `scripts/build-drop-point-seed.mjs`. Jangan edit dua file hasil generate itu
+langsung; ubah CSV lalu jalankan:
+
+```bash
+node scripts/build-drop-point-seed.mjs
+```
+
+Kolom CSV: `name, lat, lng, types, address, source_url, evidence`.
+`types` dipisah `|`. `source_url` hanya diisi untuk baris yang bersumber OSM;
+baris berita DLH menyimpan sumber di `evidence`.
+
+### Cara kurasi (2-3 Desember 2026)
+
+1. Tarik semua fasilitas bernama dari OpenStreetMap lewat Overpass API:
+   - `landuse=landfill` (TPA),
+   - `amenity=waste_transfer_station` (TPS/TPST),
+   - `amenity=recycling` (bank sampah / pusat daur ulang).
+   Query per pulau/provinsi, `out center tags`, lalu saring yang punya `name`.
+2. Reverse-geocode tiap kandidat dengan Nominatim (zoom 18, fallback zoom 15/16)
+   untuk mendapat desa/kelurahan, kecamatan, dan kabupaten/kota.
+3. Simpan hanya fasilitas yang lolos aturan validasi di bawah.
+4. Lima baris Indramayu tetap dari sumber DLH (`https://dlh.indramayukab.go.id`,
+   diakses lewat `/wp-json/wp/v2/posts`) seperti sebelumnya, karena tidak semuanya
+   punya pin OSM.
+
+### Aturan validasi per titik
+
+- Nama fasilitas jelas dan bisa dicari (bukan "TPS", "Tanah Kosong", "Stockpile A1").
+- Alamat minimal **desa/kelurahan + kabupaten/kota** (kebanyakan juga menyebut
+  kecamatan). Baris yang cuma "Kecamatan X, Kabupaten Y" ditolak sebagai placeholder.
+- Koordinat = titik OSM fasilitas itu (node/way/relation), jadi pin jatuh di lokasi,
+  bukan pusat kota.
+- `accepted_types` hanya jenis yang wajar untuk fasilitas itu, dan **tidak ada baris
+  yang mengklaim B3** karena tidak ada sumber yang memastikan TPA/TPST ini menerima
+  B3 dari warga.
+- `verified = true` hanya jika ada bukti yang bisa dibuka: URL OSM di `source_url`
+  atau berita DLH di `evidence`.
+- Tidak ada dua titik dengan koordinat sama (indikasi copy-paste).
+
+### Cakupan
+
+50 titik terverifikasi, tersebar di 16 provinsi: Indramayu (5), Jawa Barat, Banten,
+DKI/Jabodetabek, Jawa Tengah, DI Yogyakarta, Jawa Timur, Bali, Aceh, Sumatera Utara,
+Jambi, Sumatera Selatan, Kalimantan Selatan, Kalimantan Timur/IKN, Sulawesi Selatan,
+Sulawesi Tenggara, Sulawesi Utara, Nusa Tenggara Timur, Maluku Utara, Papua Selatan.
+
+Tabel lengkapnya ada di CSV; file itu sumber yang dipakai generator. Lima baris
+Indramayu adalah:
 
 | Fasilitas | Bukti operasional | Sumber | Titik |
 |---|---|---|---|
@@ -22,24 +69,26 @@ lalu dicocokkan namanya satu per satu.
 
 Batas data ini, supaya tidak dibaca melebihi buktinya:
 
-- `verified = true` berarti **fasilitasnya ada, beroperasi, dan pin-nya jatuh di
-  desa/jalan yang benar**. Bukan berarti tim sudah survei ke lokasi, dan bukan
+- `verified = true` berarti **fasilitasnya ada, dan pin-nya jatuh di fasilitas OSM
+  atau desa/jalan yang benar**. Bukan berarti tim sudah survei ke lokasi, dan bukan
   jaminan jam buka atau gerbang persisnya.
-- Akurasi pin sekitar tingkat desa/jalan, bukan pintu masuk. Untuk Bank Sampah
-  Induk Berlian, pin memakai jalan kantor DLH karena lokasi unitnya tidak
-  dipublikasikan. Untuk Bank Sampah Bumi Indramayu Lestari, alamatnya memang
-  bergilir sehingga tidak ada satu titik tetap.
-- Tidak ada baris yang mengklaim menerima sampah B3. Tidak ada sumber yang
-  memastikan fasilitas Indramayu menerima B3 dari warga.
+- Untuk baris nasional, pin = titik OSM fasilitas (node/way/relation), akurat sampai
+  batas area TPA. Untuk dua baris Indramayu pin adalah pengganti karena unitnya tidak
+  punya pin publik (Induk Berlian di jalan kantor DLH; Bumi Indramayu Lestari
+  penimbangan bergilir).
+- Tidak ada baris yang mengklaim menerima sampah B3 dari warga.
+- Fasilitas `amenity=recycling` kecil (bank sampah RW, pengepul) sengaja tidak
+  diambil: nama dan bukti operasionalnya terlalu lemah untuk masuk peta.
 
 Kandidat yang sengaja **tidak** dimasukkan: Lamarantarung (Cantigi), Linggajati
-dan Arahan Kidul serta Sukasari (Arahan), Langut (Lohbener). Berita DLH 2023
-menyebut kelimanya baru **"diusulkan dibangun"** TPS 3R, jadi belum ada fasilitas
-di sana. Menaruhnya di peta akan mengarahkan warga ke pusat desa tanpa tujuan.
+dan Arahan Kidul serta Sukasari (Arahan), Langut (Lohbener) — berita DLH 2023
+menyebut kelimanya baru "diusulkan dibangun". Juga tidak diambil entri OSM tanpa
+nama jelas atau yang bukan fasilitas sampah (mis. `landuse=landfill` yang ternyata
+"Lapangan Bola", "Coal Stockpile", "Tanah Kosong").
 
 ### Placeholder yang dibersihkan saat seed
 
-Ada dua sumber data dummy yang harus hilang begitu seed terverifikasi dijalankan:
+Ada dua sumber data dummy yang harus hilang begitu seed dijalankan:
 
 - `supabase/migrations/0001_init.sql` menyisipkan 2 baris dengan `verified = true`
   dan alamat literal `'Jl. ...'`: **TPS 3R Indramayu** dan **Bank Sampah Sejahtera**.
@@ -59,16 +108,16 @@ dari migration justru `verified = true` sehingga hanya bisa ditangkap lewat nama
 Baris yang dibuat admin lewat `/admin/drop-points` aman karena `verified = true`
 dengan nama asli.
 
-## Audit data & peta (2 Desember 2026)
+## Audit data & peta
 
-- `GET https://ecosort-taupe.vercel.app/api/drop-points` mengembalikan **5 baris**,
-  semuanya `verified = true`, dan tidak ada placeholder lama.
-- Nama, koordinat, `accepted_types`, dan alamat kelima baris sama dengan seed dan
-  preview lokal. Tidak ada baris yang mengklaim B3.
-- `GET /map` mengembalikan 200. Uji unit filter/urut peta mencakup pencarian nama,
-  pencarian alamat, filter jenis sampah, filter `verified`, dan urutan jarak.
-- Batas yang sama seperti di atas tetap berlaku: pin akurat sampai desa/jalan,
-  bukan pintu masuk, dan data ini belum disurvei langsung ke lokasi.
+- (2 Des 2026) `GET https://ecosort-taupe.vercel.app/api/drop-points` mengembalikan
+  5 baris, semuanya `verified = true`, tidak ada placeholder lama.
+- (3 Des 2026) Seed nasional: 50 baris dari `data/drop-points/national.csv`. Test
+  `tests/data/drop-point-national.test.ts` memastikan CSV, seed SQL, dan preview
+  lokal tidak berbeda, semua koordinat di dalam bbox Indonesia, tidak ada koordinat
+  ganda, tidak ada klaim B3, dan setiap baris punya bukti.
+- Batas yang sama seperti di atas tetap berlaku: pin akurat sampai fasilitas OSM
+  atau desa/jalan, bukan pintu masuk, dan data ini belum disurvei langsung.
 
 ## Library & aset
 - Next.js, React, Tailwind CSS, shadcn/ui, Base UI.
@@ -81,4 +130,6 @@ dengan nama asli.
 
 ## Lisensi
 - Kode untuk kompetisi IT Competition 2026.
-- Pustaka/aset pihak ketiga tetap lisensi masing-masing (CREDITS.md, THIRD_PARTY_NOTICES.md).
+- Data OpenStreetMap: © OpenStreetMap contributors, lisensi ODbL
+  (https://www.openstreetmap.org/copyright).
+- Pustaka/aset pihak ketiga tetap lisensi masing-masing (CREDITS.md).

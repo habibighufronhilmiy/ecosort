@@ -12,7 +12,12 @@ describe('map drop point utilities and schemas', () => {
       query: '',
       userLocation: null,
     });
-    expect(onlyOrganic.map((p) => p.name)).toEqual(['TPA Pecuk', 'TPS 3R Desa Ilir']);
+    // The national set has several organic-accepting sites; every result must
+    // actually accept organic, and the Indramayu rows must stay in the list.
+    expect(onlyOrganic.length).toBeGreaterThan(0);
+    expect(onlyOrganic.every((p) => p.accepted_types.includes('organic'))).toBe(true);
+    expect(onlyOrganic.map((p) => p.name)).toContain('TPA Pecuk');
+    expect(onlyOrganic.map((p) => p.name)).toContain('TPS 3R Desa Ilir');
 
     const byName = filterAndSortDropPoints(PREVIEW_SEED_DROP_POINTS, {
       wasteType: 'all',
