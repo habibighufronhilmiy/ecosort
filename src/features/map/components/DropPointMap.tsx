@@ -14,19 +14,25 @@ export interface DropPointMapProps {
   onSelectPoint: (id: string) => void;
 }
 
-function createPinIcon(isSelected: boolean, isVerified: boolean): L.DivIcon {
+function createPinIcon(isSelected: boolean, isVerified: boolean, isReference: boolean): L.DivIcon {
   const size = isSelected ? 34 : 26;
-  const bg = isVerified
+  const bg = isReference
     ? isSelected
-      ? '#b7e04a'
-      : '#1b5e3f'
-    : isSelected
-      ? '#d97706'
-      : '#b45309';
+      ? '#64748b'
+      : '#94a3b8'
+    : isVerified
+      ? isSelected
+        ? '#b7e04a'
+        : '#1b5e3f'
+      : isSelected
+        ? '#d97706'
+        : '#b45309';
   const ring = isSelected
-    ? isVerified
-      ? '0 0 0 4px rgba(22, 163, 74, 0.25)'
-      : '0 0 0 4px rgba(217, 119, 6, 0.25)'
+    ? isReference
+      ? '0 0 0 4px rgba(100, 116, 139, 0.3)'
+      : isVerified
+        ? '0 0 0 4px rgba(22, 163, 74, 0.25)'
+        : '0 0 0 4px rgba(217, 119, 6, 0.25)'
     : '0 2px 6px rgba(0, 0, 0, 0.25)';
 
   return L.divIcon({
@@ -65,10 +71,25 @@ function buildPopupElement(point: DropPointWithDistance): HTMLElement {
   status.style.borderRadius = '9999px';
   status.style.fontSize = '11px';
   status.style.fontWeight = '600';
-  status.style.backgroundColor = point.verified ? '#a3e635' : '#c26a4a';
-  status.style.color = point.verified ? '#12211a' : '#3a1512';
-  status.textContent = point.verified ? 'Terverifikasi' : 'Belum terverifikasi';
+  const isReference = point.kind === 'reference';
+  status.style.backgroundColor = isReference ? '#cbd5e1' : point.verified ? '#a3e635' : '#c26a4a';
+  status.style.color = isReference ? '#1e293b' : point.verified ? '#12211a' : '#3a1512';
+  status.textContent = isReference
+    ? 'Fasilitas referensi'
+    : point.verified
+      ? 'Terverifikasi'
+      : 'Belum terverifikasi';
   container.appendChild(status);
+
+  if (isReference) {
+    const note = document.createElement('span');
+    note.style.display = 'block';
+    note.style.marginTop = '4px';
+    note.style.fontSize = '11px';
+    note.style.color = '#4e5b52';
+    note.textContent = 'Bukan lokasi setor warga.';
+    container.appendChild(note);
+  }
 
   if (point.address) {
     const addr = document.createElement('span');
@@ -138,7 +159,7 @@ export default function DropPointMap({
     for (const point of points) {
       const isSelected = point.id === selectedId;
       const marker = L.marker([point.lat, point.lng], {
-        icon: createPinIcon(isSelected, point.verified),
+        icon: createPinIcon(isSelected, point.verified, point.kind === 'reference'),
         title: point.name,
       });
 

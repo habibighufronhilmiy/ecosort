@@ -1,4 +1,4 @@
-import { PREVIEW_SEED_DROP_POINTS, type DropPoint } from '@/lib/drop-points';
+import { PREVIEW_SEED_DROP_POINTS, type DropPoint, type DropPointKind } from '@/lib/drop-points';
 import { distanceKm, type Coordinates } from '@/lib/geo';
 import type { DropPointWithDistance } from '@/features/map/types';
 
@@ -17,12 +17,18 @@ export function filterAndSortDropPoints(
     query: string;
     userLocation: Coordinates | null;
     onlyVerified?: boolean;
+    /** Restrict to these kinds. Omit to keep both drop-offs and reference pins. */
+    kinds?: DropPointKind[];
   }
 ): DropPointWithDistance[] {
   const normalizedQuery = options.query.trim().toLowerCase();
 
   const filtered = points.filter((point) => {
     if (options.onlyVerified && !point.verified) {
+      return false;
+    }
+
+    if (options.kinds && options.kinds.length > 0 && !options.kinds.includes(point.kind)) {
       return false;
     }
 

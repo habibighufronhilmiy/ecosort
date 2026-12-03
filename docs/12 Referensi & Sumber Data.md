@@ -17,9 +17,30 @@ langsung; ubah CSV lalu jalankan:
 node scripts/build-drop-point-seed.mjs
 ```
 
-Kolom CSV: `name, lat, lng, types, address, source_url, evidence`.
+Kolom CSV: `name, lat, lng, kind, types, address, source_url, evidence`.
 `types` dipisah `|`. `source_url` hanya diisi untuk baris yang bersumber OSM;
 baris berita DLH menyimpan sumber di `evidence`.
+
+### `kind`: tempat setor vs fasilitas referensi
+
+Satu kolom ini memisahkan dua hal yang sangat berbeda, dan generator menolak CSV
+yang melanggarnya:
+
+| `kind` | Arti | `types` |
+|---|---|---|
+| `collection_point` | Bank sampah / TPS 3R tempat warga bisa menyerahkan sampah terpilah | Wajib diisi minimal 1 |
+| `reference` | TPA/TPST pengolahan sampah. Warga tidak bisa datang menyetor ke gerbangnya | **Wajib kosong** |
+
+Alasannya: 45 dari 49 titik adalah TPA/TPST. Menulis `plastic` di baris TPA berarti
+memberi tahu pengguna bahwa mereka boleh membawa plastik terpilah ke sana, dan tidak
+ada satu pun sumber yang membuktikan gerbang TPA menerima setoran warga. Karena itu
+baris `reference` tidak mengklaim jenis sampah apa pun, dan peta menampilkannya
+sebagai pin konteks ("bukan lokasi setor warga"), bukan sebagai tujuan setor.
+
+Migrasi `supabase/migrations/0002_drop_point_kind.sql` menambahkan kolom `kind`
+(default `collection_point`) plus dua constraint: nilai harus salah satu dari dua
+itu, dan baris `reference` tidak boleh punya `accepted_types`. API memfilter
+berdasarkan `kind`, jadi aturan ini berlaku juga untuk data yang dibuat admin.
 
 ### Cara kurasi (2-3 Desember 2026)
 
@@ -42,30 +63,42 @@ baris berita DLH menyimpan sumber di `evidence`.
   kecamatan). Baris yang cuma "Kecamatan X, Kabupaten Y" ditolak sebagai placeholder.
 - Koordinat = titik OSM fasilitas itu (node/way/relation), jadi pin jatuh di lokasi,
   bukan pusat kota.
-- `accepted_types` hanya jenis yang wajar untuk fasilitas itu, dan **tidak ada baris
-  yang mengklaim B3** karena tidak ada sumber yang memastikan TPA/TPST ini menerima
-  B3 dari warga.
+- Fasilitas yang resmi tutup dibuang, meskipun OSM masih punya pin-nya. Contoh:
+  TPA Piyungan (Bantul) ditutup permanen Maret 2024 dan dijadwalkan berhenti total
+  Januari 2026, jadi barisnya dihapus.
+- `kind` wajib diisi dan konsisten dengan jenis fasilitasnya (lihat tabel di atas).
+- `accepted_types` hanya diisi untuk `collection_point`, dan **tidak ada baris yang
+  mengklaim B3** karena tidak ada sumber yang memastikan fasilitas ini menerima B3
+  dari warga.
 - `verified = true` hanya jika ada bukti yang bisa dibuka: URL OSM di `source_url`
   atau berita DLH di `evidence`.
 - Tidak ada dua titik dengan koordinat sama (indikasi copy-paste).
 
 ### Cakupan
 
-50 titik terverifikasi, tersebar di 16 provinsi: Indramayu (5), Jawa Barat, Banten,
-DKI/Jabodetabek, Jawa Tengah, DI Yogyakarta, Jawa Timur, Bali, Aceh, Sumatera Utara,
-Jambi, Sumatera Selatan, Kalimantan Selatan, Kalimantan Timur/IKN, Sulawesi Selatan,
-Sulawesi Tenggara, Sulawesi Utara, Nusa Tenggara Timur, Maluku Utara, Papua Selatan.
+49 titik terverifikasi: **4 tempat setor** (bank sampah/TPS 3R di Indramayu) dan
+**45 fasilitas referensi** (TPA/TPST), tersebar di 16 provinsi: Jawa Barat (termasuk
+4 titik Indramayu), Banten, DKI Jakarta/Jabodetabek, Jawa Tengah, DI Yogyakarta,
+Jawa Timur, Bali, Aceh, Sumatera Utara, Kalimantan Selatan, Kalimantan Timur/IKN,
+Sulawesi Selatan, Sulawesi Tenggara, Sulawesi Utara, Nusa Tenggara Timur, Maluku
+Utara, Papua Selatan.
 
-Tabel lengkapnya ada di CSV; file itu sumber yang dipakai generator. Lima baris
-Indramayu adalah:
+Angka yang boleh diklaim di UI: **4 tempat setor** (dihitung dari
+`PREVIEW_SEED_DROP_POINTS`, tidak di-hardcode) dan **45 titik referensi nasional**.
+Jangan menulis "50 tempat setor": mayoritas dataset adalah TPA, bukan tempat setor.
+
+Tabel lengkapnya ada di CSV; file itu sumber yang dipakai generator. Baris
+`collection_point` adalah:
 
 | Fasilitas | Bukti operasional | Sumber | Titik |
 |---|---|---|---|
-| TPA Pecuk | TPA aktif, disebut dalam laporan kebakaran TPA | Berita DLH "Antisipasi Kebakaran di TPA"; OSM `landuse=landfill` bernama "TPA Pecuk" | Desa Pecuk, Sindang (`-6.339987, 108.300092`) |
 | Bank Sampah Induk Berlian | Dibentuk DLH, tahap awal nasabah internal dinas | Berita DLH 22 Jun 2026 | Jl. Mayor Dasuki No. 1, Penganjang, Sindang (`-6.321127, 108.318755`) |
 | Bank Sampah Jambangan Jaya | Aktif, terima setoran warga, bayar tunai/tabungan | Berita DLH Feb 2025 (HPSN) dan "Bank Sampah di Indramayu" | Kel. Lemahabang, Indramayu (`-6.330961, 108.323541`) |
 | Bank Sampah Bumi Indramayu Lestari | Komunitas aktif, kolaborasi DLH | Berita DLH 2 Sep 2026 | Penimbangan bergilir; dipin di Desa Rawadalem, Balongan (`-6.373557, 108.365472`) |
 | TPS 3R Desa Ilir | Beroperasi, produksi pupuk organik cair | Berita DLH Feb 2025 | Desa Ilir, Kandanghaur (`-6.353795, 108.102463`) |
+
+TPA Pecuk tetap ada di dataset sebagai `reference` walau berada di Indramayu,
+karena TPA bukan tempat setor warga.
 
 Batas data ini, supaya tidak dibaca melebihi buktinya:
 
@@ -77,6 +110,8 @@ Batas data ini, supaya tidak dibaca melebihi buktinya:
   punya pin publik (Induk Berlian di jalan kantor DLH; Bumi Indramayu Lestari
   penimbangan bergilir).
 - Tidak ada baris yang mengklaim menerima sampah B3 dari warga.
+- Baris `reference` **tidak** mengklaim jam buka, akses gerbang, atau jenis sampah;
+  pin-nya hanya menunjukkan fasilitas itu ada di koordinat tersebut.
 - Fasilitas `amenity=recycling` kecil (bank sampah RW, pengepul) sengaja tidak
   diambil: nama dan bukti operasionalnya terlalu lemah untuk masuk peta.
 
@@ -112,10 +147,16 @@ dengan nama asli.
 
 - (2 Des 2026) `GET https://ecosort-taupe.vercel.app/api/drop-points` mengembalikan
   5 baris, semuanya `verified = true`, tidak ada placeholder lama.
-- (3 Des 2026) Seed nasional: 50 baris dari `data/drop-points/national.csv`. Test
+- (3 Des 2026, audit P1) Dataset dirapikan: 49 baris, dipisah jadi 4 `collection_point`
+  dan 45 `reference`. TPA Piyungan dihapus karena resmi tutup permanen (Maret 2024,
+  berhenti total Januari 2026). Semua baris TPA/TPST kehilangan `accepted_types`
+  karena tidak ada bukti gerbangnya menerima setoran warga. Migrasi
+  `0002_drop_point_kind.sql` menegakkan aturan ini di database.
+- (3 Des 2026) Seed nasional: 49 baris dari `data/drop-points/national.csv`. Test
   `tests/data/drop-point-national.test.ts` memastikan CSV, seed SQL, dan preview
   lokal tidak berbeda, semua koordinat di dalam bbox Indonesia, tidak ada koordinat
-  ganda, tidak ada klaim B3, dan setiap baris punya bukti.
+  ganda, tidak ada klaim B3, `reference` tanpa `accepted_types`, dan setiap baris
+  punya bukti.
 - Batas yang sama seperti di atas tetap berlaku: pin akurat sampai fasilitas OSM
   atau desa/jalan, bukan pintu masuk, dan data ini belum disurvei langsung.
 

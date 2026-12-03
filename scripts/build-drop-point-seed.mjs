@@ -22,6 +22,11 @@ const TS_OUT = join(ROOT, 'src', 'lib', 'drop-points.ts');
 
 const VALID_CLASSES = ['organic', 'plastic', 'paper', 'metal', 'glass', 'hazardous'];
 
+// collection_point = residents can hand separated waste over here.
+// reference = a landfill/processing site residents cannot walk up to; the pin
+// exists so the map does not pretend those places are drop-off options.
+const VALID_KINDS = ['collection_point', 'reference'];
+
 function parseCsv(text) {
   const rows = [];
   let field = '';
@@ -80,17 +85,27 @@ function toSlug(name) {
 }
 
 const [header, ...records] = parseCsv(readFileSync(CSV, 'utf8'));
-const expected = ['name', 'lat', 'lng', 'types', 'address', 'source_url', 'evidence'];
+const expected = [
+  'name',
+  'lat',
+  'lng',
+  'kind',
+  'types',
+  'address',
+  'source_url',
+  'evidence',
+];
 if (header.join(',') !== expected.join(',')) {
   throw new Error(`unexpected CSV header: ${header.join(',')}`);
 }
 
 const points = records.map((row, index) => {
-  const [name, lat, lng, types, address, sourceUrl, evidence] = row;
+  const [name, lat, lng, kind, types, address, sourceUrl, evidence] = row;
   const parsed = {
     name: name.trim(),
     lat: Number(lat),
     lng: Number(lng),
+    kind: kind.trim(),
     types: types.split('|').map((t) => t.trim()).filter(Boolean),
     address: address.trim(),
     sourceUrl: (sourceUrl ?? '').trim(),
@@ -100,7 +115,17 @@ const points = records.map((row, index) => {
   if (!Number.isFinite(parsed.lat) || !Number.isFinite(parsed.lng)) {
     throw new Error(`row ${index + 2}: lat/lng not numeric (${lat}, ${lng})`);
   }
-  if (parsed.types.length === 0) throw new Error(`${parsed.name}: no accepted types`);
+  if (!VALID_KINDS.includes(parsed.kind)) {
+    throw new Error(`${parsed.name}: unknown kind "${parsed.kind}"`);
+  }
+  // A landfill is a reference pin, not a place residents can hand waste to, so
+  // it must not advertise accepted classes it has no evidence for.
+  if (parsed.kind === 'reference' && parsed.types.length > 0) {
+    throw new Error(`${parsed.name}: reference rows must not claim accepted types`);
+  }
+  if (parsed.kind === 'collection_point' && parsed.types.length === 0) {
+    throw new Error(`${parsed.name}: collection points need at least one accepted type`);
+  }
   for (const type of parsed.types) {
     if (!VALID_CLASSES.includes(type)) {
       throw new Error(`${parsed.name}: unknown class "${type}"`);
@@ -129,6 +154,7 @@ const sqlRows = points
       `  -- ${point.name}: ${point.evidence}${source}`,
       `  (${sqlString(point.name)},`,
       `   ${point.lat}::numeric, ${point.lng}::numeric,`,
+      `   ${sqlString(point.kind)},`,
       `   array[${point.types.map(sqlString).join(',')}]::text[],`,
       `   ${sqlString(point.address)}, true)${index < points.length - 1 ? ',' : ''}`,
     ].join('\n');
@@ -151,9 +177,14 @@ const sql = `-- EcoSort AI - seed drop points (national)
 -- surveyed the site, and it does NOT confirm opening hours or the exact gate.
 -- See docs/12 for the source table and the limits of this data.
 --
--- accepted_types is conservative: a TPA is listed as taking the dry recyclables
--- the app classifies, but no row claims B3 intake because no source confirms a
--- public B3 drop-off at these sites.
+-- kind separates what the pin is:
+--   collection_point = a bank sampah / TPS 3R that takes household waste.
+--   reference        = a TPA/TPST that processes waste; residents cannot hand
+--                      waste over there, so it carries no accepted_types.
+-- A reference row with accepted_types would tell users a landfill accepts their
+-- sorted plastic. No source says that, so those arrays stay empty.
+--
+-- No row claims B3 intake: no source confirms a public B3 drop-off at these sites.
 --
 -- Idempotent: re-running inserts only rows whose name is not present yet.
 
@@ -161,11 +192,11 @@ delete from public.drop_points
 where verified = false
    or name in ('TPS 3R Indramayu', 'Bank Sampah Sejahtera');
 
-insert into public.drop_points (name, lat, lng, accepted_types, address, verified)
-select v.name, v.lat, v.lng, v.accepted_types, v.address, v.verified
+insert into public.drop_points (name, lat, lng, kind, accepted_types, address, verified)
+select v.name, v.lat, v.lng, v.kind, v.accepted_types, v.address, v.verified
 from (values
 ${sqlRows}
-) as v(name, lat, lng, accepted_types, address, verified)
+) as v(name, lat, lng, kind, accepted_types, address, verified)
 where not exists (
   select 1 from public.drop_points d where d.name = v.name
 );
@@ -179,12 +210,13 @@ where not exists (
 const tsPreview = points
   .map(
     (point) => `  {
-    id: 'seed-${toSlug(point.name)}',
-    name: '${point.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}',
+    id: ${JSON.stringify(`seed-${toSlug(point.name)}`)},
+    name: ${JSON.stringify(point.name)},
     lat: ${point.lat},
     lng: ${point.lng},
-    accepted_types: [${point.types.map((t) => `'${t}'`).join(', ')}],
-    address: '${point.address.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}',
+    kind: ${JSON.stringify(point.kind)},
+    accepted_types: [${point.types.map((t) => JSON.stringify(t)).join(', ')}],
+    address: ${JSON.stringify(point.address)},
     verified: true,
   },`
   )
@@ -202,7 +234,12 @@ const nextTs =
   `${startMarker}\n${tsPreview}` +
   current.slice(endAt);
 
+// Format with the repo's prettier config so regenerating is a no-op when the
+// CSV has not changed (the generated block must survive `npm run format`).
+const prettier = await import('prettier');
+const formattedTs = await prettier.format(nextTs, { filepath: TS_OUT });
+
 writeFileSync(SQL_OUT, sql);
-writeFileSync(TS_OUT, nextTs);
+writeFileSync(TS_OUT, formattedTs);
 
 console.log(`wrote ${points.length} drop points`);

@@ -9,9 +9,10 @@
 - Backend, AI, auth, Supabase, deploy production: **selesai**.
 - Frontend (layout, scan, history, map, leaderboard, admin, tentang): **selesai dan sudah merge**.
 - Data seed 5 drop point terverifikasi Indramayu: PR #10.
-- **Drop point nasional (3 Des 2026): 50 titik terverifikasi di 16 provinsi**, dari
-  `data/drop-points/national.csv` (5 DLH Indramayu + 45 TPA/TPST OSM). Seed SQL dan
-  preview digenerate oleh `scripts/build-drop-point-seed.mjs`; detail di `docs/12`.
+- **Drop point nasional (3 Des 2026): 49 titik terverifikasi di 16 provinsi**, dari
+  `data/drop-points/national.csv` (4 DLH Indramayu + 45 TPA/TPST OSM). Dipisah jadi
+  4 `collection_point` dan 45 `reference` sesuai audit P1. Seed SQL dan preview
+  digenerate oleh `scripts/build-drop-point-seed.mjs`; detail di `docs/12`.
 - Artikel edukasi: **selesai (PR #9)**.
 - Production: https://ecosort-taupe.vercel.app (Gemini 3.5 Flash Lite -> 3.5 Flash -> fallback).
 
@@ -45,16 +46,25 @@ Tambahkan:
 - Siapkan versi cadangan jika jaringan bermasalah.
 
 ### 4. Ekspansi + audit drop point nasional
-Target: **30-50 titik terverifikasi**. **Selesai 3 Des 2026:** 50 titik, 16 provinsi.
+Target: **30-50 titik terverifikasi**. **Selesai 3 Des 2026:** 49 titik, 16 provinsi.
 
 - Source of truth `data/drop-points/national.csv`; seed & preview digenerate oleh
   `scripts/build-drop-point-seed.mjs`.
-- 5 titik Indramayu (DLH) + 45 TPA/TPST bernama dari OpenStreetMap (Overpass API).
+- 4 titik Indramayu (DLH) ber-`kind = collection_point` + 45 TPA/TPST bernama dari
+  OpenStreetMap (Overpass API) ber-`kind = reference`.
+- Audit P1 (3 Des 2026):
+  - TPA Piyungan dihapus: tutup permanen Maret 2024, berhenti total Januari 2026.
+  - TPA/TPST tidak lagi mengklaim `accepted_types`; hanya 4 tempat setor yang punya.
+  - Migrasi `0002_drop_point_kind.sql` + UI peta memisahkan "Tempat setor" dan
+    "Fasilitas referensi".
+  - Angka beranda dihitung dari data (`collection_point`), bukan hardcode 5.
 - Test `tests/data/drop-point-national.test.ts`: jumlah, provinsi, nama unik,
   bbox Indonesia, koordinat ganda, class valid, tidak klaim B3, bukti per baris,
-  dan sinkron CSV ↔ seed ↔ preview.
+  `reference` tanpa `accepted_types`, Piyungan tidak ada, dan sinkron CSV ↔ seed ↔
+  preview.
 - `docs/12` sudah diperbarui dengan tabel sumber, cara kurasi, dan batas data.
-- Sisa (butuh DB): jalankan seed di Supabase, cek `/api/drop-points` dan `/map`.
+- Sisa (butuh DB): jalankan migrasi `0002` + seed di Supabase, cek
+  `/api/drop-points` dan `/map`.
 
 Sumber data:
 - OpenStreetMap via Overpass API: `amenity=recycling`, `recycling_type=centre`, `landuse=landfill`, `waste_transfer_station`.
@@ -79,7 +89,8 @@ Catatan: kualitas > jumlah. Lebih baik 30 titik valid daripada 100 titik asal-as
 
 ### 6. Latihan presentasi
 - Bagian Radit: data, metodologi, akurasi, sumber, batas data.
-- Siapkan jawaban: kenapa hanya 5 drop point, kenapa Indramayu, kenapa dataset Commons.
+- Siapkan jawaban: kenapa tempat setor hanya sedikit, kenapa TPA dipisah sebagai
+  referensi, kenapa Indramayu, kenapa dataset Commons.
 
 ## Riwayat task (selesai)
 - H1: dataset + seed awal.

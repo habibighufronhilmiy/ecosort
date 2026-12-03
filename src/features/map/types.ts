@@ -1,6 +1,6 @@
-import type { DropPoint } from '@/lib/drop-points';
+import type { DropPoint, DropPointKind } from '@/lib/drop-points';
 
-export type { DropPoint };
+export type { DropPoint, DropPointKind };
 
 export interface DropPointWithDistance extends DropPoint {
   distanceKm: number | null;

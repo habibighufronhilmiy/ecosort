@@ -5,7 +5,7 @@
 2. **Scan** (3 menit): upload foto botol plastik -> hasil `Plastik`, confidence, panduan, +10 poin.
 3. **Koreksi** (1 menit): klik Koreksi -> pilih kelas lain -> simpan.
 4. **Riwayat** (1 menit): tunjukkan scan tersimpan.
-5. **Peta** (1 menit): 5 drop point terverifikasi, filter, nearest.
+5. **Peta** (1 menit): 4 tempat setor + 45 fasilitas referensi, filter jenis, nearest.
 6. **Leaderboard** (1 menit): poin user.
 7. **Admin** (1 menit): buka `/admin/drop-points`, masukkan token, tunjukkan CRUD.
 8. **Artikel/Tentang** (1 menit): edukasi + metodologi + sumber.
@@ -34,8 +34,11 @@ A: Supabase RLS, service role hanya server (`import 'server-only'`), rate limit 
 **Q: Kenapa admin pakai token, bukan role?**
 A: Untuk demo cepat. Produksi idealnya role/session server-side; token adalah kompromi scope 7 hari.
 
-**Q: Kenapa hanya 5 drop point?**
-A: Data terverifikasi lebih penting daripada banyak tapi palsu. Titik berasal dari DLH Indramayu/OSM, dengan batas akurasi di `docs/12`. Ekspansi nasional ada di backlog Radit.
+**Q: Kenapa tempat setor yang bisa dipakai warga hanya sedikit?**
+A: Karena kejujuran data. Dataset nasional berisi 49 pin: 4 tempat setor (bank sampah/TPS 3R di Indramayu) dan 45 TPA/TPST yang dipisahkan sebagai fasilitas referensi, bukan tujuan setor, karena warga tidak bisa menyerahkan sampah ke gerbang TPA. Setiap TPA/TPST sengaja tidak mengklaim jenis sampah apa pun. Sumber dan batas akurasi di `docs/12`.
+
+**Q: Kenapa TPA dimasukkan kalau bukan tempat setor?**
+A: Supaya peta tidak menyembunyikan fakta bahwa fasilitas pengolahan itu ada, sekaligus tidak menyesatkan. Pin TPA diberi label "Fasilitas referensi" dan tidak menampilkan kategori sampah. Peta default hanya menampilkan tempat setor.
 
 **Q: Bagaimana skala jika user banyak?**
 A: Vercel serverless + Supabase. Bottleneck: rate limit API AI dan kuota free tier. Solusi: cache hash gambar, queue, provider fallback, upgrade plan.
@@ -53,8 +56,8 @@ A: Model on-device (TF.js), dataset foto warga, integrasi bank sampah, reward UM
 A: Kualitas data drop point dan akurasi model pada foto dunia nyata. Kami memilih validasi data dan transparansi batas.
 
 ## Angka yang boleh diklaim
-- 57 tests lulus.
-- 5 drop point terverifikasi.
+- 75 tests lulus.
+- 4 tempat setor terverifikasi + 45 fasilitas referensi (TPA/TPST) di 16 provinsi.
 - 3 artikel edukasi.
 - 52 foto dataset `checked`, 8 `rejected`.
 - Akurasi 51/52 (98,1%) pada dataset Commons, bukan foto lapangan.

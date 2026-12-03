@@ -7,6 +7,7 @@ const CreateSchema = z.object({
   name: z.string().min(1),
   lat: z.number(),
   lng: z.number(),
+  kind: z.enum(['collection_point', 'reference']).default('collection_point'),
   accepted_types: z.array(z.string()).default([]),
   address: z.string().optional(),
 });
@@ -21,7 +22,7 @@ export async function GET() {
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from('drop_points')
-    .select('id, name, lat, lng, accepted_types, address, verified')
+    .select('id, name, lat, lng, kind, accepted_types, address, verified')
     .order('created_at', { ascending: false });
   if (error) {
     return NextResponse.json({ error: { code: 'INTERNAL', message: 'Gagal memuat drop point.' } }, { status: 500 });
@@ -50,7 +51,9 @@ export async function POST(request: NextRequest) {
         name: parsed.data.name,
         lat: parsed.data.lat,
         lng: parsed.data.lng,
-        accepted_types: parsed.data.accepted_types,
+        kind: parsed.data.kind,
+        // The DB constraint rejects reference rows that carry accepted_types.
+        accepted_types: parsed.data.kind === 'reference' ? [] : parsed.data.accepted_types,
         address: parsed.data.address ?? null,
         verified: true,
       })
