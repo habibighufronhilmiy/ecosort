@@ -325,7 +325,7 @@ from (values
   ('TPA Morotai Selatan',
    2.0877087::numeric, 128.2976522::numeric,
    array['organic','plastic','paper','metal','glass']::text[],
-   'Desa Falila, Kabupaten Pulau Morotai, Maluku Utara', true),
+   'Desa Falila, Kabupaten Pulau Morotai, Maluku Utara', true)
 ) as v(name, lat, lng, accepted_types, address, verified)
 where not exists (
   select 1 from public.drop_points d where d.name = v.name

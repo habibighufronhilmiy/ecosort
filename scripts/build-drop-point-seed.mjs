@@ -123,14 +123,14 @@ for (const point of points) {
 }
 
 const sqlRows = points
-  .map((point) => {
+  .map((point, index) => {
     const source = point.sourceUrl ? ` ${point.sourceUrl}` : '';
     return [
       `  -- ${point.name}: ${point.evidence}${source}`,
       `  (${sqlString(point.name)},`,
       `   ${point.lat}::numeric, ${point.lng}::numeric,`,
       `   array[${point.types.map(sqlString).join(',')}]::text[],`,
-      `   ${sqlString(point.address)}, true),`,
+      `   ${sqlString(point.address)}, true)${index < points.length - 1 ? ',' : ''}`,
     ].join('\n');
   })
   .join('\n\n');
