@@ -8,7 +8,10 @@
 ## Status per 2 Desember 2026
 - Backend, AI, auth, Supabase, deploy production: **selesai**.
 - Frontend (layout, scan, history, map, leaderboard, admin, tentang): **selesai dan sudah merge**.
-- Data seed 5 drop point terverifikasi: **selesai (PR #10)**.
+- Data seed 5 drop point terverifikasi Indramayu: PR #10.
+- **Drop point nasional (3 Des 2026): 50 titik terverifikasi di 16 provinsi**, dari
+  `data/drop-points/national.csv` (5 DLH Indramayu + 45 TPA/TPST OSM). Seed SQL dan
+  preview digenerate oleh `scripts/build-drop-point-seed.mjs`; detail di `docs/12`.
 - Artikel edukasi: **selesai (PR #9)**.
 - Production: https://ecosort-taupe.vercel.app (Gemini 3.5 Flash Lite -> 3.5 Flash -> fallback).
 
@@ -42,7 +45,16 @@ Tambahkan:
 - Siapkan versi cadangan jika jaringan bermasalah.
 
 ### 4. Ekspansi + audit drop point nasional
-Target: **30-50 titik terverifikasi** (mulai dari Indramayu, lalu Jawa Barat, lalu nasional jika waktu cukup).
+Target: **30-50 titik terverifikasi**. **Selesai 3 Des 2026:** 50 titik, 16 provinsi.
+
+- Source of truth `data/drop-points/national.csv`; seed & preview digenerate oleh
+  `scripts/build-drop-point-seed.mjs`.
+- 5 titik Indramayu (DLH) + 45 TPA/TPST bernama dari OpenStreetMap (Overpass API).
+- Test `tests/data/drop-point-national.test.ts`: jumlah, provinsi, nama unik,
+  bbox Indonesia, koordinat ganda, class valid, tidak klaim B3, bukti per baris,
+  dan sinkron CSV ↔ seed ↔ preview.
+- `docs/12` sudah diperbarui dengan tabel sumber, cara kurasi, dan batas data.
+- Sisa (butuh DB): jalankan seed di Supabase, cek `/api/drop-points` dan `/map`.
 
 Sumber data:
 - OpenStreetMap via Overpass API: `amenity=recycling`, `recycling_type=centre`, `landuse=landfill`, `waste_transfer_station`.
@@ -56,12 +68,6 @@ Aturan validasi per titik:
 - `accepted_types` hanya yang didukung sumber.
 - `verified = true` hanya jika ada sumber (URL/berita/OSM).
 - Simpan `source_url` + catatan bukti di `docs/12`.
-
-Output:
-- `supabase/seed/` SQL idempotent (insert/update by name, cleanup dummy).
-- Test Vitest: jumlah baris, nama unik, koordinat dalam bbox, class valid, tidak klaim B3 tanpa sumber.
-- Update `docs/12` tabel sumber.
-- Jalankan seed di Supabase, cek `/api/drop-points` dan `/map`.
 
 Catatan: kualitas > jumlah. Lebih baik 30 titik valid daripada 100 titik asal-asalan.
 
