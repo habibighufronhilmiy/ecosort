@@ -25,8 +25,9 @@
 - Waktu tersisa untuk proposal/video.
 
 ## Next steps
-1. Kerjakan revisi audit di `docs/17 Audit Revisions.md` sesuai pembagian Habibi/Rafli/Radit.
-2. Radit: proposal PDF, video demo, docs final.
+1. Kerjakan sprint fitur di `docs/18 Feature Sprint.md` (nickname, privasi, kuota, tukar poin).
+2. Kerjakan sisa revisi audit di `docs/17 Audit Revisions.md` sesuai pembagian Habibi/Rafli/Radit.
+3. Radit: proposal PDF, video demo, docs final.
 3. Habibi: jalankan seed nasional di Supabase + cek `/api/drop-points` & `/map`,
    test admin dengan `ADMIN_TOKEN`, rapikan status PR, Q&A teknis.
 4. Semua: latihan presentasi 10 menit + Q&A 5 menit.
