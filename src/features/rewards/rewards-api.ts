@@ -10,14 +10,20 @@ import {
   RedeemResponseSchema,
   RewardProfileBalanceSchema,
   RewardsCatalogResponseSchema,
+  UserRedemptionsResponseSchema,
 } from '@/features/rewards/schemas';
-import type { RedeemResult, RewardItem } from '@/features/rewards/types';
+import type { RedeemResult, RewardItem, UserRedemptionItem } from '@/features/rewards/types';
 
 export interface RewardsOverviewResult {
   rewards: RewardItem[];
   points: number;
   hasActiveSession: boolean;
   isPreviewFallback: boolean;
+}
+
+export interface MyRedemptionsResult {
+  items: UserRedemptionItem[];
+  hasActiveSession: boolean;
 }
 
 /** Fetch reward catalog and current user points balance cleanly. */
@@ -98,4 +104,32 @@ export async function redeemRewardById(rewardId: string): Promise<RedeemResult> 
 
   const json: unknown = await response.json();
   return RedeemResponseSchema.parse(json);
+}
+
+/** Load the authenticated anonymous user's redemption history from GET /api/redemptions. */
+export async function fetchMyRedemptions(): Promise<MyRedemptionsResult> {
+  const token = await getOptionalAccessToken();
+  if (!token) {
+    return { items: [], hasActiveSession: false };
+  }
+
+  const response = await fetch('/api/redemptions', {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      return { items: [], hasActiveSession: false };
+    }
+    throw await parseClientApiError(response, 'Gagal memuat riwayat penukaran.');
+  }
+
+  const json: unknown = await response.json();
+  const parsed = UserRedemptionsResponseSchema.parse(json);
+  return {
+    items: parsed.items,
+    hasActiveSession: true,
+  };
 }

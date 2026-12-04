@@ -4,6 +4,7 @@ import type {
   RedemptionStatus,
   RewardItem,
   RewardKind,
+  UserRedemptionItem,
 } from '@/features/rewards/types';
 
 /** Preview catalog matching supabase/seed/0002_rewards.sql when backend env is absent locally. */
@@ -125,6 +126,25 @@ export function applyRedemptionToCatalog(
   return rewards.map((item) =>
     item.id === rewardId ? { ...item, stock: Math.max(0, item.stock - 1) } : item
   );
+}
+
+/** Format an ISO timestamp in concise Indonesian locale. */
+export function formatRedemptionDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date);
+}
+
+/** Filter user redemptions by status tab. */
+export function filterRedemptionsByStatus(
+  items: UserRedemptionItem[],
+  statusFilter: 'all' | RedemptionStatus
+): UserRedemptionItem[] {
+  if (statusFilter === 'all') return items;
+  return items.filter((item) => item.status === statusFilter);
 }
 
 export interface LatestRedemptionBanner extends RedeemResult {
