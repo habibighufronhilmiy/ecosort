@@ -15,22 +15,27 @@ npm ci
 cp .env.example .env.local
 # isi .env.local
 ```
-Jalankan migrasi di Supabase SQL Editor, berurutan:
+Jalankan migrasi di Supabase SQL Editor, **berurutan**:
 
 1. `supabase/migrations/0001_init.sql`
 2. `supabase/migrations/0002_drop_point_kind.sql`
 3. `supabase/migrations/0003_harden_backend.sql`
+4. `supabase/migrations/0004_rewards.sql`
+5. `supabase/migrations/0005_fix_redeem_rpc.sql`
 
-Lalu seed drop point:
+Lalu seed:
 
 ```sql
 -- supabase/seed/0001_drop_points.sql
+-- supabase/seed/0002_rewards.sql
 ```
 
-Seed berisi 49 titik terverifikasi dari `data/drop-points/national.csv`: 4 tempat
-setor warga (`kind = collection_point`) dan 45 TPA/TPST sebagai fasilitas referensi
-(`kind = reference`). Seed idempotent dan aman dijalankan ulang. Jangan edit seed
-langsung; ubah CSV lalu jalankan `node scripts/build-drop-point-seed.mjs`.
+`0001_drop_points.sql` berisi 49 titik terverifikasi dari `data/drop-points/national.csv`:
+4 tempat setor warga (`kind = collection_point`) dan 45 TPA/TPST sebagai fasilitas
+referensi (`kind = reference`). Seed idempotent dan aman dijalankan ulang. Jangan
+edit seed langsung; ubah CSV lalu jalankan `node scripts/build-drop-point-seed.mjs`.
+`0002_rewards.sql` mengisi katalog reward B5; isinya dijaga `tests/data/reward-seed.test.ts`
+dan **sinkron dengan `docs/19 Katalog Reward.md`** — ubah keduanya bersamaan.
 
 ```bash
 npm run dev

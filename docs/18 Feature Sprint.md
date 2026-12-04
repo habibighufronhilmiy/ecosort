@@ -75,14 +75,17 @@ Migration `0004_rewards.sql`:
 - Acceptance: admin bisa menandai redeem selesai.
 
 ### B5. Konten & aturan reward [Radit]
-- [ ] Katalog awal: stiker, voucher UMKM, totebag, sembako, donasi.
-- [ ] Harga poin + stok + syarat.
-- [ ] Ketentuan: tidak bisa refund, stok terbatas, verifikasi admin.
-- [ ] Update proposal/docs/video.
+- [x] Katalog awal: stiker, voucher UMKM, totebag, sembako, donasi.
+- [x] Harga poin + stok + syarat.
+- [x] Ketentuan: tidak bisa refund, stok terbatas, verifikasi admin.
+- [ ] Update proposal/docs/video. *(docs selesai; proposal PDF di luar repo dan
+  video menunggu rekaman, sinkron manual.)*
 
-> Draft 3 Des 2026: `docs/19 Katalog Reward.md` (katalog, harga, stok, syarat,
-> ketentuan, alur redeem). Seed menunggu `0004_rewards.sql`; proposal PDF di luar
-> repo, perlu sinkron manual.
+> Final 4 Des 2026: `docs/19 Katalog Reward.md` (katalog, harga, stok, syarat,
+> ketentuan, alur redeem) sudah sinkron dengan `supabase/seed/0002_rewards.sql`,
+> dijaga `tests/data/reward-seed.test.ts`. Seed dijalankan setelah
+> `0004_rewards.sql` + `0005_fix_redeem_rpc.sql`. UI `/tukar-poin` masih B3
+> (Rafli), jadi QA alur redeem belum bisa ditutup.
 
 ## Urutan kerja
 1. A1 + A2 backend + A4 backend (Habibi).
