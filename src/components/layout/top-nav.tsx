@@ -36,7 +36,7 @@ export function TopNav() {
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-medium transition-colors duration-150',
+                  'inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 lg:px-3.5',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
                   isActive
                     ? 'bg-secondary-container text-on-secondary-container'

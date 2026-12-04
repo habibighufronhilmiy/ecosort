@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Camera, History, Trophy } from 'lucide-react';
+import { Camera, Gift, History, Trophy } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { ProfileNicknameCard } from '@/features/profile/components/ProfileNicknameCard';
 
@@ -20,8 +20,12 @@ export default function ProfilePage() {
       <ProfileNicknameCard />
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/scan" className={buttonVariants({ variant: 'primary', size: 'md' })}>
-          <Camera className="h-4 w-4" aria-hidden="true" />
+        <Link href="/tukar-poin" className={buttonVariants({ variant: 'primary', size: 'md' })}>
+          <Gift className="h-4 w-4" aria-hidden="true" />
+          <span>Tukar Poin</span>
+        </Link>
+        <Link href="/scan" className={buttonVariants({ variant: 'outline', size: 'md' })}>
+          <Camera className="h-4 w-4 text-primary" aria-hidden="true" />
           <span>Mulai Scan</span>
         </Link>
         <Link href="/leaderboard" className={buttonVariants({ variant: 'outline', size: 'md' })}>

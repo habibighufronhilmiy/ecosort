@@ -7,6 +7,7 @@ const EXPLORE_LINKS = [
   { href: '/map', label: 'Peta Drop Point' },
   { href: '/history', label: 'Riwayat' },
   { href: '/leaderboard', label: 'Peringkat' },
+  { href: '/tukar-poin', label: 'Tukar Poin' },
 ];
 
 const INFO_LINKS = [

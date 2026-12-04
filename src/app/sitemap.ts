@@ -8,6 +8,7 @@ const STATIC_ROUTES = [
   { path: '/map', changeFrequency: 'weekly' as const, priority: 0.9 },
   { path: '/history', changeFrequency: 'weekly' as const, priority: 0.6 },
   { path: '/leaderboard', changeFrequency: 'daily' as const, priority: 0.7 },
+  { path: '/tukar-poin', changeFrequency: 'weekly' as const, priority: 0.8 },
   { path: '/artikel', changeFrequency: 'weekly' as const, priority: 0.8 },
   { path: '/tentang', changeFrequency: 'monthly' as const, priority: 0.7 },
 ];

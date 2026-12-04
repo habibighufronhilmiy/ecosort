@@ -12,7 +12,8 @@ describe('navigation configuration', () => {
     ]);
   });
 
-  it('includes /artikel and /tentang in desktop top navigation', () => {
+  it('includes /tukar-poin, /artikel, and /tentang in desktop top navigation', () => {
+    expect(TOP_NAV_LINKS.some((item) => item.href === '/tukar-poin')).toBe(true);
     expect(TOP_NAV_LINKS.some((item) => item.href === '/artikel')).toBe(true);
     expect(TOP_NAV_LINKS.some((item) => item.href === '/tentang')).toBe(true);
   });
