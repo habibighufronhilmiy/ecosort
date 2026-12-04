@@ -1,8 +1,13 @@
 # 19 Katalog & Aturan Reward
 
-Draft konten untuk B5 (`docs/18 Feature Sprint.md`). Ini **bukan** seed final:
-tabel `rewards` baru ada setelah migrasi `0004_rewards.sql` (Habibi). Angka di
-bawah dipilih supaya bisa ditukar dalam hitungan hari, bukan bulan.
+Konten final untuk B5 (`docs/18 Feature Sprint.md`). Katalog di bawah **sama
+persis** dengan `supabase/seed/0002_rewards.sql`; `tests/data/reward-seed.test.ts`
+gagal kalau keduanya berbeda. Angka dipilih supaya bisa ditukar dalam hitungan
+hari, bukan bulan.
+
+Skema: `rewards` + `redemptions` (`0004_rewards.sql`, RPC diperbaiki
+`0005_fix_redeem_rpc.sql`). Tabel `rewards` tidak punya kolom `id` teks — PK-nya
+`uuid`. Kolom "Kode" di bawah hanya label dokumen, bukan nilai yang disimpan.
 
 ## Patokan ekonomi poin
 
@@ -21,19 +26,22 @@ Konsekuensi untuk harga:
 | Semua harga kelipatan 50 | Menghindari sisa poin yang tidak terpakai. |
 | Tidak ada reward bernilai uang tunai/e-wallet | Prinsip sprint: voucher/barang/donasi saja. |
 
-## Katalog awal
+## Katalog final
 
-| ID | Nama | Kind | Harga (poin) | Stok | Partner | Syarat |
-|---|---|---|---|---|---|---|
-| `donasi-5k` | Donasi Rp5.000 ke pengelolaan sampah | `donation` | 50 | 999 | DLH/komunitas | Tanpa pengambilan fisik; bukti penyaluran dari admin. |
-| `stiker-pack` | Paket 5 stiker EcoSort | `merchandise` | 100 | 100 | Tim EcoSort | Diambil di sekretariat atau saat demo. |
-| `voucher-umkm-10k` | Voucher UMKM Rp10.000 | `voucher` | 300 | 50 | UMKM mitra | Kode unik, berlaku di mitra yang tertera. |
-| `totebag` | Tote bag kanvas EcoSort | `merchandise` | 500 | 25 | Tim EcoSort | Diambil di sekretariat; stok terbatas. |
-| `voucher-umkm-25k` | Voucher UMKM Rp25.000 | `voucher` | 800 | 20 | UMKM mitra | Kode unik; tidak bisa digabung voucher lain. |
-| `sembako` | Paket sembako (beras 1 kg + minyak) | `merchandise` | 1.000 | 10 | Koperasi/UMKM | Verifikasi admin; diambil di lokasi yang ditentukan. |
+Nama, harga, stok, `kind`, dan `partner` di bawah identik dengan seed.
 
-`kind` mengikuti kolom di migrasi `0004`: `voucher`, `merchandise`, `donation`.
-Kalau Habibi memakai nilai lain, tabel ini yang disesuaikan, bukan sebaliknya.
+| Nama | Kind | Harga (poin) | Stok | Partner | Syarat |
+|---|---|---|---|---|---|
+| Donasi Rp5.000 | `donation` | 50 | 999 | DLH/komunitas | Tanpa pengambilan fisik; bukti penyaluran dari admin. |
+| Paket Stiker EcoSort | `merchandise` | 100 | 100 | Tim EcoSort | Diambil di sekretariat atau saat demo. |
+| Voucher UMKM Rp10.000 | `voucher` | 300 | 50 | UMKM mitra | Kode unik, berlaku di mitra yang tertera. |
+| Tote Bag EcoSort | `merchandise` | 500 | 25 | Tim EcoSort | Diambil di sekretariat; stok terbatas. |
+| Voucher UMKM Rp25.000 | `voucher` | 800 | 20 | UMKM mitra | Kode unik; tidak bisa digabung voucher lain. |
+| Paket Sembako | `merchandise` | 1.000 | 10 | Koperasi/UMKM | Verifikasi admin; diambil di lokasi yang ditentukan. |
+
+`kind` mengikuti constraint `0004`: `voucher`, `merchandise`, `donation`.
+Seed memakai `name` sebagai kunci idempotensi (`where not exists ... name`), jadi
+**jangan ganti nama** tanpa mengubah seed dan test sekaligus.
 
 ## Ketentuan reward (teks untuk UI/FAQ)
 
@@ -63,8 +71,9 @@ Kalau Habibi memakai nilai lain, tabel ini yang disesuaikan, bukan sebaliknya.
 
 ## Yang perlu diputuskan tim
 
-- Harga dan stok di atas masih usulan; validasi dengan Habibi/Rafli sebelum seed.
+- Harga dan stok di atas sudah masuk seed; validasi ulang hanya kalau Habibi/Rafli
+  mengubah data seed.
 - Mitra UMKM nyata belum ada. Untuk lomba, `partner` boleh "UMKM mitra (demo)"
   asal tidak diklaim sebagai kerja sama resmi.
-- Kalau `0004` tidak punya kolom `kind`/`partner`, konten ini dipangkas mengikuti
-  schema final — jangan menambah kolom sendiri.
+- `0004` sudah punya kolom `kind`/`partner`; jangan menambah kolom sendiri di luar
+  migrasi.
