@@ -4,14 +4,14 @@
 - Semua fitur utama selesai dan live: https://ecosort-taupe.vercel.app
 - Backend/AI/deploy Habibi: selesai (Supabase, auth anonim, Gemini 3.5 Flash Lite -> 3.5 Flash -> fallback, scan, history, map, leaderboard, admin, upload). Audit P1 keamanan merge (`1eed801`, migrasi `0003`). Sprint A backend merge (`be68e76`): nickname, consent foto, `remaining_scans`.
 - Sprint B backend merge (`63baa07`, `4ac57de`, `b01f0aa`): migrasi `0004_rewards.sql` + `0005_fix_redeem_rpc.sql`, RPC atomik `redeem_reward`, API `GET /api/rewards`, `POST /api/rewards/:id/redeem`, `GET /api/redemptions`, admin redemptions GET/PATCH, seed `0002_rewards.sql`. Katalog live: 6 reward (50 s/d 1.000 poin).
-- Frontend Rafli: selesai (layout, landing, scan, history, map, leaderboard, admin, tentang). Audit frontend P1/P2 merge (`0346566`): state `unknown`, aksesibilitas peta, nav, `not-found`/`error`/`robots`/`sitemap`/OG, nickname di `/profil`.
+- Frontend Rafli: selesai (layout, landing, scan, history, map, leaderboard, admin, tentang). Audit frontend P1/P2 merge (`0346566`): state `unknown`, aksesibilitas peta, nav, `not-found`/`error`/`robots`/`sitemap`/OG, nickname di `/profil`. Sprint B rewards UI merge: `/tukar-poin`, `/tukar-poin/riwayat`, `/admin/redemptions`, `/admin/rewards`.
 - Data/docs Radit: 49 titik (4 tempat setor + 45 referensi TPA/TPST, 16 provinsi).
   Audit P1 data peta merge (PR #14, `4033849`): kolom `kind`, TPA Piyungan dihapus,
   `reference` tanpa `accepted_types`, angka beranda dari data.
 - B5 katalog reward **final** (4 Des): `docs/19` = `supabase/seed/0002_rewards.sql`,
   dijaga `tests/data/reward-seed.test.ts`. `docs/06`, `docs/07`, `docs/04`, `docs/15`,
   `README` sudah memuat migrasi `0004`/`0005` + seed reward.
-- Build, typecheck, 131 tests (28 file), lint 0 error; smoke production OK.
+- Build, typecheck, 145 tests (32 file), lint 0 error; smoke production OK.
 - Kurasi dataset + metrik selesai: 52 checked, 8 rejected, akurasi 51/52 (98,1%) pada dataset Commons. Detail di `docs/16`.
 - Sisa: video demo, docs final, latihan presentasi. Dataset nasional **sudah live**:
   `/api/drop-points` mengembalikan 49 baris (4 tempat setor + 45 referensi).
