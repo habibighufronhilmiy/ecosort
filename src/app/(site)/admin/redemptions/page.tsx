@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MapPin } from 'lucide-react';
+import { Gift, MapPin } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { AdminRedemptionsView } from '@/features/admin/components/AdminRedemptionsView';
 
@@ -18,13 +18,22 @@ export default function AdminRedemptionsPage() {
           </p>
         </div>
 
-        <Link
-          href="/admin/drop-points"
-          className={buttonVariants({ variant: 'outline', size: 'md' })}
-        >
-          <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-          <span>Kelola Drop Point</span>
-        </Link>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            href="/admin/rewards"
+            className={buttonVariants({ variant: 'outline', size: 'md' })}
+          >
+            <Gift className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>Kelola Reward</span>
+          </Link>
+          <Link
+            href="/admin/drop-points"
+            className={buttonVariants({ variant: 'outline', size: 'md' })}
+          >
+            <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>Kelola Drop Point</span>
+          </Link>
+        </div>
       </header>
 
       <AdminRedemptionsView />
