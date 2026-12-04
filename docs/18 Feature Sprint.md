@@ -70,7 +70,7 @@ Migration `0004_rewards.sql`:
 - Acceptance: alur redeem selesai tanpa refresh manual.
 
 ### B4. Admin reward [Rafli + Habibi]
-- [ ] `/admin/rewards`: CRUD reward + stok.
+- [x] `/admin/rewards`: CRUD reward + stok.
 - [x] `/admin/redemptions`: lihat kode, tandai fulfilled/cancelled.
 - Acceptance: admin bisa menandai redeem selesai.
 
