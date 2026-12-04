@@ -17,3 +17,17 @@ export interface RedeemResult {
   cost_points: number;
   status: RedemptionStatus;
 }
+
+export interface UserRedemptionItem {
+  id: string;
+  reward_id: string;
+  cost_points: number;
+  status: RedemptionStatus;
+  code: string;
+  created_at: string;
+  rewards: {
+    name: string;
+    kind: RewardKind;
+    partner: string | null;
+  } | null;
+}

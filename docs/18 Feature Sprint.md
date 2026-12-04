@@ -65,7 +65,7 @@ Migration `0004_rewards.sql`:
 - [x] `/tukar-poin`: saldo poin + katalog reward.
 - [x] Modal konfirmasi: “Tukar X poin?”.
 - [x] Setelah sukses: tampil kode redeem + status.
-- [ ] `/tukar-poin/riwayat`: daftar redemption.
+- [x] `/tukar-poin/riwayat`: daftar redemption.
 - [x] Link “Tukar Poin” di nav/profile.
 - Acceptance: alur redeem selesai tanpa refresh manual.
 
