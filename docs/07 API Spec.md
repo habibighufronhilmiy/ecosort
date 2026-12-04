@@ -71,7 +71,19 @@ Response 201:
 ```
 { "redemption_id": "uuid", "code": "ABC123", "cost_points": 300, "status": "pending" }
 ```
-Errors: 400 INSUFFICIENT_POINTS, 409 OUT_OF_STOCK, 404 NOT_FOUND, 429 RATE_LIMITED.
+Errors (format `{ error: { code, message } }`, pesan bahasa Indonesia):
+| Status | `code` | Kapan |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | token tidak ada / tidak valid |
+| 400 | `INVALID_INPUT` | poin kurang |
+| 409 | `INVALID_INPUT` | stok habis |
+| 404 | `NOT_FOUND` | reward tidak ada / nonaktif |
+| 429 | `RATE_LIMITED` | > 10 percobaan per menit per user |
+| 500 | `INTERNAL` | gagal lain |
+
+Catatan: RPC memakai kode `INSUFFICIENT_POINTS`/`OUT_OF_STOCK` internal, tapi route
+memetakannya ke `INVALID_INPUT` supaya sesuai format error global. Jadi jangan
+mendeteksi `OUT_OF_STOCK` dari client — baca status HTTP.
 
 ### GET /api/redemptions
 Header: `Authorization: Bearer <supabase access token>`
