@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUserFromRequest, createServiceClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/server';
 import { rateLimit } from '@/lib/rate-limit';
 
 function errorCode(message: string) {
@@ -19,8 +19,18 @@ function errorCode(message: string) {
 }
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getUserFromRequest(request);
-  if (!user) {
+  const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!token) {
+    return NextResponse.json(
+      { error: { code: 'UNAUTHORIZED', message: 'Login anonim diperlukan.' } },
+      { status: 401 }
+    );
+  }
+
+  const supabase = createServiceClient();
+  const { data: authData, error: authError } = await supabase.auth.getUser(token);
+  const user = authData?.user;
+  if (authError || !user) {
     return NextResponse.json(
       { error: { code: 'UNAUTHORIZED', message: 'Login anonim diperlukan.' } },
       { status: 401 }
@@ -37,8 +47,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   try {
     const { id } = await params;
-    const supabase = createServiceClient();
-    const { data, error } = await supabase.rpc('redeem_reward', { p_reward_id: id });
+    const { data, error } = await supabase.rpc('redeem_reward', { p_reward_id: id, p_user_id: user.id });
     if (error) {
       const mapped = errorCode(error.message);
       return NextResponse.json(
