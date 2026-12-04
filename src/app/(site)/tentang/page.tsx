@@ -32,7 +32,7 @@ const AI_PIPELINE = [
     step: 'Fallback lokal',
     name: 'Aturan dasar',
     description:
-      'Menjaga aplikasi tetap responsif dengan panduan pemilahan dasar tanpa menampilkan error mentah ke pengguna.',
+      'Saat kedua model gagal, aplikasi tidak menebak kelas: hasilnya “tidak dikenali”, tanpa poin, dengan saran memotret ulang.',
   },
 ];
 
@@ -49,7 +49,7 @@ const SORTING_GUIDES = [
   },
   {
     title: 'Bantu Koreksi Hasil AI',
-    body: 'Jika prediksi kurang sesuai, fitur koreksi di kartu hasil akan menyimpan umpan balik untuk evaluasi akurasi model.',
+    body: 'Jika prediksi kurang sesuai, fitur koreksi di kartu hasil menyimpan umpan balik untuk evaluasi akurasi. Koreksi tidak dipakai melatih model secara otomatis.',
     icon: BookOpen,
   },
 ];
@@ -68,7 +68,7 @@ const TEAM_MEMBERS = [
   {
     name: 'Radit',
     role: 'Data, Content, Docs & Testing',
-    scope: 'Dataset sampah, kurasi titik drop point Indramayu, materi edukasi, dan pengujian.',
+    scope: 'Dataset sampah, kurasi 49 titik drop point nasional (4 tempat setor + 45 referensi), materi edukasi, dan pengujian.',
   },
 ];
 
@@ -159,22 +159,37 @@ export default function TentangPage() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <MotionCard delay={0.05} className="p-5">
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-primary" aria-hidden="true" />
               <h3 className="text-base font-semibold text-on-surface">
-                Active Learning dari Koreksi Pengguna
+                Koreksi Pengguna untuk Evaluasi
               </h3>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
               Gambar dikecilkan ke maksimal 512px sebelum dianalisis. Bila hasil kurang tepat,
               koreksi pengguna dicatat ke tabel <code className="font-mono text-xs">scan_feedback</code>{' '}
-              untuk evaluasi akurasi model di pembaruan berikutnya.
+              sebagai bahan evaluasi. Koreksi tidak dipakai melatih model secara otomatis.
             </p>
           </MotionCard>
 
           <MotionCard delay={0.1} className="p-5">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h3 className="text-base font-semibold text-on-surface">
+                Foto Dikirim ke Gemini
+              </h3>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
+              Foto yang kamu pilih dikirim ke Gemini (Google) untuk diklasifikasi. Yang disimpan
+              di database hanya hasil klasifikasi — kelas, tingkat keyakinan, dan waktu scan.
+              File foto tidak disimpan kecuali kamu memberi izin lewat opsi penyimpanan untuk
+              evaluasi.
+            </p>
+          </MotionCard>
+
+          <MotionCard delay={0.15} className="p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
               <h3 className="text-base font-semibold text-on-surface">
@@ -252,9 +267,9 @@ export default function TentangPage() {
             <div className="space-y-1.5">
               <h3 className="text-sm font-semibold text-on-surface">Referensi Data</h3>
               <ul className="list-disc space-y-1 pl-4 text-sm text-on-surface-variant">
-                <li>Kurasi lokasi Bank Sampah &amp; TPS 3R (Indramayu) dan OpenStreetMap.</li>
+                <li>Kurasi 4 bank sampah/TPS 3R Indramayu (sumber DLH) dan 45 TPA/TPST dari OpenStreetMap; rinciannya di dokumentasi data.</li>
                 <li>Panduan pemilahan sampah merujuk referensi KLHK &amp; Waste4Change.</li>
-                <li>Dataset foto uji internal tim untuk evaluasi 6 kategori sampah.</li>
+                <li>Dataset 60 foto dari Wikimedia Commons (52 lolos kurasi, 8 ditolak), bukan foto HP warga.</li>
               </ul>
             </div>
 

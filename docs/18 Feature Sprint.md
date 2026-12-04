@@ -29,7 +29,7 @@ Frontend:
 - [ ] Notice di `/scan`: foto dikirim ke Gemini untuk klasifikasi.
 - [ ] Checkbox opsional “izinkan foto disimpan untuk evaluasi”.
 - [ ] Backend hanya menyimpan foto jika consent true.
-- [ ] Update wording di `/tentang` dan proposal.
+- [ ] Update wording di `/tentang` dan proposal. *(`/tentang` selesai 3 Des: foto dikirim ke Gemini, file tidak disimpan tanpa izin, koreksi bukan training. Proposal PDF di luar repo, perlu sinkron manual.)*
 - Acceptance: user tahu foto dikirim ke AI; penyimpanan foto opt-in.
 
 ### A4. Sisa kuota poin harian [Habibi + Rafli]
@@ -79,6 +79,10 @@ Migration `0004_rewards.sql`:
 - [ ] Harga poin + stok + syarat.
 - [ ] Ketentuan: tidak bisa refund, stok terbatas, verifikasi admin.
 - [ ] Update proposal/docs/video.
+
+> Draft 3 Des 2026: `docs/19 Katalog Reward.md` (katalog, harga, stok, syarat,
+> ketentuan, alur redeem). Seed menunggu `0004_rewards.sql`; proposal PDF di luar
+> repo, perlu sinkron manual.
 
 ## Urutan kerja
 1. A1 + A2 backend + A4 backend (Habibi).
