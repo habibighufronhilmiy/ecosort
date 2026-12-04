@@ -60,3 +60,28 @@ curl -X POST http://localhost:3000/api/classify \
   -H "Content-Type: application/json" \
   -d "{\"imageBase64\":\"...\"}"
 ```
+## Rewards (Sprint B)
+
+### GET /api/rewards
+Response 200: `{ "items": [ { id, name, description, cost_points, stock, kind, partner } ] }`
+
+### POST /api/rewards/:id/redeem
+Header: `Authorization: Bearer <supabase access token>`
+Response 201:
+```
+{ "redemption_id": "uuid", "code": "ABC123", "cost_points": 300, "status": "pending" }
+```
+Errors: 400 INSUFFICIENT_POINTS, 409 OUT_OF_STOCK, 404 NOT_FOUND, 429 RATE_LIMITED.
+
+### GET /api/redemptions
+Header: `Authorization: Bearer <supabase access token>`
+Response 200: `{ "items": [ { id, reward_id, cost_points, status, code, created_at, rewards: { name, kind, partner } } ] }`
+
+### GET /api/admin/redemptions
+Header: `x-admin-token: <ADMIN_TOKEN>`
+Response 200: list all redemptions (max 100).
+
+### PATCH /api/admin/redemptions/:id
+Header: `x-admin-token: <ADMIN_TOKEN>`
+Request: `{ "status": "fulfilled" | "cancelled" }`
+Response 200: `{ "id": "uuid", "status": "fulfilled" }`
