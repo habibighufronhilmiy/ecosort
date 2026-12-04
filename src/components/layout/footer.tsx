@@ -12,8 +12,8 @@ const EXPLORE_LINKS = [
 const INFO_LINKS = [
   { href: '/artikel', label: 'Artikel Edukasi' },
   { href: '/tentang', label: 'Tentang Proyek' },
-  { href: '/tentang', label: 'Metodologi AI' },
-  { href: '/tentang', label: 'Sumber Data' },
+  { href: '/tentang#metodologi-ai', label: 'Metodologi AI' },
+  { href: '/tentang#sumber-data', label: 'Sumber Data' },
 ];
 
 /** Tidy four-column footer with a full-width, uncropped Jakarta illustration. */

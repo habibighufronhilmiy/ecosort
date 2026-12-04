@@ -310,8 +310,8 @@ export function AdminDropPointsView() {
     <div className="space-y-6">
       {isPreviewFallback ? (
         <p className="rounded-xl border border-outline-variant bg-surface-low px-4 py-3 text-xs text-on-surface-variant">
-          Mode pratinjau lokal: Supabase belum dikonfigurasi, perubahan CRUD hanya tersimpan di
-          memori browser sementara.
+          Mode pratinjau offline: perubahan hanya berlaku sementara di halaman ini dan tidak
+          tersimpan ke server.
         </p>
       ) : null}
 

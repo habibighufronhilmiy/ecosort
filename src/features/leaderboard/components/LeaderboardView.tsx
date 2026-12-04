@@ -70,6 +70,16 @@ export function LeaderboardView() {
     setReloadNonce((n) => n + 1);
   }, []);
 
+  useEffect(() => {
+    const handleProfileUpdated = () => {
+      setReloadNonce((n) => n + 1);
+    };
+    window.addEventListener('ecosort:profile-updated', handleProfileUpdated);
+    return () => {
+      window.removeEventListener('ecosort:profile-updated', handleProfileUpdated);
+    };
+  }, []);
+
   const rankedEntries = useMemo(() => rankLeaderboardEntries(entries, 10), [entries]);
   const topThree = useMemo(() => rankedEntries.slice(0, 3), [rankedEntries]);
 
@@ -138,8 +148,7 @@ export function LeaderboardView() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {isPreviewFallback ? (
           <p className="flex-1 rounded-xl border border-outline-variant bg-surface-low px-4 py-2.5 text-xs text-on-surface-variant">
-            Mode pratinjau lokal: menampilkan data peringkat contoh karena Supabase belum
-            dikonfigurasi.
+            Menampilkan contoh papan peringkat sementara data langsung belum tersedia.
           </p>
         ) : (
           <span />

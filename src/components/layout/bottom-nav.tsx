@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Camera, History, Info, MapPin, Trophy } from 'lucide-react';
+import { BookOpen, Camera, History, Info, MapPin, Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/cn';
 import { BOTTOM_NAV_LINKS, type NavLinkItem } from '@/components/layout/nav-items';
@@ -12,6 +12,7 @@ const ICONS: Record<NavLinkItem['iconName'], typeof Camera> = {
   map: MapPin,
   history: History,
   trophy: Trophy,
+  book: BookOpen,
   info: Info,
 };
 
@@ -24,7 +25,7 @@ export function BottomNav() {
       aria-label="Navigasi mobile"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant bg-surface-lowest pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 py-1.5">
+      <ul className="mx-auto grid max-w-md grid-cols-5 gap-0.5 px-1.5 py-1.5">
         {BOTTOM_NAV_LINKS.map((item) => {
           const Icon = ICONS[item.iconName];
           const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -35,7 +36,7 @@ export function BottomNav() {
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-xs font-medium transition-colors duration-150',
+                  'relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors duration-150',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
                   isActive ? 'font-semibold text-primary' : 'text-on-surface-variant hover:text-primary'
                 )}

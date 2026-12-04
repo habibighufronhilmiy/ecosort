@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Camera } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { LeaderboardView } from '@/features/leaderboard/components/LeaderboardView';
+import { ProfileNicknameCard } from '@/features/profile/components/ProfileNicknameCard';
 
 /** Top 10 contributor leaderboard page. */
 export default function LeaderboardPage() {
@@ -22,6 +23,8 @@ export default function LeaderboardPage() {
           <span>Tambah Poin</span>
         </Link>
       </header>
+
+      <ProfileNicknameCard />
 
       <LeaderboardView />
     </div>

@@ -21,18 +21,26 @@ import { Card, CardContent } from '@/components/ui/card';
 import { MotionReveal } from '@/components/ui/motion-primitives';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
-import { getWasteClassMeta, type WasteClass } from '@/lib/waste-classes';
+import type { WasteClass } from '@/lib/waste-classes';
 import { captureVideoFrameToDataUrl, resizeImageToDataUrl } from '@/features/scan/client-image';
 import {
   classifyWasteImage,
   correctScanClass,
   ScanApiError,
 } from '@/features/scan/scan-api';
+import {
+  buildCorrectedScanResult,
+  buildInitialScanDisplay,
+  canCorrectScan,
+  isUnrecognizedScan,
+} from '@/features/scan/scan-utils';
 
 interface ActiveScanState {
   scanId: string | null;
   pointsAwarded: number | null;
   corrected: boolean;
+  canCorrect: boolean;
+  isUnrecognized: boolean;
   localOnly: boolean;
   result: ScanResultDisplay;
 }
@@ -159,28 +167,30 @@ export function ScanWorkspace() {
 
     try {
       const classification = await classifyWasteImage(previewDataUrl);
-      const isUnknown = classification.predicted_class === 'unknown';
+      const unrecognized = isUnrecognizedScan(classification);
+      const correctable = canCorrectScan(classification);
       const localOnly =
         !classification.saved &&
-        !isUnknown &&
+        !unrecognized &&
         !classification.points_limited;
 
       setScanState({
-        scanId: classification.scan_id ?? null,
-        pointsAwarded: classification.points_awarded ?? null,
+        scanId: correctable ? (classification.scan_id ?? null) : null,
+        pointsAwarded: correctable ? (classification.points_awarded ?? null) : null,
         corrected: false,
+        canCorrect: correctable,
+        isUnrecognized: unrecognized,
         localOnly,
-        result: {
-          predicted_class: classification.predicted_class,
-          final_class: classification.predicted_class,
-          confidence: classification.confidence,
-          advice: classification.advice,
-          disposal: classification.disposal,
-          source: classification.source,
-        },
+        result: buildInitialScanDisplay(classification),
       });
 
-      if (classification.saved) {
+      if (unrecognized) {
+        showToast({
+          title: 'Tidak dapat dikenali',
+          description: 'Coba foto ulang dengan objek lebih dekat dan cahaya cukup.',
+          variant: 'info',
+        });
+      } else if (classification.saved) {
         showToast({
           title: 'Klasifikasi berhasil',
           description: `Riwayat tersimpan (+${classification.points_awarded} poin).`,
@@ -190,12 +200,6 @@ export function ScanWorkspace() {
         showToast({
           title: 'Batas poin harian tercapai',
           description: 'Hasil tetap tampil, tetapi poin tidak ditambahkan hari ini.',
-          variant: 'info',
-        });
-      } else if (isUnknown) {
-        showToast({
-          title: 'Tidak dapat dikenali',
-          description: 'Coba foto ulang dengan objek lebih dekat dan cahaya cukup.',
           variant: 'info',
         });
       }
@@ -216,40 +220,25 @@ export function ScanWorkspace() {
   };
 
   const handleCorrectClass = async (nextClass: WasteClass) => {
-    if (!scanState) return;
+    if (!scanState || !scanState.canCorrect || !scanState.scanId) return;
     setIsCorrecting(true);
 
-    const meta = getWasteClassMeta(nextClass);
-    const correctedResult = (prev: NonNullable<typeof scanState>) => ({
-      ...prev,
-      corrected: prev.result.predicted_class !== nextClass,
-      result: {
-        ...prev.result,
-        final_class: nextClass,
-        disposal: meta.shortHint,
-        advice: `Jenis sampah dikoreksi menjadi ${meta.label}. ${meta.shortHint}.`,
-      },
-    });
-
     try {
-      if (scanState.scanId) {
-        const res = await correctScanClass(scanState.scanId, nextClass);
-        setScanState((prev) =>
-          prev ? { ...correctedResult(prev), corrected: res.corrected } : null
-        );
-        showToast({
-          title: 'Koreksi tersimpan',
-          description: 'Terima kasih sudah membantu meningkatkan akurasi.',
-          variant: 'success',
-        });
-      } else {
-        setScanState((prev) => (prev ? correctedResult(prev) : null));
-        showToast({
-          title: 'Koreksi diterapkan',
-          description: 'Koreksi hanya berlaku di perangkat ini karena scan belum tersimpan.',
-          variant: 'info',
-        });
-      }
+      const res = await correctScanClass(scanState.scanId, nextClass);
+      setScanState((prev) =>
+        prev
+          ? {
+              ...prev,
+              corrected: res.corrected,
+              result: buildCorrectedScanResult(prev.result, nextClass),
+            }
+          : null
+      );
+      showToast({
+        title: 'Koreksi tersimpan',
+        description: 'Panduan pembuangan diperbarui sesuai pilihanmu.',
+        variant: 'success',
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Gagal menyimpan koreksi.';
       showToast({
@@ -439,20 +428,21 @@ export function ScanWorkspace() {
                 pointsAwarded={scanState.pointsAwarded}
                 corrected={scanState.corrected}
                 isCorrecting={isCorrecting}
-                onCorrectClass={handleCorrectClass}
+                onCorrectClass={scanState.canCorrect ? handleCorrectClass : undefined}
+                onRetakePhoto={handleReset}
               />
 
               {scanState.localOnly ? (
                 <p className="rounded-xl border border-outline-variant bg-surface-low px-4 py-3 text-xs text-on-surface-variant">
-                  Mode pratinjau lokal: sesi anonim Supabase belum aktif sehingga poin &amp; riwayat
-                  belum disimpan ke database.
+                  Hasil ditampilkan langsung di perangkat ini tanpa menyimpan riwayat atau poin ke
+                  server.
                 </p>
               ) : null}
 
               <div className="flex flex-col gap-2.5 sm:flex-row">
                 <Button variant="primary" size="md" onClick={handleReset} className="flex-1">
                   <Camera className="h-4 w-4" aria-hidden="true" />
-                  <span>Scan Lagi</span>
+                  <span>{scanState.isUnrecognized ? 'Foto Ulang' : 'Scan Lagi'}</span>
                 </Button>
                 <Link
                   href="/history"

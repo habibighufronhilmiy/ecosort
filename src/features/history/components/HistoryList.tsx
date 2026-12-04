@@ -112,7 +112,7 @@ export function HistoryList() {
               </p>
               {requiresAuthConfig ? (
                 <p className="pt-2 text-xs text-on-surface-variant">
-                  Catatan: sesi anonim Supabase belum aktif di lingkungan lokal ini.
+                  Riwayat scan akan muncul di sini setelah hasil pindai tersimpan di akun perangkat.
                 </p>
               ) : null}
             </div>
