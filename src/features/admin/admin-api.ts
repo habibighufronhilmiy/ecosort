@@ -2,7 +2,13 @@
 
 import { parseClientApiError } from '@/lib/api-client';
 import { fetchPublicDropPoints } from '@/lib/drop-points-client';
-import type { DropPointFormPayload } from '@/features/admin/schemas';
+import {
+  AdminRedemptionsResponseSchema,
+  AdminRedemptionUpdateResponseSchema,
+  type AdminRedemptionItem,
+  type AdminRedemptionStatus,
+  type DropPointFormPayload,
+} from '@/features/admin/schemas';
 
 export { fetchPublicDropPoints as fetchAdminDropPoints };
 
@@ -65,4 +71,40 @@ export async function deleteAdminDropPoint(id: string, adminToken: string): Prom
   if (!response.ok) {
     throw await parseClientApiError(response, 'Gagal menghapus drop point.');
   }
+}
+
+/** Fetch redemption list using in-memory admin token via GET /api/admin/redemptions. */
+export async function fetchAdminRedemptions(adminToken: string): Promise<AdminRedemptionItem[]> {
+  const response = await fetch('/api/admin/redemptions', {
+    method: 'GET',
+    headers: buildAdminHeaders(adminToken, false),
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw await parseClientApiError(response, 'Gagal memuat daftar penukaran poin.');
+  }
+
+  const json: unknown = await response.json();
+  return AdminRedemptionsResponseSchema.parse(json).items;
+}
+
+/** Update a redemption status to fulfilled or cancelled via PATCH /api/admin/redemptions/:id. */
+export async function updateAdminRedemptionStatus(
+  id: string,
+  status: Exclude<AdminRedemptionStatus, 'pending'>,
+  adminToken: string
+): Promise<{ id: string; status: AdminRedemptionStatus }> {
+  const response = await fetch(`/api/admin/redemptions/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: buildAdminHeaders(adminToken, true),
+    body: JSON.stringify({ status }),
+  });
+
+  if (!response.ok) {
+    throw await parseClientApiError(response, 'Gagal memperbarui status penukaran.');
+  }
+
+  const json: unknown = await response.json();
+  return AdminRedemptionUpdateResponseSchema.parse(json);
 }

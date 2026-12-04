@@ -22,3 +22,39 @@ export const DropPointFormSchema = z.object({
 });
 
 export type DropPointFormPayload = z.infer<typeof DropPointFormSchema>;
+
+export const AdminRedemptionStatusSchema = z.enum(['pending', 'fulfilled', 'cancelled']);
+export type AdminRedemptionStatus = z.infer<typeof AdminRedemptionStatusSchema>;
+
+function normalizeJoinObject<T extends z.ZodTypeAny>(schema: T) {
+  return z
+    .union([
+      schema.nullable(),
+      z.array(schema).transform((items) => items[0] ?? null),
+    ])
+    .optional()
+    .default(null);
+}
+
+export const AdminRedemptionItemSchema = z.object({
+  id: z.string().min(1),
+  user_id: z.string().min(1),
+  reward_id: z.string().min(1),
+  cost_points: z.number().int().positive(),
+  status: AdminRedemptionStatusSchema,
+  code: z.string().min(1),
+  created_at: z.string(),
+  rewards: normalizeJoinObject(z.object({ name: z.string() })),
+  profiles: normalizeJoinObject(z.object({ nickname: z.string().nullable() })),
+});
+
+export const AdminRedemptionsResponseSchema = z.object({
+  items: z.array(AdminRedemptionItemSchema),
+});
+
+export const AdminRedemptionUpdateResponseSchema = z.object({
+  id: z.string().min(1),
+  status: AdminRedemptionStatusSchema,
+});
+
+export type AdminRedemptionItem = z.infer<typeof AdminRedemptionItemSchema>;

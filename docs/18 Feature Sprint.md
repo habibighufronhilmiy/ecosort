@@ -71,7 +71,7 @@ Migration `0004_rewards.sql`:
 
 ### B4. Admin reward [Rafli + Habibi]
 - [ ] `/admin/rewards`: CRUD reward + stok.
-- [ ] `/admin/redemptions`: lihat kode, tandai fulfilled/cancelled.
+- [x] `/admin/redemptions`: lihat kode, tandai fulfilled/cancelled.
 - Acceptance: admin bisa menandai redeem selesai.
 
 ### B5. Konten & aturan reward [Radit]
