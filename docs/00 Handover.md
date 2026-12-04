@@ -1,13 +1,17 @@
 # 00 Handover
 
-## Status saat ini (3 Desember 2026)
+## Status saat ini (4 Desember 2026)
 - Semua fitur utama selesai dan live: https://ecosort-taupe.vercel.app
-- Backend/AI/deploy Habibi: selesai (Supabase, auth anonim, Gemini 3.5 Flash Lite -> 3.5 Flash -> fallback, scan, history, map, leaderboard, admin, upload). Audit P1 keamanan merge (`1eed801`, migrasi `0003`).
-- Frontend Rafli: selesai (layout, landing, scan, history, map, leaderboard, admin, tentang).
+- Backend/AI/deploy Habibi: selesai (Supabase, auth anonim, Gemini 3.5 Flash Lite -> 3.5 Flash -> fallback, scan, history, map, leaderboard, admin, upload). Audit P1 keamanan merge (`1eed801`, migrasi `0003`). Sprint A backend merge (`be68e76`): nickname, consent foto, `remaining_scans`.
+- Sprint B backend merge (`63baa07`, `4ac57de`, `b01f0aa`): migrasi `0004_rewards.sql` + `0005_fix_redeem_rpc.sql`, RPC atomik `redeem_reward`, API `GET /api/rewards`, `POST /api/rewards/:id/redeem`, `GET /api/redemptions`, admin redemptions GET/PATCH, seed `0002_rewards.sql`. Katalog live: 6 reward (50 s/d 1.000 poin).
+- Frontend Rafli: selesai (layout, landing, scan, history, map, leaderboard, admin, tentang). Audit frontend P1/P2 merge (`0346566`): state `unknown`, aksesibilitas peta, nav, `not-found`/`error`/`robots`/`sitemap`/OG, nickname di `/profil`.
 - Data/docs Radit: 49 titik (4 tempat setor + 45 referensi TPA/TPST, 16 provinsi).
   Audit P1 data peta merge (PR #14, `4033849`): kolom `kind`, TPA Piyungan dihapus,
   `reference` tanpa `accepted_types`, angka beranda dari data.
-- Build, typecheck, 99 tests, lint 0 error; smoke production OK.
+- B5 katalog reward **final** (4 Des): `docs/19` = `supabase/seed/0002_rewards.sql`,
+  dijaga `tests/data/reward-seed.test.ts`. `docs/06`, `docs/07`, `docs/04`, `docs/15`,
+  `README` sudah memuat migrasi `0004`/`0005` + seed reward.
+- Build, typecheck, 131 tests (28 file), lint 0 error; smoke production OK.
 - Kurasi dataset + metrik selesai: 52 checked, 8 rejected, akurasi 51/52 (98,1%) pada dataset Commons. Detail di `docs/16`.
 - Sisa: video demo, docs final, latihan presentasi. Dataset nasional **sudah live**:
   `/api/drop-points` mengembalikan 49 baris (4 tempat setor + 45 referensi).
@@ -18,18 +22,21 @@
 - Auth: anonymous (tanpa login, tanpa PII).
 - Stack: Next.js 16, TS strict, Tailwind 4, shadcn/Base UI, Supabase, Vercel.
 - Struktur: feature-based (`src/features/*`).
+- Reward: poin tidak bisa dicairkan; hanya voucher/merchandise/sembako/donasi. Redeem atomik lewat RPC server-only.
 
 ## Risiko terbuka
 - Kuota free tier Gemini.
 - Internet juri saat demo.
 - Akurasi dataset Commons vs foto HP warga.
 - Waktu tersisa untuk proposal/video.
+- UI `/tukar-poin` + `/admin/redemptions` (B3/B4, Rafli) belum ada; API-nya sudah live.
 
 ## Next steps
-1. Kerjakan sprint fitur di `docs/18 Feature Sprint.md` (nickname, privasi, kuota, tukar poin).
-2. Sisa revisi audit `docs/17`: P1 data peta Radit sudah selesai; yang terbuka adalah
-   item P2 (LICENSE, foto HP asli, test API) plus P1/P2 Habibi & Rafli yang belum dicentang.
-3. Radit: video demo, docs final, draft B5 reward + wording privasi A3.
+1. Sprint fitur `docs/18`: backend A1/A2/A4 dan B1/B2 selesai; sisa frontend Rafli
+   (notice/consent di `/scan`, indikator kuota, B3 `/tukar-poin`, B4 `/admin/rewards`).
+2. Revisi audit `docs/17`: Radit P1/P2 hampir selesai; sisa foto HP asli.
+   Rafli sudah merge audit frontend; Habibi masih P1 admin token + P2 rate limit durable.
+3. Radit: video demo, sinkron proposal PDF + video dengan `docs/19`, latihan presentasi.
 4. Habibi: cek `/map` dan admin dengan `ADMIN_TOKEN`, Q&A teknis.
 5. Semua: latihan presentasi 10 menit + Q&A 5 menit.
 
@@ -44,3 +51,4 @@
 - 2026-12-03 (Radit, task 5 finalisasi): dataset nasional terverifikasi live di production (49 baris). LICENSE MIT + `license` di package.json. Dataset README dapat versi `2026-12-02` + cara reproduksi. Test API baru: `tests/app/api/classify/route.test.ts` (fallback/unknown/low-confidence tidak menyimpan atau memberi poin, limit 50, anon, input invalid, rate limit), `tests/app/api/drop-points/route.test.ts` (admin token, reference tanpa types), `tests/app/api/drop-points/[id]/route.test.ts` (PATCH/DELETE unauthorized). Vitest sekarang 99 tests / 20 file, lint 0 error, build OK. Sisa task 5: foto HP asli.
 - 2026-12-04 (Habibi, Sprint B backend): migration 0004_rewards.sql + seed 0002_rewards.sql, RPC atomik redeem_reward, API GET /api/rewards, POST /api/rewards/:id/redeem, GET /api/redemptions, admin redemptions GET/PATCH. Test 118 lulus.
 - 2026-12-04 (Rafli, audit P1/P2 frontend): state "Tidak dapat dikenali" untuk `unknown`/low-confidence/fallback (tanpa tombol koreksi/toast tersimpan saat tidak tersimpan, panduan kelas baru setelah koreksi), pesan pratinjau ramah pengguna, kartu lokasi peta pakai `<button>` + keyboard, tambah Artikel ke top/bottom nav + anchor footer berbeda, `not-found.tsx`, `error.tsx`, `robots.ts`, `sitemap.ts`, `opengraph-image.tsx`, dan form nickname opsional di `/profil` & `/leaderboard`. Branch `fix/audit-rafli-frontend`.
+- 2026-12-04 (Radit, B5 finalisasi + QA docs): katalog reward dinyatakan final dan disinkronkan ke `supabase/seed/0002_rewards.sql` (6 reward, 50-1.000 poin, kind `donation|merchandise|voucher`). Test baru `tests/data/reward-seed.test.ts` mem-parse seed + tabel `docs/19` dan gagal kalau nama/harga/stok/kind beda, harga bukan kelipatan 50, atau seed tidak idempotent. `docs/06` ditambah tabel `rewards`/`redemptions` + RPC dan RLS-nya, `docs/07` diagram error redeem diperbaiki (RPC `INSUFFICIENT_POINTS`/`OUT_OF_STOCK` dipetakan ke `INVALID_INPUT`), `docs/04` dapat alur tukar poin, `docs/15` dapat 3 Q&A reward + angka test 131, `README` memuat migrasi `0001-0005` + seed `0002_rewards.sql`, `docs/09`/`docs/18`/`docs/00` disinkronkan. Smoke production: `/api/rewards` 200 dengan 6 item, `/api/drop-points` 200 dengan 49 baris. Branch `docs/reward-finalization`.

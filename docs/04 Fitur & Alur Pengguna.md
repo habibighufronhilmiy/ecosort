@@ -25,6 +25,18 @@
 2. Tambah/edit/hapus drop point.
 3. Verifikasi drop point.
 
+## Alur: Tukar poin (Sprint B)
+1. User buka `/tukar-poin` → lihat saldo poin + katalog (`GET /api/rewards`).
+2. Klik reward → modal "Tukar X poin?".
+3. Konfirmasi → `POST /api/rewards/:id/redeem` → tampil kode + status `pending`.
+4. Riwayat di `/tukar-poin/riwayat` (`GET /api/redemptions`).
+5. Admin menandai `fulfilled`/`cancelled` di `/admin/redemptions`.
+6. Poin/stok hanya berubah di server lewat RPC atomik; kalau gagal tidak ada yang
+   terpotong.
+
+Catatan: UI `/tukar-poin` dan `/admin/redemptions` masih B3/B4 (Rafli). Yang sudah
+live hari ini cuma API-nya (`/api/rewards` mengembalikan 6 reward).
+
 ## Empty/loading/error states
 - Empty: "Belum ada riwayat scan. Yuk mulai scan!"
 - Loading: spinner + teks "Mengklasifikasi...".

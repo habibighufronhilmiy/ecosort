@@ -46,6 +46,15 @@ A: Vercel serverless + Supabase. Bottleneck: rate limit API AI dan kuota free ti
 **Q: Bagaimana akurasi diukur?**
 A: Dataset 60 foto (10/kelas) dari Wikimedia Commons; 52 lolos kurasi, 8 ditolak. Evaluasi pada 52 foto menghasilkan 51 benar (98,1%), 0 fallback. Batas: foto Commons bukan foto HP warga, jadi akurasi lapangan bisa berbeda. Detail di `docs/16`.
 
+**Q: Kenapa poin tidak bisa dicairkan jadi uang?**
+A: Poin adalah insentif untuk memilah sampah, bukan mata uang. Reward yang tersedia hanya voucher UMKM, merchandise, sembako, dan donasi ke pengelolaan sampah. Menghindari celah pencucian poin dan menjaga scope lomba.
+
+**Q: Bagaimana mencegah poin minus atau tukar dobel?**
+A: Penukaran hanya lewat RPC `redeem_reward` di server, satu transaksi: baris reward dikunci `for update`, cek stok, baris profil dikunci, cek saldo, baru potong poin + kurangi stok + buat kode. Kalau ada satu cek gagal, semuanya batal. Client tidak punya hak tulis ke tabel poin.
+
+**Q: Kenapa harga reward 50–1.000 poin?**
+A: 10 poin per scan, maksimal 50 scan berpoin per 24 jam (plafon 500 poin/hari). Termurah 50 poin (5 scan) supaya user baru bisa mencoba redeem di sesi pertama; termahal 1.000 poin (2 hari maks) supaya masih realistis saat demo. Detail di `docs/19`.
+
 **Q: Apa bedanya dengan aplikasi bank sampah biasa?**
 A: Fokus pada klasifikasi otomatis + panduan pembuangan + peta drop point + gamifikasi poin, bukan hanya pencatatan tabungan sampah.
 
@@ -56,10 +65,11 @@ A: Model on-device (TF.js), dataset foto warga, integrasi bank sampah, reward UM
 A: Kualitas data drop point dan akurasi model pada foto dunia nyata. Kami memilih validasi data dan transparansi batas.
 
 ## Angka yang boleh diklaim
-- 99 tests lulus.
+- 131 tests lulus (28 file).
 - 4 tempat setor terverifikasi + 45 fasilitas referensi (TPA/TPST) di 16 provinsi.
 - 3 artikel edukasi.
 - 52 foto dataset `checked`, 8 `rejected`.
 - Akurasi 51/52 (98,1%) pada dataset Commons, bukan foto lapangan.
+- Katalog reward: 6 reward (donasi 50 poin s/d sembako 1.000 poin).
 - Build & typecheck bersih.
 - Jangan klaim akurasi lapangan atau akurasi per-kelas di luar `docs/16`.
