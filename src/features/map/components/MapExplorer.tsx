@@ -195,8 +195,7 @@ export function MapExplorer() {
     <div className="space-y-5">
       {isPreviewFallback ? (
         <p className="rounded-xl border border-outline-variant bg-surface-low px-4 py-3 text-xs text-on-surface-variant">
-          Mode pratinjau lokal: menampilkan titik contoh Indramayu karena koneksi Supabase belum
-          dikonfigurasi.
+          Menampilkan daftar titik setor utama yang tersimpan di aplikasi.
         </p>
       ) : null}
 
@@ -355,46 +354,50 @@ export function MapExplorer() {
                     key={point.id}
                     delay={Math.min(idx * 0.04, 0.2)}
                     aboveFold={idx < 4}
-                    onClick={() => setSelectedId(point.id)}
                     className={cn(
-                      'cursor-pointer p-4 transition-colors',
+                      'p-4 transition-colors',
                       isSelected
                         ? 'border-primary bg-secondary-container/25'
                         : 'hover:bg-surface-low'
                     )}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-semibold text-on-surface">{point.name}</h3>
-                          {point.verified ? (
-                            <Badge variant="default" className="gap-1">
-                              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                              <span>Terverifikasi</span>
-                            </Badge>
-                          ) : (
-                            <Badge variant="warning" className="gap-1">
-                              <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                              <span>Belum terverifikasi</span>
-                            </Badge>
-                          )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(point.id)}
+                      aria-pressed={isSelected}
+                      className="w-full cursor-pointer rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-base font-semibold text-on-surface">{point.name}</h3>
+                            {point.verified ? (
+                              <Badge variant="default" className="gap-1">
+                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                <span>Terverifikasi</span>
+                              </Badge>
+                            ) : (
+                              <Badge variant="warning" className="gap-1">
+                                <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                                <span>Belum terverifikasi</span>
+                              </Badge>
+                            )}
+                          </div>
+
+                          <p className="flex items-start gap-1.5 text-xs text-on-surface-variant">
+                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                            <span>{point.address || `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`}</span>
+                          </p>
                         </div>
 
-                        <p className="flex items-start gap-1.5 text-xs text-on-surface-variant">
-                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                          <span>{point.address || `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`}</span>
-                        </p>
+                        {point.distanceKm !== null ? (
+                          <Badge variant="info" className="shrink-0 font-mono tabular-nums">
+                            {formatDistance(point.distanceKm)}
+                          </Badge>
+                        ) : null}
                       </div>
 
-                      {point.distanceKm !== null ? (
-                        <Badge variant="info" className="shrink-0 font-mono tabular-nums">
-                          {formatDistance(point.distanceKm)}
-                        </Badge>
-                      ) : null}
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant pt-3">
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="mt-3 flex flex-wrap gap-1.5">
                         {point.accepted_types.length > 0 ? (
                           point.accepted_types.map((type) => {
                             const meta = getWasteClassMeta(type);
@@ -410,12 +413,17 @@ export function MapExplorer() {
                           </span>
                         )}
                       </div>
+                    </button>
+
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-outline-variant pt-3">
+                      <span className="text-xs font-medium text-on-surface-variant">
+                        {isSelected ? 'Pin aktif di peta' : 'Klik kartu untuk sorot di peta'}
+                      </span>
 
                       <a
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
                         className={buttonVariants({
                           variant: 'ghost',
                           size: 'sm',

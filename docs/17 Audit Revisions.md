@@ -36,19 +36,19 @@ Tujuan: membagi revisi sesuai ownership di `AGENTS.md`, dengan urutan kerja yang
 
 ## Rafli — Frontend, UI/UX
 ### P1 — wajib
-- [ ] Tampilkan state **“Tidak dapat dikenali”** saat `unknown`/confidence rendah; minta foto ulang.
-- [ ] Jangan tampilkan tombol simpan/koreksi saat fallback tidak tersimpan.
-- [ ] Setelah koreksi, ganti panduan pembuangan sesuai kelas baru (bukan teks kelas lama).
-- [ ] Jangan tampilkan toast “Koreksi tersimpan” jika scan tidak tersimpan.
-- [ ] Ganti pesan developer “Mode pratinjau lokal...” jadi bahasa pengguna.
+- [x] Tampilkan state **“Tidak dapat dikenali”** saat `unknown`/confidence rendah; minta foto ulang.
+- [x] Jangan tampilkan tombol simpan/koreksi saat fallback tidak tersimpan.
+- [x] Setelah koreksi, ganti panduan pembuangan sesuai kelas baru (bukan teks kelas lama).
+- [x] Jangan tampilkan toast “Koreksi tersimpan” jika scan tidak tersimpan.
+- [x] Ganti pesan developer “Mode pratinjau lokal...” jadi bahasa pengguna.
 
 ### P2 — aksesibilitas & navigasi
-- [ ] Kartu lokasi peta: jangan `onClick` pada `article`; pakai `button`/`role="button"` + keyboard Enter/Space.
-- [ ] Bottom nav mobile: muat Tentang atau Artikel (pilih salah satu, jangan 5 item penuh).
-- [ ] Top nav: tambah Artikel.
-- [ ] Footer: link “Tentang Proyek”, “Metodologi AI”, “Sumber Data” harus menuju anchor berbeda atau dihapus duplikatnya.
-- [ ] Tambah `not-found.tsx`, `error.tsx`, `robots.ts`, `sitemap.ts`, OG image.
-- [ ] Form nickname sederhana di profil (opsional, P2).
+- [x] Kartu lokasi peta: jangan `onClick` pada `article`; pakai `button`/`role="button"` + keyboard Enter/Space.
+- [x] Bottom nav mobile: muat Tentang atau Artikel (pilih salah satu, jangan 5 item penuh).
+- [x] Top nav: tambah Artikel.
+- [x] Footer: link “Tentang Proyek”, “Metodologi AI”, “Sumber Data” harus menuju anchor berbeda atau dihapus duplikatnya.
+- [x] Tambah `not-found.tsx`, `error.tsx`, `robots.ts`, `sitemap.ts`, OG image.
+- [x] Form nickname sederhana di profil (opsional, P2).
 
 ## Radit — Data, Content, Docs, Testing
 ### P1 — data peta

@@ -137,7 +137,11 @@ export default function TentangPage() {
       </MotionReveal>
 
       {/* AI Router Methodology */}
-      <section aria-labelledby="metodologi-heading" className="space-y-5">
+      <section
+        id="metodologi-ai"
+        aria-labelledby="metodologi-heading"
+        className="scroll-mt-24 space-y-5"
+      >
         <div className="flex items-center gap-2.5">
           <Cpu className="h-5 w-5 text-primary" aria-hidden="true" />
           <h2 id="metodologi-heading" className="font-display text-2xl font-semibold text-on-surface">
@@ -255,7 +259,7 @@ export default function TentangPage() {
           </div>
         </div>
 
-        <div className="space-y-4 lg:col-span-5">
+        <div id="sumber-data" className="scroll-mt-24 space-y-4 lg:col-span-5">
           <div className="flex items-center gap-2.5">
             <Database className="h-5 w-5 text-primary" aria-hidden="true" />
             <h2 className="font-display text-2xl font-semibold text-on-surface">
