@@ -58,3 +58,35 @@ export const AdminRedemptionUpdateResponseSchema = z.object({
 });
 
 export type AdminRedemptionItem = z.infer<typeof AdminRedemptionItemSchema>;
+
+export const RewardKindSchema = z.enum(['voucher', 'merchandise', 'donation']);
+export type RewardKind = z.infer<typeof RewardKindSchema>;
+
+export const AdminRewardItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().nullable(),
+  cost_points: z.number().int().positive(),
+  stock: z.number().int().min(0),
+  kind: RewardKindSchema,
+  partner: z.string().nullable(),
+  active: z.boolean(),
+});
+
+export const AdminRewardsResponseSchema = z.object({
+  items: z.array(AdminRewardItemSchema),
+});
+
+export const AdminRewardInputSchema = z.object({
+  name: z.string().trim().min(1, 'Nama reward wajib diisi.').max(80, 'Nama maksimal 80 karakter.'),
+  description: z.string().trim().max(240, 'Deskripsi maksimal 240 karakter.').nullable().optional(),
+  cost_points: z.number().int().positive('Harga poin harus lebih dari 0.'),
+  stock: z.number().int().min(0, 'Stok tidak boleh negatif.'),
+  kind: RewardKindSchema,
+  partner: z.string().trim().max(80, 'Mitra maksimal 80 karakter.').nullable().optional(),
+  active: z.boolean().optional(),
+});
+
+export const AdminRewardUpdateSchema = AdminRewardInputSchema.partial();
+
+export type AdminRewardItem = z.infer<typeof AdminRewardItemSchema>;

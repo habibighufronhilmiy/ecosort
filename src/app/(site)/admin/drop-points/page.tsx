@@ -19,6 +19,13 @@ export default function AdminDropPointsPage() {
 
         <div className="flex flex-wrap gap-2.5">
           <Link
+            href="/admin/rewards"
+            className={buttonVariants({ variant: 'outline', size: 'md' })}
+          >
+            <Gift className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>Kelola Reward</span>
+          </Link>
+          <Link
             href="/admin/redemptions"
             className={buttonVariants({ variant: 'outline', size: 'md' })}
           >

@@ -3,12 +3,25 @@
 import { parseClientApiError } from '@/lib/api-client';
 import { fetchPublicDropPoints } from '@/lib/drop-points-client';
 import {
+  AdminRewardItemSchema,
+  AdminRewardsResponseSchema,
   AdminRedemptionsResponseSchema,
   AdminRedemptionUpdateResponseSchema,
   type AdminRedemptionItem,
   type AdminRedemptionStatus,
+  type AdminRewardItem,
   type DropPointFormPayload,
 } from '@/features/admin/schemas';
+
+export type AdminRewardPayload = {
+  name: string;
+  description?: string | null;
+  cost_points: number;
+  stock: number;
+  kind: 'voucher' | 'merchandise' | 'donation';
+  partner?: string | null;
+  active?: boolean;
+};
 
 export { fetchPublicDropPoints as fetchAdminDropPoints };
 
@@ -107,4 +120,59 @@ export async function updateAdminRedemptionStatus(
 
   const json: unknown = await response.json();
   return AdminRedemptionUpdateResponseSchema.parse(json);
+}
+
+/** Fetch every reward (including inactive) via GET /api/admin/rewards. */
+export async function fetchAdminRewards(adminToken: string): Promise<AdminRewardItem[]> {
+  const response = await fetch('/api/admin/rewards', {
+    method: 'GET',
+    headers: buildAdminHeaders(adminToken, false),
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw await parseClientApiError(response, 'Gagal memuat katalog reward.');
+  }
+
+  const json: unknown = await response.json();
+  return AdminRewardsResponseSchema.parse(json).items;
+}
+
+/** Create a reward via POST /api/admin/rewards. */
+export async function createAdminReward(
+  payload: AdminRewardPayload,
+  adminToken: string
+): Promise<AdminRewardItem> {
+  const response = await fetch('/api/admin/rewards', {
+    method: 'POST',
+    headers: buildAdminHeaders(adminToken, true),
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw await parseClientApiError(response, 'Gagal menyimpan reward.');
+  }
+
+  const json: unknown = await response.json();
+  return AdminRewardItemSchema.parse(json);
+}
+
+/** Update a reward (fields or active flag) via PATCH /api/admin/rewards/:id. */
+export async function updateAdminReward(
+  id: string,
+  payload: Partial<AdminRewardPayload>,
+  adminToken: string
+): Promise<AdminRewardItem> {
+  const response = await fetch(`/api/admin/rewards/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: buildAdminHeaders(adminToken, true),
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw await parseClientApiError(response, 'Gagal memperbarui reward.');
+  }
+
+  const json: unknown = await response.json();
+  return AdminRewardItemSchema.parse(json);
 }
