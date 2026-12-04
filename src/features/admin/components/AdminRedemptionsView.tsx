@@ -269,7 +269,7 @@ export function AdminRedemptionsView() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari kode, hadiah, nickname..."
+                placeholder="Cari kode atau hadiah..."
                 aria-label="Cari kode redeem"
                 className="pl-10"
               />

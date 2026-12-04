@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase
       .from('redemptions')
       .select(
-        'id, user_id, reward_id, cost_points, status, code, created_at, rewards(name), profiles(nickname)'
+        'id, user_id, reward_id, cost_points, status, code, created_at, rewards(name)'
       )
       .order('created_at', { ascending: false })
       .limit(100);
