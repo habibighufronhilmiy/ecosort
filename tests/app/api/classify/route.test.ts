@@ -27,7 +27,18 @@ interface MockOptions {
 
 function supabaseMock({ count = 0, insertData = { id: 'scan-1', points_awarded: 10 }, insertError = null }: MockOptions = {}) {
   const inserts: Array<Record<string, unknown>> = [];
+  const uploads: string[] = [];
   const client = {
+    storage: {
+      from() {
+        return {
+          upload: async (path: string) => {
+            uploads.push(path);
+            return { error: null };
+          },
+        };
+      },
+    },
     from() {
       return {
         upsert: async () => ({ error: null }),
@@ -47,7 +58,7 @@ function supabaseMock({ count = 0, insertData = { id: 'scan-1', points_awarded: 
       };
     },
   };
-  return { client, inserts };
+  return { client, inserts, uploads };
 }
 
 function request(body: unknown, headers: Record<string, string> = { authorization: 'Bearer anon-token' }) {
@@ -140,7 +151,7 @@ describe('POST /api/classify', () => {
     const response = await POST(request(imageBody()));
     const json = await response.json();
 
-    expect(json).toMatchObject({ saved: true, scan_id: 'scan-42', points_awarded: 10, points_limited: false });
+    expect(json).toMatchObject({ saved: true, scan_id: 'scan-42', points_awarded: 10, points_limited: false, remaining_scans: 49 });
     expect(inserts).toHaveLength(1);
     expect(inserts[0]).toMatchObject({ user_id: 'user-1', predicted_class: 'plastic', final_class: 'plastic' });
   });
@@ -159,8 +170,39 @@ describe('POST /api/classify', () => {
     const response = await POST(request(imageBody()));
     const json = await response.json();
 
-    expect(json).toMatchObject({ saved: false, points_awarded: 0, points_limited: true });
+    expect(json).toMatchObject({ saved: false, points_awarded: 0, points_limited: true, remaining_scans: 0 });
     expect(inserts).toHaveLength(0);
+  });
+
+  it('does not upload the image when saveImage is false', async () => {
+    const { client, uploads } = supabaseMock();
+    state.createServiceClient.mockReturnValue(client);
+    state.classifyImage.mockResolvedValue({
+      predicted_class: 'plastic',
+      confidence: 0.9,
+      advice: 'Buang ke bank sampah.',
+      disposal: '-',
+      source: 'gemini',
+    });
+
+    await POST(request(imageBody()));
+    expect(uploads).toHaveLength(0);
+  });
+
+  it('uploads the image only when saveImage is true', async () => {
+    const { client, uploads, inserts } = supabaseMock();
+    state.createServiceClient.mockReturnValue(client);
+    state.classifyImage.mockResolvedValue({
+      predicted_class: 'plastic',
+      confidence: 0.9,
+      advice: 'Buang ke bank sampah.',
+      disposal: '-',
+      source: 'gemini',
+    });
+
+    await POST(request({ ...imageBody(), saveImage: true }));
+    expect(uploads).toHaveLength(1);
+    expect(inserts[0].image_url).toMatch(/^user-1\//);
   });
 
   it('does not persist anything for anonymous requests', async () => {

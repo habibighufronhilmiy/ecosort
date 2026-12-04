@@ -11,6 +11,7 @@ export const ClassifyResponseSchema = z.object({
   scan_id: z.string().nullable().optional().default(null),
   points_awarded: z.number().int().nonnegative().optional().default(0),
   points_limited: z.boolean().optional().default(false),
+  remaining_scans: z.number().int().nonnegative().nullable().optional().default(null),
   saved: z.boolean().optional().default(false),
 });
 

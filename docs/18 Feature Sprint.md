@@ -11,15 +11,15 @@ yang aman, tanpa mengulang celah keamanan poin.
 
 ## Sprint A — fitur cepat (P1)
 ### A1. Prompt “bukan sampah” [Habibi]
-- [ ] Update prompt di `src/lib/ai/router.ts`: jika gambar bukan sampah, return `unknown`.
-- [ ] Pastikan `unknown` tidak disimpan dan tidak memberi poin.
+- [x] Update prompt di `src/lib/ai/router.ts`: jika gambar bukan sampah, return `unknown`.
+- [x] Pastikan `unknown` tidak disimpan dan tidak memberi poin.
 - Acceptance: foto wajah/meja → `unknown`, `saved=false`, `points_awarded=0`.
 
 ### A2. Nickname profil [Habibi + Rafli]
 Backend:
-- [ ] `PATCH /api/profile` (server, service role) menerima `{ nickname }`.
-- [ ] Validasi 3–24 karakter, huruf/angka/spasi, filter kata kasar.
-- [ ] Simpan ke `profiles.nickname`.
+- [x] `PATCH /api/profile` (server, service role) menerima `{ nickname }`.
+- [x] Validasi 3–24 karakter, huruf/angka/spasi, filter kata kasar (`src/lib/nickname.ts`).
+- [x] Simpan ke `profiles.nickname`.
 Frontend:
 - [ ] Form nickname di `/scan` atau `/profil`.
 - [ ] Tampilkan nickname di leaderboard.
@@ -27,16 +27,16 @@ Frontend:
 
 ### A3. Notice privasi + consent foto [Rafli + Habibi + Radit]
 - [ ] Notice di `/scan`: foto dikirim ke Gemini untuk klasifikasi.
-- [ ] Checkbox opsional “izinkan foto disimpan untuk evaluasi”.
-- [ ] Backend hanya menyimpan foto jika consent true.
+- [ ] Checkbox opsional “izinkan foto disimpan untuk evaluasi” (frontend Rafli).
+- [x] Backend hanya menyimpan foto jika consent true (`saveImage` → Supabase Storage).
 - [ ] Update wording di `/tentang` dan proposal. *(`/tentang` selesai 3 Des: foto dikirim ke Gemini, file tidak disimpan tanpa izin, koreksi bukan training. Proposal PDF di luar repo, perlu sinkron manual.)*
 - Acceptance: user tahu foto dikirim ke AI; penyimpanan foto opt-in.
 
 ### A4. Sisa kuota poin harian [Habibi + Rafli]
 Backend:
-- [ ] `/api/classify` mengembalikan `remaining_scans` (0–50).
+- [x] `/api/classify` mengembalikan `remaining_scans` (0–50).
 - Frontend:
-- [ ] Tampilkan “Sisa scan berpoin hari ini: X/50” di `/scan`.
+- [ ] Tampilkan “Sisa scan berpoin hari ini: X/50” di `/scan` (frontend Rafli).
 - Acceptance: angka turun setelah scan berhasil; 0 saat limit.
 
 ## Sprint B — tukar poin (P1 baru)
