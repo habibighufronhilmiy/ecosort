@@ -36,19 +36,24 @@ describe('/api/admin/redemptions', () => {
     expect((await GET(req)).status).toBe(401);
   });
 
-  it('lists redemptions', async () => {
+  it('lists redemptions without an unjoinable profiles relation', async () => {
+    let selectedColumns = '';
     state.createServiceClient.mockReturnValue({
       from: () => ({
-        select: () => ({
-          order: () => ({
-            limit: async () => ({ data: [{ id: 'red-1' }], error: null }),
-          }),
-        }),
+        select: (columns: string) => {
+          selectedColumns = columns;
+          return {
+            order: () => ({
+              limit: async () => ({ data: [{ id: 'red-1' }], error: null }),
+            }),
+          };
+        },
       }),
     });
     const response = await GET(request('GET'));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ items: [{ id: 'red-1' }] });
+    expect(selectedColumns).not.toContain('profiles(');
   });
 
   it('updates status and rejects invalid status', async () => {
