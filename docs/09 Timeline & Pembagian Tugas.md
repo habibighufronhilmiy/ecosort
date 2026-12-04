@@ -92,7 +92,7 @@ Catatan: kualitas > jumlah. Lebih baik 30 titik valid daripada 100 titik asal-as
 
 ### 5. Finalisasi docs/data
 - [x] Update `docs/00 Handover.md` status final. *(cek ulang setelah sprint)*
-- [x] `README.md`: router Gemini, migrasi `0001`–`0003`, seed 49 titik, dataset 52/8.
+- [x] `README.md`: router Gemini, migrasi `0001`–`0005`, seed 49 titik + 6 reward, dataset 52/8.
 - [x] `CREDITS.md`: dataset 60 file + rincian lisensi (total 60).
 - [x] `docs/plan.md`: hapus Groq, `anon_id`, dan status "belum ada kode".
 - [x] `docs/17`: centang P1 Radit.
@@ -109,12 +109,14 @@ Catatan: kualitas > jumlah. Lebih baik 30 titik valid daripada 100 titik asal-as
 
 ### 7. Sprint fitur (`docs/18`)
 Porsi Radit setelah revisi audit selesai:
-- **B5 (konten reward)**: katalog stiker/voucher UMKM/tote bag/sembako/donasi,
-  harga poin, stok, syarat, ketentuan tidak bisa refund.
-- **A3 (wording privasi)**: notice foto dikirim ke Gemini + consent penyimpanan di
-  `/scan`, sinkronkan teks `/tentang` dan proposal.
-- QA + docs di akhir sprint.
-- Catatan: B5 menunggu migrasi `0004_rewards.sql` (Habibi); draft konten bisa jalan lebih dulu.
+- **B5 (konten reward)**: selesai 4 Des 2026 — `docs/19` sinkron dengan
+  `supabase/seed/0002_rewards.sql`, dijaga `tests/data/reward-seed.test.ts`.
+  Sisa: sinkron proposal PDF + video (di luar repo).
+- **A3 (wording privasi)**: wording `/tentang` selesai; notice + checkbox di `/scan`
+  masih frontend Rafli.
+- QA alur redeem + docs akhir sprint: **ter-block B3/B4** (`/tukar-poin`,
+  `/admin/redemptions` belum ada di `src/app`). Yang bisa di-QA sekarang cuma API:
+  `GET /api/rewards` live mengembalikan 6 reward sesuai katalog.
 
 ## Riwayat task (selesai)
 - H1: dataset + seed awal.
