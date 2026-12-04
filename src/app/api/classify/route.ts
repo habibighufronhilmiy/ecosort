@@ -11,6 +11,7 @@ export const maxDuration = 60;
 
 const RequestSchema = z.object({
   imageBase64: z.string().min(10),
+  saveImage: z.boolean().optional().default(false),
 });
 
 const DAILY_SCAN_LIMIT = 50;
@@ -56,6 +57,7 @@ export async function POST(request: NextRequest) {
     let scanId: string | null = null;
     let pointsAwarded = 0;
     let pointsLimited = false;
+    let remainingScans: number | null = null;
 
     if (user) {
       const supabase = createServiceClient();
@@ -63,18 +65,35 @@ export async function POST(request: NextRequest) {
         .from('profiles')
         .upsert({ id: user.id }, { onConflict: 'id', ignoreDuplicates: true });
 
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { count } = await supabase
+        .from('scans')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .gte('created_at', since);
+
+      const used = count ?? 0;
+      remainingScans = Math.max(0, DAILY_SCAN_LIMIT - used);
+
       // Do not persist or award points for unrecognized/low-confidence images.
       if (result.predicted_class !== 'unknown' && result.confidence >= 0.35) {
-        const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-        const { count } = await supabase
-          .from('scans')
-          .select('id', { count: 'exact', head: true })
-          .eq('user_id', user.id)
-          .gte('created_at', since);
-
-        if ((count ?? 0) >= DAILY_SCAN_LIMIT) {
+        if (used >= DAILY_SCAN_LIMIT) {
           pointsLimited = true;
         } else {
+          let imageUrl: string | null = null;
+          if (parsed.data.saveImage) {
+            try {
+              const buffer = Buffer.from(base64, 'base64');
+              const path = `${user.id}/${crypto.randomUUID()}.jpg`;
+              const { error: uploadError } = await supabase.storage
+                .from('scan-images')
+                .upload(path, buffer, { contentType: 'image/jpeg', upsert: false });
+              if (!uploadError) imageUrl = path;
+            } catch (uploadError) {
+              console.error('[classify] image upload failed:', uploadError);
+            }
+          }
+
           const { data, error } = await supabase
             .from('scans')
             .insert({
@@ -84,12 +103,14 @@ export async function POST(request: NextRequest) {
               final_class: result.predicted_class,
               source: result.source,
               corrected: false,
+              image_url: imageUrl,
             })
             .select('id, points_awarded')
             .single();
           if (!error && data) {
             scanId = data.id;
             pointsAwarded = data.points_awarded;
+            remainingScans = Math.max(0, DAILY_SCAN_LIMIT - (used + 1));
           }
         }
       }
@@ -100,6 +121,7 @@ export async function POST(request: NextRequest) {
       scan_id: scanId,
       points_awarded: pointsAwarded,
       points_limited: pointsLimited,
+      remaining_scans: remainingScans,
       saved: scanId !== null,
     });
   } catch (error) {

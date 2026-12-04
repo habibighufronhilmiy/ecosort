@@ -11,6 +11,7 @@ export interface ClassifyResult {
   scan_id?: string | null;
   points_awarded?: number;
   points_limited?: boolean;
+  remaining_scans?: number | null;
   saved?: boolean;
 }
 

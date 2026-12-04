@@ -6,7 +6,7 @@ import { ClassificationSchema, type Classification } from './schemas';
 import { fallbackClassification } from './fallback';
 
 const PROMPT =
-  'Klasifikasikan sampah pada gambar. Jawab HANYA JSON valid dengan field: predicted_class (organic|plastic|paper|metal|glass|hazardous), confidence (0-1), advice (Indonesia, max 3 kalimat, max 400 karakter), disposal (Indonesia, max 200 karakter).';
+  'Klasifikasikan sampah pada gambar. Jika gambar bukan sampah, bukan objek yang jelas, atau kamu tidak yakin, gunakan predicted_class "unknown" dengan confidence 0. Jawab HANYA JSON valid dengan field: predicted_class (organic|plastic|paper|metal|glass|hazardous|unknown), confidence (0-1), advice (Indonesia, max 3 kalimat, max 400 karakter), disposal (Indonesia, max 200 karakter).';
 
 function truncate(value: unknown, max: number): string {
   return String(value ?? '').slice(0, max);

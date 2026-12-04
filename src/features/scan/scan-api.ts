@@ -15,7 +15,10 @@ import type { ClassifyResult, CorrectScanResult } from '@/features/scan/types';
 export { ClientApiError as ScanApiError };
 
 /** Call POST /api/classify with a resized JPEG data URL. */
-export async function classifyWasteImage(imageBase64: string): Promise<ClassifyResult> {
+export async function classifyWasteImage(
+  imageBase64: string,
+  options?: { saveImage?: boolean }
+): Promise<ClassifyResult> {
   const token = await getOptionalAccessToken();
   const headers: HeadersInit = { 'Content-Type': 'application/json' };
   if (token) {
@@ -25,7 +28,7 @@ export async function classifyWasteImage(imageBase64: string): Promise<ClassifyR
   const response = await fetch('/api/classify', {
     method: 'POST',
     headers,
-    body: JSON.stringify({ imageBase64 }),
+    body: JSON.stringify({ imageBase64, saveImage: options?.saveImage ?? false }),
   });
 
   if (!response.ok) {
