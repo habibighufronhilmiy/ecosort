@@ -107,3 +107,4 @@ $$;
 
 revoke all on function public.redeem_reward(uuid, uuid) from public;
 grant execute on function public.redeem_reward(uuid, uuid) to service_role;
+notify pgrst, 'reload schema';
