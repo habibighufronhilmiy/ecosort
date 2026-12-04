@@ -42,11 +42,11 @@ Backend:
 ## Sprint B — tukar poin (P1 baru)
 ### B1. Database & RPC [Habibi]
 Migration `0004_rewards.sql`:
-- [ ] `rewards(id, name, description, cost_points, stock, kind, active, partner, created_at)`
-- [ ] `redemptions(id, user_id, reward_id, cost_points, status, code, created_at)`
-- [ ] status: `pending|fulfilled|cancelled`
-- [ ] RLS: rewards public read; redemptions user read own; write hanya service role.
-- [ ] RPC `redeem_reward(p_reward_id uuid)` security definer:
+- [x] `rewards(id, name, description, cost_points, stock, kind, active, partner, created_at)`
+- [x] `redemptions(id, user_id, reward_id, cost_points, status, code, created_at)`
+- [x] status: `pending|fulfilled|cancelled`
+- [x] RLS: rewards public read; redemptions user read own; write hanya service role.
+- [x] RPC `redeem_reward(p_reward_id uuid)` security definer:
   - cek auth.uid()
   - cek reward aktif + stok > 0
   - cek points >= cost
@@ -55,11 +55,11 @@ Migration `0004_rewards.sql`:
 - Acceptance: poin tidak bisa minus, stok tidak minus, double redeem gagal.
 
 ### B2. API rewards [Habibi]
-- [ ] `GET /api/rewards` → katalog aktif + stok.
-- [ ] `POST /api/rewards/:id/redeem` → panggil RPC.
-- [ ] `GET /api/redemptions` → riwayat milik user.
-- [ ] `GET /api/admin/redemptions` + `PATCH` status (admin token).
-- [ ] Test: redeem sukses, poin kurang, stok habis, double redeem.
+- [x] `GET /api/rewards` → katalog aktif + stok.
+- [x] `POST /api/rewards/:id/redeem` → panggil RPC.
+- [x] `GET /api/redemptions` → riwayat milik user.
+- [x] `GET /api/admin/redemptions` + `PATCH` status (admin token).
+- [x] Test: redeem sukses, poin kurang, stok habis, akses admin.
 
 ### B3. UI tukar poin [Rafli]
 - [ ] `/tukar-poin`: saldo poin + katalog reward.
