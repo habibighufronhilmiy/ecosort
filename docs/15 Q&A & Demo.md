@@ -7,7 +7,7 @@
 4. **Riwayat** (1 menit): tunjukkan scan tersimpan.
 5. **Peta** (1 menit): 4 tempat setor + 45 fasilitas referensi, filter jenis, nearest.
 6. **Leaderboard** (1 menit): poin user.
-7. **Admin** (1 menit): buka `/admin/drop-points`, masukkan token, tunjukkan CRUD.
+7. **Admin** (1 menit): buka `/admin/drop-points`, `/admin/rewards`, `/admin/redemptions`; masukkan token, tunjukkan CRUD reward + verifikasi kode redeem.
 8. **Artikel/Tentang** (1 menit): edukasi + metodologi + sumber.
 9. **Penutup** (1 menit): dampak, batasan, potensi.
 
@@ -55,6 +55,9 @@ A: Penukaran hanya lewat RPC `redeem_reward` di server, satu transaksi: baris re
 **Q: Kenapa harga reward 50–1.000 poin?**
 A: 10 poin per scan, maksimal 50 scan berpoin per 24 jam (plafon 500 poin/hari). Termurah 50 poin (5 scan) supaya user baru bisa mencoba redeem di sesi pertama; termahal 1.000 poin (2 hari maks) supaya masih realistis saat demo. Detail di `docs/19`.
 
+**Q: Bagaimana admin mengelola stok reward?**
+A: Lewat `/admin/rewards` (token admin): tambah reward, ubah harga poin/stok/jenis/mitra, dan aktif/nonaktifkan tanpa menghapus riwayat. Penukaran tetap dijaga RPC atomik; admin hanya memverifikasi kode di `/admin/redemptions`.
+
 **Q: Apa bedanya dengan aplikasi bank sampah biasa?**
 A: Fokus pada klasifikasi otomatis + panduan pembuangan + peta drop point + gamifikasi poin, bukan hanya pencatatan tabungan sampah.
 
@@ -65,7 +68,7 @@ A: Model on-device (TF.js), dataset foto warga, integrasi bank sampah, reward UM
 A: Kualitas data drop point dan akurasi model pada foto dunia nyata. Kami memilih validasi data dan transparansi batas.
 
 ## Angka yang boleh diklaim
-- 131 tests lulus (28 file).
+- 145 tests lulus (32 file).
 - 4 tempat setor terverifikasi + 45 fasilitas referensi (TPA/TPST) di 16 provinsi.
 - 3 artikel edukasi.
 - 52 foto dataset `checked`, 8 `rejected`.
