@@ -43,15 +43,16 @@ drop policy if exists redemptions_select_own on public.redemptions;
 create policy "redemptions_select_own" on public.redemptions
   for select using (auth.uid() = user_id);
 
--- Atomic redemption. Raises readable exceptions that the API maps to errors.
-create or replace function public.redeem_reward(p_reward_id uuid)
+-- Atomic redemption. The server passes the authenticated user id.
+drop function if exists public.redeem_reward(uuid);
+create or replace function public.redeem_reward(p_reward_id uuid, p_user_id uuid)
 returns table (redemption_id uuid, code text, cost_points int, status text)
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
-  v_user uuid := auth.uid();
+  v_user uuid := p_user_id;
   v_reward public.rewards%rowtype;
   v_profile public.profiles%rowtype;
   v_code text;
@@ -104,5 +105,5 @@ begin
 end;
 $$;
 
-revoke all on function public.redeem_reward(uuid) from public;
-grant execute on function public.redeem_reward(uuid) to authenticated, service_role;
+revoke all on function public.redeem_reward(uuid, uuid) from public;
+grant execute on function public.redeem_reward(uuid, uuid) to service_role;
