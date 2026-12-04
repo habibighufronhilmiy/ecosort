@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Camera } from 'lucide-react';
+import { Camera, Gift } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { LeaderboardView } from '@/features/leaderboard/components/LeaderboardView';
 import { ProfileNicknameCard } from '@/features/profile/components/ProfileNicknameCard';
@@ -18,10 +18,16 @@ export default function LeaderboardPage() {
           </p>
         </div>
 
-        <Link href="/scan" className={buttonVariants({ variant: 'primary', size: 'md' })}>
-          <Camera className="h-4 w-4" aria-hidden="true" />
-          <span>Tambah Poin</span>
-        </Link>
+        <div className="flex flex-wrap gap-2.5">
+          <Link href="/tukar-poin" className={buttonVariants({ variant: 'outline', size: 'md' })}>
+            <Gift className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>Tukar Poin</span>
+          </Link>
+          <Link href="/scan" className={buttonVariants({ variant: 'primary', size: 'md' })}>
+            <Camera className="h-4 w-4" aria-hidden="true" />
+            <span>Tambah Poin</span>
+          </Link>
+        </div>
       </header>
 
       <ProfileNicknameCard />

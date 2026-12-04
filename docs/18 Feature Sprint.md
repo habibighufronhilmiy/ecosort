@@ -62,11 +62,11 @@ Migration `0004_rewards.sql`:
 - [x] Test: redeem sukses, poin kurang, stok habis, akses admin.
 
 ### B3. UI tukar poin [Rafli]
-- [ ] `/tukar-poin`: saldo poin + katalog reward.
-- [ ] Modal konfirmasi: “Tukar X poin?”.
-- [ ] Setelah sukses: tampil kode redeem + status.
+- [x] `/tukar-poin`: saldo poin + katalog reward.
+- [x] Modal konfirmasi: “Tukar X poin?”.
+- [x] Setelah sukses: tampil kode redeem + status.
 - [ ] `/tukar-poin/riwayat`: daftar redemption.
-- [ ] Link “Tukar Poin” di nav/profile.
+- [x] Link “Tukar Poin” di nav/profile.
 - Acceptance: alur redeem selesai tanpa refresh manual.
 
 ### B4. Admin reward [Rafli + Habibi]

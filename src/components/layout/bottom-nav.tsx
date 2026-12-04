@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Camera, History, Info, MapPin, Trophy } from 'lucide-react';
+import { BookOpen, Camera, Gift, History, Info, MapPin, Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/cn';
 import { BOTTOM_NAV_LINKS, type NavLinkItem } from '@/components/layout/nav-items';
@@ -12,6 +12,7 @@ const ICONS: Record<NavLinkItem['iconName'], typeof Camera> = {
   map: MapPin,
   history: History,
   trophy: Trophy,
+  gift: Gift,
   book: BookOpen,
   info: Info,
 };
