@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -11,6 +11,7 @@ import {
   Loader2,
   MapPin,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
   Upload,
   X,
@@ -32,7 +33,9 @@ import {
   buildCorrectedScanResult,
   buildInitialScanDisplay,
   canCorrectScan,
+  formatRemainingScansText,
   isUnrecognizedScan,
+  normalizeRemainingScans,
 } from '@/features/scan/scan-utils';
 
 interface ActiveScanState {
@@ -45,9 +48,93 @@ interface ActiveScanState {
   result: ScanResultDisplay;
 }
 
+interface ScanPrivacyConsentProps {
+  checkboxId: string;
+  checked: boolean;
+  disabled?: boolean;
+  onCheckedChange: (nextChecked: boolean) => void;
+}
+
+function ScanPrivacyConsent({
+  checkboxId,
+  checked,
+  disabled,
+  onCheckedChange,
+}: ScanPrivacyConsentProps) {
+  return (
+    <div className="space-y-3 rounded-xl border border-outline-variant bg-surface-low px-4 py-3.5 text-left">
+      <div className="flex items-start gap-2.5 text-xs leading-relaxed text-on-surface-variant">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+        <p>
+          Foto dikirim ke Gemini untuk klasifikasi. Secara bawaan, file foto tidak disimpan{' '}
+          <Link
+            href="/tentang#metodologi-ai"
+            className="font-medium text-primary underline underline-offset-2 hover:text-primary/80"
+          >
+            (info privasi)
+          </Link>
+          .
+        </p>
+      </div>
+
+      <label
+        htmlFor={checkboxId}
+        className={cn(
+          'flex items-start gap-2.5 rounded-lg border border-outline-variant/70 bg-surface-lowest px-3 py-2.5 text-xs transition-colors',
+          disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:border-primary/40'
+        )}
+      >
+        <input
+          id={checkboxId}
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={(event) => onCheckedChange(event.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-outline-variant accent-primary"
+        />
+        <span className="space-y-0.5">
+          <span className="block font-medium text-on-surface">
+            Izinkan foto disimpan untuk evaluasi
+          </span>
+          <span className="block text-[11px] text-on-surface-variant">
+            Opsional. Membantu tim mengevaluasi akurasi klasifikasi.
+          </span>
+        </span>
+      </label>
+    </div>
+  );
+}
+
+function RemainingQuotaBanner({ remainingScans }: { remainingScans: number }) {
+  const isExhausted = remainingScans === 0;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs',
+        isExhausted
+          ? 'border-clay/40 bg-clay/10 text-on-surface'
+          : 'border-primary/25 bg-secondary-container/40 text-on-surface'
+      )}
+    >
+      <div className="flex items-center gap-2 font-semibold">
+        <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+        <span>{formatRemainingScansText(remainingScans)}</span>
+      </div>
+      {isExhausted ? (
+        <span className="text-on-surface-variant">
+          Batas poin harian tercapai; klasifikasi tetap berjalan tanpa poin.
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 /** Interactive waste scan workflow supporting live camera, file upload, AI classification, and correction. */
 export function ScanWorkspace() {
   const { showToast } = useToast();
+  const consentCheckboxId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -57,6 +144,8 @@ export function ScanWorkspace() {
   const [isPreparingImage, setIsPreparingImage] = useState(false);
   const [isClassifying, setIsClassifying] = useState(false);
   const [isCorrecting, setIsCorrecting] = useState(false);
+  const [saveImageConsent, setSaveImageConsent] = useState(false);
+  const [remainingScans, setRemainingScans] = useState<number | null>(null);
 
   const [previewDataUrl, setPreviewDataUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -166,7 +255,13 @@ export function ScanWorkspace() {
     setIsClassifying(true);
 
     try {
-      const classification = await classifyWasteImage(previewDataUrl);
+      const classification = await classifyWasteImage(previewDataUrl, {
+        saveImage: saveImageConsent,
+      });
+      const nextRemainingScans = normalizeRemainingScans(classification.remaining_scans);
+      if (nextRemainingScans !== null) {
+        setRemainingScans(nextRemainingScans);
+      }
       const unrecognized = isUnrecognizedScan(classification);
       const correctable = canCorrectScan(classification);
       const localOnly =
@@ -269,6 +364,8 @@ export function ScanWorkspace() {
         aria-label="Pilih file foto sampah"
       />
 
+      {remainingScans !== null ? <RemainingQuotaBanner remainingScans={remainingScans} /> : null}
+
       {errorMessage ? (
         <div
           role="alert"
@@ -283,7 +380,7 @@ export function ScanWorkspace() {
       {!previewDataUrl ? (
         <MotionReveal aboveFold>
           <Card className="overflow-hidden">
-            <CardContent className="p-5 sm:p-6">
+            <CardContent className="space-y-4 p-5 sm:p-6">
               {isCameraOpen ? (
                 <div className="space-y-4">
                   <div className="relative overflow-hidden rounded-xl border border-outline-variant bg-black">
@@ -367,6 +464,13 @@ export function ScanWorkspace() {
                   </div>
                 </div>
               )}
+
+              <ScanPrivacyConsent
+                checkboxId={consentCheckboxId}
+                checked={saveImageConsent}
+                disabled={isPreparingImage}
+                onCheckedChange={setSaveImageConsent}
+              />
             </CardContent>
           </Card>
         </MotionReveal>
@@ -392,30 +496,39 @@ export function ScanWorkspace() {
               </div>
 
               {!scanState ? (
-                <CardContent className="flex flex-col gap-2.5 p-4 sm:flex-row sm:p-5">
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    onClick={handleClassify}
+                <CardContent className="space-y-4 p-4 sm:p-5">
+                  <ScanPrivacyConsent
+                    checkboxId={consentCheckboxId}
+                    checked={saveImageConsent}
                     disabled={isClassifying}
-                    className="flex-1"
-                  >
-                    {isClassifying ? (
-                      <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Sparkles className="h-5 w-5" aria-hidden="true" />
-                    )}
-                    <span>{isClassifying ? 'Mengklasifikasi...' : 'Klasifikasi'}</span>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    onClick={handleReset}
-                    disabled={isClassifying}
-                  >
-                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                    <span>Ganti Foto</span>
-                  </Button>
+                    onCheckedChange={setSaveImageConsent}
+                  />
+
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={handleClassify}
+                      disabled={isClassifying}
+                      className="flex-1"
+                    >
+                      {isClassifying ? (
+                        <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Sparkles className="h-5 w-5" aria-hidden="true" />
+                      )}
+                      <span>{isClassifying ? 'Mengklasifikasi...' : 'Klasifikasi'}</span>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      onClick={handleReset}
+                      disabled={isClassifying}
+                    >
+                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                      <span>Ganti Foto</span>
+                    </Button>
+                  </div>
                 </CardContent>
               ) : null}
             </Card>

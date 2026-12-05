@@ -29,6 +29,28 @@ describe('scan API response schemas', () => {
     expect(parsed.predicted_class).toBe('unknown');
   });
 
+  it('accepts remaining_scans including zero and null', () => {
+    expect(
+      ClassifyResponseSchema.parse({
+        predicted_class: 'paper',
+        confidence: 0.9,
+        advice: 'Lipat kardus sebelum disetor.',
+        disposal: 'Kumpulkan di tempat sampah kertas.',
+        remaining_scans: 0,
+      }).remaining_scans
+    ).toBe(0);
+
+    expect(
+      ClassifyResponseSchema.parse({
+        predicted_class: 'paper',
+        confidence: 0.9,
+        advice: 'Lipat kardus sebelum disetor.',
+        disposal: 'Kumpulkan di tempat sampah kertas.',
+        remaining_scans: null,
+      }).remaining_scans
+    ).toBeNull();
+  });
+
   it('validates correction responses', () => {
     expect(CorrectScanResponseSchema.safeParse({ id: 'abc', corrected: true }).success).toBe(true);
   });
