@@ -3,7 +3,10 @@ import {
   buildCorrectedScanResult,
   buildInitialScanDisplay,
   canCorrectScan,
+  DAILY_SCAN_LIMIT,
+  formatRemainingScansText,
   isUnrecognizedScan,
+  normalizeRemainingScans,
 } from '../../../src/features/scan/scan-utils';
 import { WASTE_CLASS_META } from '../../../src/lib/waste-classes';
 
@@ -98,5 +101,18 @@ describe('scan-utils audit safeguards', () => {
     expect(corrected.advice).toContain(WASTE_CLASS_META.hazardous.label);
     expect(corrected.disposal).not.toContain('plastik');
     expect(corrected.advice).not.toContain('Botol plastik');
+  });
+
+  it('normalizes and formats remaining daily rewarded scans within 0..50', () => {
+    expect(DAILY_SCAN_LIMIT).toBe(50);
+    expect(normalizeRemainingScans(49)).toBe(49);
+    expect(normalizeRemainingScans(0)).toBe(0);
+    expect(normalizeRemainingScans(-3)).toBe(0);
+    expect(normalizeRemainingScans(99)).toBe(50);
+    expect(normalizeRemainingScans(null)).toBeNull();
+    expect(normalizeRemainingScans(undefined)).toBeNull();
+
+    expect(formatRemainingScansText(49)).toBe('Sisa scan berpoin hari ini: 49/50');
+    expect(formatRemainingScansText(0)).toBe('Sisa scan berpoin hari ini: 0/50');
   });
 });

@@ -11,7 +11,7 @@
 - B5 katalog reward **final** (4 Des): `docs/19` = `supabase/seed/0002_rewards.sql`,
   dijaga `tests/data/reward-seed.test.ts`. `docs/06`, `docs/07`, `docs/04`, `docs/15`,
   `README` sudah memuat migrasi `0004`/`0005` + seed reward.
-- Build, typecheck, 145 tests (32 file), lint 0 error; smoke production OK.
+- Build, typecheck, 147 tests (32 file), lint 0 error; smoke production OK.
 - Kurasi dataset + metrik selesai: 52 checked, 8 rejected, akurasi 51/52 (98,1%) pada dataset Commons. Detail di `docs/16`.
 - Sisa: video demo, docs final, latihan presentasi. Dataset nasional **sudah live**:
   `/api/drop-points` mengembalikan 49 baris (4 tempat setor + 45 referensi).
@@ -32,8 +32,7 @@
 - UI `/tukar-poin` + `/admin/redemptions` (B3/B4, Rafli) belum ada; API-nya sudah live.
 
 ## Next steps
-1. Sprint fitur `docs/18`: backend A1/A2/A4 dan B1/B2 selesai; sisa frontend Rafli
-   (notice/consent di `/scan`, indikator kuota, B3 `/tukar-poin`, B4 `/admin/rewards`).
+1. Sprint fitur `docs/18`: backend A1/A2/A4 dan B1/B2 serta UI Sprint B selesai; notice privasi, consent foto (`saveImage`), dan indikator `remaining_scans` di `/scan` (A3/A4) ditambahkan di branch `feature/scan-privacy-quota-ui`. Sisa: sinkron manual proposal PDF & video demo.
 2. Revisi audit `docs/17`: Radit P1/P2 hampir selesai; sisa foto HP asli.
    Rafli sudah merge audit frontend; Habibi masih P1 admin token + P2 rate limit durable.
 3. Radit: video demo, sinkron proposal PDF + video dengan `docs/19`, latihan presentasi.
@@ -55,3 +54,4 @@
 - 2026-12-04 (Rafli, Sprint B rewards UI): halaman `/tukar-poin` (PR #18 `feature/tukar-poin-ui`), `/tukar-poin/riwayat` (PR #19 `feature/redeem-history-ui`), `/admin/redemptions` (PR #20 `feature/admin-redemptions-ui` — verifikasi kode redeem & tandai `fulfilled`/`cancelled` dengan `x-admin-token` in-memory), serta link Tukar Poin di nav, footer, `/profil`, `/leaderboard`.
 - 2026-12-04 (Habibi, rewards UI merge + E2E): PR #18 (`e0ad132`), #20 (`da0faad`), #19 (`ceca86f`) di-merge ke `dev`/`main`; #19 di-retarget ke `dev` setelah #18. Bug production `GET /api/admin/redemptions` 500 diperbaiki: join `profiles(nickname)` dibuang karena tidak ada FK `redemptions -> profiles`, fallback tampilan `Anonim #XXXXXX`; regression test ditambahkan (`c8ba176`). E2E production lolos: classify foto -> `glass` 10 poin, sisa kuota 49; redeem -> 201 + kode; admin list -> 200; PATCH `fulfilled` -> 200; riwayat user -> 200. CI `dev`/`main` success. Sisa Sprint B: `/admin/rewards` (CRUD reward + stok).
 - 2026-12-04 (Habibi, B4 admin rewards): halaman `/admin/rewards` + `GET/POST /api/admin/rewards` dan `PATCH /api/admin/rewards/:id` (admin token). Form tambah/edit nama, deskripsi, harga poin, stok, jenis, mitra, aktif; tombol aktif/nonaktif tanpa hard delete agar riwayat redemption tetap utuh. Test API baru (auth, list, create, validasi, patch, 404): total 145 test / 32 file. E2E production: list 6 reward, create 201, patch stok+nonaktif 200, token salah 401, data tes dibersihkan. Branch `feature/admin-rewards-ui` (`b4e19de`).
+- 2026-12-05 (Rafli, Sprint A3/A4 `/scan`): tambah notice privasi pengiriman foto ke Gemini, checkbox opt-in *"Izinkan foto disimpan untuk evaluasi"* (`saveImage`), dan indikator kuota `"Sisa scan berpoin hari ini: X/50"` dari `remaining_scans` di `ScanWorkspace`; centang item terkait di `docs/18`. Branch `feature/scan-privacy-quota-ui`.
