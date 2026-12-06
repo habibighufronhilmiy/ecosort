@@ -104,21 +104,25 @@ kesalahan ini tidak konsisten antar-foto, bukan pola kelas yang gagal total.
 bukan akurasi. Isinya 3 bukan sampah, 2 objek tunggal (plastik), dan 1 tumpukan
 campur. Baris yang wajib dijawab `unknown` (4 foto) tidak masuk confusion matrix.
 
-Hasil uji lapangan dijalankan **6 Desember 2026** terhadap production, 0 fallback:
+Hasil uji lapangan dijalankan **6 Desember 2026** terhadap production, 0 fallback.
+Dua run terakhir (setelah wajah/plat disamarkan) konsisten:
 
 | Metrik | Hasil |
 | --- | --- |
-| Penolakan foto non-sampah + campur | **3/4** (75%) |
-| Bocor menjadi kelas sampah | **1/4**: `not-waste/03` → `glass` (0,85) |
+| Penolakan foto non-sampah + campur | **2/4** (50%) |
+| Bocor menjadi kelas sampah | **2/4**: `not-waste/03` -> `glass` (0,85) dan `mixed/01` -> `hazardous` |
 | Objek tunggal plastik | **2/2** benar (`plastic`, 0,95) |
 | Fallback | 0/6 |
 
 Output: `data/dataset/field-eval-2026-12-06.json` (perintah di bagian Reproduksi).
+Run pertama sebelum redaksi memberi 3/4; `mixed/01` berubah dari `unknown` menjadi
+`hazardous` di dua run berikutnya. Dengan `n=6`, perbedaan ini menunjukkan hasil
+belum stabil, bukan peningkatan/penurunan yang bisa diklaim.
+
 Evaluasi ini berjalan tanpa auth, jadi kolom `saved`/`pointsAwarded` di JSON selalu
 false/0. Uji terpisah dengan auth anonim pada `not-waste/03` menunjukkan hasil
 `glass` 0,85 tetap **disimpan dan diberi 10 poin**; kebocoran non-sampah bisa
-memberi poin kalau user punya sesi. `not-waste/03` ground truth lemah karena
-botol parfum memang terbuat dari kaca.
+memberi poin kalau user punya sesi.
 
 Yang dilaporkan hanya dua angka: berapa dari 4 foto non-sampah/campur yang
 ditolak model, dan berapa yang bocor menjadi kelas sampah. Baris `single` (2
@@ -128,11 +132,13 @@ Commons di atas.
 
 Batas tambahan yang harus disebut saat presentasi:
 
-- Dua foto memuat identitas (wajah, plat nomor). Relasinya ke privasi: foto
-  masuk repo publik, bukan dipakai sebagai materi promosi.
+- Dua foto memuat identitas (wajah, plat nomor). Versi di repo sekarang sudah
+  disamarkan (wajah dan plat di-blur); commit lama masih menyimpan versi asli,
+  jadi repo publik tetap membawa risiko itu.
 - `not-waste/03` (botol parfum) adalah ground truth lemah: secara visual ia
-  memang botol kaca. Jika model menjawab `glass`, itu tidak dicatat sebagai
-  kesalahan model, melainkan sebagai contoh batas konteks.
+  memang botol kaca. Jawaban `glass` tidak dipakai sebagai klaim akurasi kelas.
+- `mixed/01` (kabel, kertas, sachet, kantong) dijawab `hazardous`; ini dihitung
+  sebagai kebocoran karena tidak ada indikasi bahan berbahaya di manifest.
 - Semua file beresolusi 9:16 (720x1280 / 900x1600) tanpa EXIF, ciri hasil ekspor
   galeri, bukan file mentah kamera.
 
