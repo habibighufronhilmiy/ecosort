@@ -11,7 +11,7 @@
 - B5 katalog reward **final** (4 Des): `docs/19` = `supabase/seed/0002_rewards.sql`,
   dijaga `tests/data/reward-seed.test.ts`. `docs/06`, `docs/07`, `docs/04`, `docs/15`,
   `README` sudah memuat migrasi `0004`/`0005` + seed reward.
-- Build, typecheck, 147 tests (32 file), lint 0 error; smoke production OK.
+- Build, typecheck, 155 tests (33 file), lint 0 error; smoke production OK.
 - Kurasi dataset + metrik selesai: 52 checked, 8 rejected, akurasi 51/52 (98,1%) pada dataset Commons. Detail di `docs/16`.
 - Dataset lapangan (6 Des 2026): 6 foto HP tim di `data/dataset/field/` + `field-manifest.csv`
   (3 bukan sampah, 1 campuran, 2 objek tunggal plastik). Script evaluasi sekarang

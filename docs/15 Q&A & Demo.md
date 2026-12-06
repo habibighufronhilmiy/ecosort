@@ -81,7 +81,7 @@ A: Model on-device (TF.js), dataset foto warga, integrasi bank sampah, reward UM
 A: Kualitas data drop point dan akurasi model pada foto dunia nyata. Kami memilih validasi data dan transparansi batas.
 
 ## Angka yang boleh diklaim
-- 147 tests lulus (32 file).
+- 155 tests lulus (33 file).
 - 4 tempat setor terverifikasi + 45 fasilitas referensi (TPA/TPST) di 16 provinsi.
 - 3 artikel edukasi.
 - 52 foto dataset `checked`, 8 `rejected`.
