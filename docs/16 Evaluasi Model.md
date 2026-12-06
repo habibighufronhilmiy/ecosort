@@ -133,8 +133,9 @@ Commons di atas.
 Batas tambahan yang harus disebut saat presentasi:
 
 - Dua foto memuat identitas (wajah, plat nomor). Versi di repo sekarang sudah
-  disamarkan (wajah dan plat di-blur); commit lama masih menyimpan versi asli,
-  jadi repo publik tetap membawa risiko itu.
+  disamarkan (wajah dan plat di-blur). History sudah di-rewrite 6 Desember 2026
+  untuk menghapus blob asli dari semua commit dan branch; ref PR #23 di GitHub
+  masih bisa menyimpan commit lama sampai dihapus oleh GitHub/support.
 - `not-waste/03` (botol parfum) adalah ground truth lemah: secara visual ia
   memang botol kaca. Jawaban `glass` tidak dipakai sebagai klaim akurasi kelas.
 - `mixed/01` (kabel, kertas, sachet, kantong) dijawab `hazardous`; ini dihitung
