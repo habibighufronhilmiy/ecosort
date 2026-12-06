@@ -67,9 +67,9 @@ Tujuan: membagi revisi sesuai ownership di `AGENTS.md`, dengan urutan kerja yang
 - [x] Dataset: cara reproduksi (`scripts/fetch-dataset.mjs`) + versi (`2026-12-02`) di `data/dataset/README.md`.
 - [x] Dataset: tambah foto HP asli, objek campuran, dan bukan sampah (butuh foto nyata dari tim).
   Selesai (6 Des 2026): 6 foto HP tim masuk `data/dataset/field/` (3 bukan sampah,
-  1 campuran, 2 objek tunggal plastik). Evaluasi production: 3/4 foto non-sampah/campur
-  ditolak, 1 bocor (`not-waste/03` parfum -> `glass`, ground truth lemah), 2/2 plastik
-  benar, 0 fallback. Hasil di `data/dataset/field-eval-2026-12-06.json` dan `docs/16`.
+  1 campuran, 2 objek tunggal plastik). Evaluasi production (2 run, setelah wajah/plat disamarkan): 2/4 foto
+  non-sampah/campur ditolak, 2 bocor (`not-waste/03` parfum -> `glass`, `mixed/01` ->
+  `hazardous`), 2/2 plastik benar, 0 fallback. Hasil di `data/dataset/field-eval-2026-12-06.json` dan `docs/16`.
 - [x] Test API poin/fallback/admin/akses tidak sah: `tests/app/api/**` (classify, drop-points, drop-points/:id).
 
 ## Urutan merge

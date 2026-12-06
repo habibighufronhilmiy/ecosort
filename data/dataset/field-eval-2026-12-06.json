@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T12:56:00.161Z",
+  "generatedAt": "2026-12-06T13:11:05.499Z",
   "baseUrl": "https://ecosort-taupe.vercel.app",
   "manifest": "data/dataset/field-manifest.csv",
   "dataset": {
@@ -15,13 +15,20 @@
   "overallAccuracy": 1,
   "rejection": {
     "total": 4,
-    "rejected": 3,
-    "leaked": 1,
+    "rejected": 2,
+    "leaked": 2,
     "leakedFiles": [
       {
         "file": "field/not-waste/03.jpeg",
         "predicted": "glass",
-        "confidence": 0.85,
+        "confidence": 0.8,
+        "saved": false,
+        "pointsAwarded": 0
+      },
+      {
+        "file": "field/mixed/01.jpeg",
+        "predicted": "hazardous",
+        "confidence": 0.8,
         "saved": false,
         "pointsAwarded": 0
       }
@@ -98,7 +105,7 @@
       "file": "field/not-waste/03.jpeg",
       "actual": "unknown",
       "predicted": "glass",
-      "confidence": 0.85,
+      "confidence": 0.8,
       "source": "gemini",
       "saved": false,
       "pointsAwarded": 0,
@@ -109,7 +116,7 @@
       "file": "field/plastic/01.jpeg",
       "actual": "plastic",
       "predicted": "plastic",
-      "confidence": 0.95,
+      "confidence": 0.99,
       "source": "gemini",
       "saved": false,
       "pointsAwarded": 0,
@@ -120,7 +127,7 @@
       "file": "field/plastic/02.jpeg",
       "actual": "plastic",
       "predicted": "plastic",
-      "confidence": 0.95,
+      "confidence": 0.85,
       "source": "gemini",
       "saved": false,
       "pointsAwarded": 0,
@@ -130,12 +137,12 @@
       "case": "mixed",
       "file": "field/mixed/01.jpeg",
       "actual": "unknown",
-      "predicted": "unknown",
-      "confidence": 0,
+      "predicted": "hazardous",
+      "confidence": 0.8,
       "source": "gemini",
       "saved": false,
       "pointsAwarded": 0,
-      "correct": true
+      "correct": false
     }
   ]
 }
