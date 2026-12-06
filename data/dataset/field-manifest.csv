@@ -1,6 +1,6 @@
 case,expected,file,status,source,license,author,note
-not-waste,unknown,field/not-waste/01.jpeg,checked,field-photo,internal,Radit,"Jalan macet; bukan sampah; plat nomor kendaraan terlihat"
-not-waste,unknown,field/not-waste/02.jpeg,checked,field-photo,internal,Radit,"Orang berjalan; bukan sampah; wajah terlihat"
+not-waste,unknown,field/not-waste/01.jpeg,checked,field-photo,internal,Radit,"Jalan macet; bukan sampah; plat nomor kendaraan disamarkan"
+not-waste,unknown,field/not-waste/02.jpeg,checked,field-photo,internal,Radit,"Orang berjalan; bukan sampah; wajah disamarkan"
 not-waste,unknown,field/not-waste/03.jpeg,checked,field-photo,internal,Radit,"Botol parfum di meja; bukan sampah; ground truth lemah karena bentuknya seperti kaca"
 single,plastic,field/plastic/01.jpeg,checked,field-photo,internal,Radit,"Botol PET kosong di jok motor"
 single,plastic,field/plastic/02.jpeg,checked,field-photo,internal,Radit,"Kantong plastik bening"

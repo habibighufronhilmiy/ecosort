@@ -10,6 +10,15 @@
 - Gunakan tab bersih/incognito, internet cadangan, dan baterai cukup.
 - Tutup DevTools/console selama demo.
 
+## Menyiapkan akun demo
+1. Buka production di browser, isi nickname misalnya `DemoJuri` di `/profil`.
+2. Dari laptop (bukan browser), jalankan:
+   ```powershell
+   node --env-file=.env.local scripts/seed-demo-account.mjs --nickname DemoJuri --points 500 --reset-scans
+   ```
+3. Refresh `/profil`; saldo jadi 500 poin dan kuota scan kembali 50/50.
+   Script memakai service role key, jadi hanya dijalankan lokal dan jangan dibagikan.
+
 ## Demo (10 menit)
 1. **Landing** (1 menit): jelaskan masalah sampah tidak terpilah, target pengguna, dan alur.
 2. **Scan** (2 menit): upload foto botol plastik -> tunjukkan notice privasi + checkbox consent (biarkan tidak dicentang) -> hasil `Plastik`, confidence, panduan, +10 poin, sisa kuota 49/50.
