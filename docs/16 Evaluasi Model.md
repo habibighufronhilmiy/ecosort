@@ -104,12 +104,21 @@ kesalahan ini tidak konsisten antar-foto, bukan pola kelas yang gagal total.
 bukan akurasi. Isinya 3 bukan sampah, 2 objek tunggal (plastik), dan 1 tumpukan
 campur. Baris yang wajib dijawab `unknown` (4 foto) tidak masuk confusion matrix.
 
-Hasil uji lapangan **belum dijalankan** saat dokumen ini ditulis; isi tabel di
-bawah dengan output `data/dataset/field-eval-<tanggal>.json`:
+Hasil uji lapangan dijalankan **6 Desember 2026** terhadap production, 0 fallback:
 
-```powershell
-node scripts/eval-dataset.mjs --manifest data/dataset/field-manifest.csv --out data/dataset/field-eval-2026-12-06.json
-```
+| Metrik | Hasil |
+| --- | --- |
+| Penolakan foto non-sampah + campur | **3/4** (75%) |
+| Bocor menjadi kelas sampah | **1/4**: `not-waste/03` → `glass` (0,85) |
+| Objek tunggal plastik | **2/2** benar (`plastic`, 0,95) |
+| Fallback | 0/6 |
+
+Output: `data/dataset/field-eval-2026-12-06.json` (perintah di bagian Reproduksi).
+Evaluasi ini berjalan tanpa auth, jadi kolom `saved`/`pointsAwarded` di JSON selalu
+false/0. Uji terpisah dengan auth anonim pada `not-waste/03` menunjukkan hasil
+`glass` 0,85 tetap **disimpan dan diberi 10 poin**; kebocoran non-sampah bisa
+memberi poin kalau user punya sesi. `not-waste/03` ground truth lemah karena
+botol parfum memang terbuat dari kaca.
 
 Yang dilaporkan hanya dua angka: berapa dari 4 foto non-sampah/campur yang
 ditolak model, dan berapa yang bocor menjadi kelas sampah. Baris `single` (2

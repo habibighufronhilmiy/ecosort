@@ -1,0 +1,141 @@
+{
+  "generatedAt": "2026-12-06T12:56:00.161Z",
+  "baseUrl": "https://ecosort-taupe.vercel.app",
+  "manifest": "data/dataset/field-manifest.csv",
+  "dataset": {
+    "total": 6,
+    "checked": 6,
+    "rejected": 0,
+    "evaluated": 6,
+    "errors": 0
+  },
+  "fallbacks": 0,
+  "modelEvaluated": 2,
+  "modelAccuracy": 1,
+  "overallAccuracy": 1,
+  "rejection": {
+    "total": 4,
+    "rejected": 3,
+    "leaked": 1,
+    "leakedFiles": [
+      {
+        "file": "field/not-waste/03.jpeg",
+        "predicted": "glass",
+        "confidence": 0.85,
+        "saved": false,
+        "pointsAwarded": 0
+      }
+    ]
+  },
+  "perClass": {
+    "organic": {
+      "total": 0,
+      "correct": 0,
+      "recall": null
+    },
+    "plastic": {
+      "total": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "paper": {
+      "total": 0,
+      "correct": 0,
+      "recall": null
+    },
+    "metal": {
+      "total": 0,
+      "correct": 0,
+      "recall": null
+    },
+    "glass": {
+      "total": 0,
+      "correct": 0,
+      "recall": null
+    },
+    "hazardous": {
+      "total": 0,
+      "correct": 0,
+      "recall": null
+    }
+  },
+  "confusion": {
+    "organic": {},
+    "plastic": {
+      "plastic": 2
+    },
+    "paper": {},
+    "metal": {},
+    "glass": {},
+    "hazardous": {}
+  },
+  "rejectedFiles": [],
+  "results": [
+    {
+      "case": "not-waste",
+      "file": "field/not-waste/01.jpeg",
+      "actual": "unknown",
+      "predicted": "unknown",
+      "confidence": 0,
+      "source": "gemini",
+      "saved": false,
+      "pointsAwarded": 0,
+      "correct": true
+    },
+    {
+      "case": "not-waste",
+      "file": "field/not-waste/02.jpeg",
+      "actual": "unknown",
+      "predicted": "unknown",
+      "confidence": 0,
+      "source": "gemini",
+      "saved": false,
+      "pointsAwarded": 0,
+      "correct": true
+    },
+    {
+      "case": "not-waste",
+      "file": "field/not-waste/03.jpeg",
+      "actual": "unknown",
+      "predicted": "glass",
+      "confidence": 0.85,
+      "source": "gemini",
+      "saved": false,
+      "pointsAwarded": 0,
+      "correct": false
+    },
+    {
+      "case": "single",
+      "file": "field/plastic/01.jpeg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.95,
+      "source": "gemini",
+      "saved": false,
+      "pointsAwarded": 0,
+      "correct": true
+    },
+    {
+      "case": "single",
+      "file": "field/plastic/02.jpeg",
+      "actual": "plastic",
+      "predicted": "plastic",
+      "confidence": 0.95,
+      "source": "gemini",
+      "saved": false,
+      "pointsAwarded": 0,
+      "correct": true
+    },
+    {
+      "case": "mixed",
+      "file": "field/mixed/01.jpeg",
+      "actual": "unknown",
+      "predicted": "unknown",
+      "confidence": 0,
+      "source": "gemini",
+      "saved": false,
+      "pointsAwarded": 0,
+      "correct": true
+    }
+  ]
+}
