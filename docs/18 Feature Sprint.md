@@ -26,8 +26,8 @@ Frontend:
 - Acceptance: leaderboard tidak lagi semua “Anonim”; nickname tersimpan.
 
 ### A3. Notice privasi + consent foto [Rafli + Habibi + Radit]
-- [ ] Notice di `/scan`: foto dikirim ke Gemini untuk klasifikasi.
-- [ ] Checkbox opsional “izinkan foto disimpan untuk evaluasi” (frontend Rafli).
+- [x] Notice di `/scan`: foto dikirim ke Gemini untuk klasifikasi.
+- [x] Checkbox opsional “izinkan foto disimpan untuk evaluasi” (frontend Rafli).
 - [x] Backend hanya menyimpan foto jika consent true (`saveImage` → Supabase Storage).
 - [ ] Update wording di `/tentang` dan proposal. *(`/tentang` selesai 3 Des: foto dikirim ke Gemini, file tidak disimpan tanpa izin, koreksi bukan training. Proposal PDF di luar repo, perlu sinkron manual.)*
 - Acceptance: user tahu foto dikirim ke AI; penyimpanan foto opt-in.
@@ -36,7 +36,7 @@ Frontend:
 Backend:
 - [x] `/api/classify` mengembalikan `remaining_scans` (0–50).
 - Frontend:
-- [ ] Tampilkan “Sisa scan berpoin hari ini: X/50” di `/scan` (frontend Rafli).
+- [x] Tampilkan “Sisa scan berpoin hari ini: X/50” di `/scan` (frontend Rafli).
 - Acceptance: angka turun setelah scan berhasil; 0 saat limit.
 
 ## Sprint B — tukar poin (P1 baru)

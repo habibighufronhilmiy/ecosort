@@ -5,6 +5,8 @@ import {
 } from '@/lib/waste-classes';
 import type { ClassifyResult } from '@/features/scan/types';
 
+export const DAILY_SCAN_LIMIT = 50;
+
 export interface ScanDisplayState {
   predicted_class: WasteClass;
   final_class: WasteClass;
@@ -78,4 +80,18 @@ export function buildCorrectedScanResult(
     disposal: meta.disposalGuide,
     advice: `Jenis sampah dikoreksi menjadi ${meta.label}. ${meta.adviceGuide}`,
   };
+}
+
+/** Normalize remaining_scans returned by /api/classify into the 0..50 daily cap or null when unavailable. */
+export function normalizeRemainingScans(remainingScans: number | null | undefined): number | null {
+  if (typeof remainingScans !== 'number' || !Number.isFinite(remainingScans)) {
+    return null;
+  }
+  return Math.min(DAILY_SCAN_LIMIT, Math.max(0, Math.floor(remainingScans)));
+}
+
+/** Format daily rewarded-scan quota copy in Indonesian for /scan. */
+export function formatRemainingScansText(remainingScans: number): string {
+  const normalized = normalizeRemainingScans(remainingScans) ?? 0;
+  return `Sisa scan berpoin hari ini: ${normalized}/${DAILY_SCAN_LIMIT}`;
 }
