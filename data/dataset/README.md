@@ -104,3 +104,46 @@ Cek duplikat:
 ```powershell
 Get-ChildItem data/dataset -Recurse -Include *.jpg,*.png | Get-FileHash | Group-Object Hash | Where-Object Count -gt 1
 ```
+
+## Dataset lapangan (`data/dataset/field/`)
+
+**Versi: 2026-12-06** (6 foto, 6 `checked`). Foto dari HP anggota tim, bukan
+Wikimedia Commons. File, label, dan catatan ada di `field-manifest.csv`
+(kolom `case`, `expected`, `file`, `status`). Ukuran sampel terlalu kecil untuk
+klaim akurasi; dataset ini menguji **perilaku penolakan**, bukan recall.
+
+Struktur dan kolom:
+
+```
+data/dataset/field/
+  not-waste/01.jpeg ... 03.jpeg   # bukan sampah, expected = unknown
+  plastic/01.jpeg ... 02.jpeg     # satu objek dominan
+  mixed/01.jpeg                   # tumpukan campur, expected = unknown
+```
+
+| Kolom | Isi |
+|---|---|
+| `case` | `single` (satu objek, dinilai per kelas), `mixed` / `not-waste` (wajib `unknown`) |
+| `expected` | kelas asli, atau `unknown` untuk baris yang harus ditolak |
+| `status` | `checked` / `rejected` |
+
+Aturan tambahan untuk foto lapangan:
+
+1. Baris `mixed` dan `not-waste` **tidak masuk confusion matrix**. Yang dicatat
+   hanya apakah model menolaknya (`unknown`, fallback, atau confidence
+   < 0,35) atau membocorkan kelas. Membocorkan kelas berarti foto tidak
+   seharusnya mendapat poin; lihat `docs/16`.
+2. Jangan menggabungkan angka lapangan dengan angka Commons. Laporkan dua baris
+   terpisah.
+3. Foto `not-waste/01` dan `not-waste/02` memuat plat nomor dan wajah. Sudah
+   disetujui pemilik foto bahwa foto diikutkan apa adanya; jangan dipakai di
+   materi promosi.
+
+Jalankan evaluasi lapangan:
+
+```powershell
+node scripts/eval-dataset.mjs --manifest data/dataset/field-manifest.csv --out data/dataset/field-eval-2026-12-06.json
+```
+
+`--dry-run` memeriksa isi manifest tanpa mengirim request. Script tidak mengirim
+bearer token, jadi server tidak menyimpan scan dan tidak memberi poin.
