@@ -22,16 +22,16 @@ Tujuan: membagi revisi sesuai ownership di `AGENTS.md`, dengan urutan kerja yang
 - [x] Batasi poin harian per user (50 scan/24 jam) dan jangan beri poin saat fallback/unknown.
 - [x] Ubah fallback AI: `unknown`, confidence 0, tidak disimpan, tidak diberi poin.
 - [x] `isAdmin()` menolak jika `ADMIN_TOKEN` kosong (shared `admin-auth.ts` + test).
-- [ ] Pastikan `ADMIN_TOKEN` terpasang di Vercel Production (aksi manual).
+- [x] Pastikan `ADMIN_TOKEN` terpasang di Vercel Production (aksi manual, terpasang 4 Des).
 
 ### P2 — AI & data
 - [x] ID model Gemini dari env (`GEMINI_MODEL_PRIMARY`, `GEMINI_MODEL_FALLBACK`).
 - [x] Prompt menyebut batas `disposal` ≤200 karakter; potong/validasi output.
 - [x] Log error per model (`console.error`) + cache hash gambar.
-- [ ] Rate limit durable (Upstash/Postgres) belum; saat ini in-memory.
+- [ ] Rate limit durable (Upstash/Postgres) belum; saat ini in-memory. Opsional, bukan blocker demo.
 - [x] `GET /api/drop-points` pakai try/catch.
 - [x] Hapus `GROQ_API_KEY`/`ALT_AI_*` dari env.
-- [ ] Hapus dependency `@ai-sdk/groq` dari `package.json` (masih terpasang, tidak diimpor).
+- [x] Hapus dependency `@ai-sdk/groq` dari `package.json` (sudah tidak ada).
 - [x] Hapus insert 2 dummy dari migrasi; batasi `delete` seed hanya untuk nama dummy yang diketahui.
 
 ## Rafli — Frontend, UI/UX

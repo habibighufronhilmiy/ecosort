@@ -1,8 +1,18 @@
 # 15 Q&A & Demo
 
+## Checklist sebelum demo
+- Buka production dan pastikan build terbaru sudah live (`vercel inspect https://ecosort-taupe.vercel.app`).
+- Siapkan 1 foto botol plastik di galeri (jangan andalkan kamera ruangan).
+- Siapkan `ADMIN_TOKEN`; jangan tampilkan token di layar saat mengetik.
+- Tes 1x scan sebelum tampil; catat saldo poin dan sisa kuota awal.
+- Siapkan akun dengan poin cukup untuk redeem (scan beberapa kali sebelum demo).
+- Fallback jika AI down: tunjukkan state "Tidak dapat dikenali", riwayat, peta, dan katalog reward.
+- Gunakan tab bersih/incognito, internet cadangan, dan baterai cukup.
+- Tutup DevTools/console selama demo.
+
 ## Demo (10 menit)
 1. **Landing** (1 menit): jelaskan masalah sampah tidak terpilah, target pengguna, dan alur.
-2. **Scan** (3 menit): upload foto botol plastik -> hasil `Plastik`, confidence, panduan, +10 poin.
+2. **Scan** (2 menit): upload foto botol plastik -> tunjukkan notice privasi + checkbox consent (biarkan tidak dicentang) -> hasil `Plastik`, confidence, panduan, +10 poin, sisa kuota 49/50.
 3. **Koreksi** (1 menit): klik Koreksi -> pilih kelas lain -> simpan.
 4. **Riwayat** (1 menit): tunjukkan scan tersimpan.
 5. **Peta** (1 menit): 4 tempat setor + 45 fasilitas referensi, filter jenis, nearest.
@@ -30,6 +40,9 @@ A: Mengurangi friksi dan PII. Supabase anonymous auth memberi user ID aman untuk
 
 **Q: Bagaimana keamanan data?**
 A: Supabase RLS, service role hanya server (`import 'server-only'`), rate limit per IP, validasi Zod, `ADMIN_TOKEN` untuk CRUD.
+
+**Q: Apakah foto pengguna disimpan?**
+A: Tidak secara default. Foto dikirim ke Gemini hanya untuk klasifikasi, lalu tidak disimpan. Penyimpanan untuk evaluasi bersifat opt-in lewat checkbox di `/scan`; tanpa izin, file tidak diunggah ke storage.
 
 **Q: Kenapa admin pakai token, bukan role?**
 A: Untuk demo cepat. Produksi idealnya role/session server-side; token adalah kompromi scope 7 hari.
@@ -68,7 +81,7 @@ A: Model on-device (TF.js), dataset foto warga, integrasi bank sampah, reward UM
 A: Kualitas data drop point dan akurasi model pada foto dunia nyata. Kami memilih validasi data dan transparansi batas.
 
 ## Angka yang boleh diklaim
-- 145 tests lulus (32 file).
+- 147 tests lulus (32 file).
 - 4 tempat setor terverifikasi + 45 fasilitas referensi (TPA/TPST) di 16 provinsi.
 - 3 artikel edukasi.
 - 52 foto dataset `checked`, 8 `rejected`.

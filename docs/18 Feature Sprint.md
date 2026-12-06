@@ -21,15 +21,16 @@ Backend:
 - [x] Validasi 3–24 karakter, huruf/angka/spasi, filter kata kasar (`src/lib/nickname.ts`).
 - [x] Simpan ke `profiles.nickname`.
 Frontend:
-- [ ] Form nickname di `/scan` atau `/profil`.
-- [ ] Tampilkan nickname di leaderboard.
+- [x] Form nickname di `/profil`.
+- [x] Tampilkan nickname di leaderboard.
 - Acceptance: leaderboard tidak lagi semua “Anonim”; nickname tersimpan.
 
 ### A3. Notice privasi + consent foto [Rafli + Habibi + Radit]
 - [x] Notice di `/scan`: foto dikirim ke Gemini untuk klasifikasi.
 - [x] Checkbox opsional “izinkan foto disimpan untuk evaluasi” (frontend Rafli).
 - [x] Backend hanya menyimpan foto jika consent true (`saveImage` → Supabase Storage).
-- [ ] Update wording di `/tentang` dan proposal. *(`/tentang` selesai 3 Des: foto dikirim ke Gemini, file tidak disimpan tanpa izin, koreksi bukan training. Proposal PDF di luar repo, perlu sinkron manual.)*
+- [x] Update wording di `/tentang`. *(Foto dikirim ke Gemini, file tidak disimpan tanpa izin, koreksi bukan training.)*
+- [ ] Sinkronkan proposal PDF dengan consent foto. *(Di luar repo, menunggu Radit.)*
 - Acceptance: user tahu foto dikirim ke AI; penyimpanan foto opt-in.
 
 ### A4. Sisa kuota poin harian [Habibi + Rafli]
