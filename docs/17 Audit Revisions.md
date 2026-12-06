@@ -66,6 +66,9 @@ Tujuan: membagi revisi sesuai ownership di `AGENTS.md`, dengan urutan kerja yang
 - [x] Tambah `LICENSE` (MIT) + `license` di `package.json`.
 - [x] Dataset: cara reproduksi (`scripts/fetch-dataset.mjs`) + versi (`2026-12-02`) di `data/dataset/README.md`.
 - [ ] Dataset: tambah foto HP asli, objek campuran, dan bukan sampah (butuh foto nyata dari tim).
+  Sebagian (6 Des 2026): 6 foto HP tim masuk `data/dataset/field/` (3 bukan sampah,
+  1 campuran, 2 objek tunggal plastik). Belum dicentang karena hasil evaluasinya
+  belum dijalankan — lihat `docs/16` bagian "Uji lapangan".
 - [x] Test API poin/fallback/admin/akses tidak sah: `tests/app/api/**` (classify, drop-points, drop-points/:id).
 
 ## Urutan merge

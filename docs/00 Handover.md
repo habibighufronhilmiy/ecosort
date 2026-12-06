@@ -13,6 +13,10 @@
   `README` sudah memuat migrasi `0004`/`0005` + seed reward.
 - Build, typecheck, 147 tests (32 file), lint 0 error; smoke production OK.
 - Kurasi dataset + metrik selesai: 52 checked, 8 rejected, akurasi 51/52 (98,1%) pada dataset Commons. Detail di `docs/16`.
+- Dataset lapangan (6 Des 2026): 6 foto HP tim di `data/dataset/field/` + `field-manifest.csv`
+  (3 bukan sampah, 1 campuran, 2 objek tunggal plastik). Script evaluasi sekarang
+  menerima `--manifest` dan `--dry-run`, dan memisahkan baris yang wajib `unknown`
+  dari confusion matrix. Evaluasi lapangan belum dijalankan (butuh `GEMINI_API_KEY`).
 - Sisa: video demo, docs final, latihan presentasi. Dataset nasional **sudah live**:
   `/api/drop-points` mengembalikan 49 baris (4 tempat setor + 45 referensi).
 
@@ -33,7 +37,9 @@
 
 ## Next steps
 1. Sprint fitur `docs/18`: backend A1/A2/A4 dan B1/B2 serta UI Sprint B selesai; notice privasi, consent foto (`saveImage`), dan indikator `remaining_scans` di `/scan` (A3/A4) ditambahkan di branch `feature/scan-privacy-quota-ui`. Sisa: sinkron manual proposal PDF & video demo.
-2. Revisi audit `docs/17`: Radit P1/P2 hampir selesai; sisa foto HP asli.
+2. Revisi audit `docs/17`: Radit P1/P2 hampir selesai; sisa menjalankan evaluasi
+   foto HP (6 foto sudah masuk `data/dataset/field/`, tinggal
+   `node scripts/eval-dataset.mjs --manifest data/dataset/field-manifest.csv`).
    Rafli sudah merge audit frontend; Habibi masih P1 admin token + P2 rate limit durable.
 3. Radit: video demo, sinkron proposal PDF + video dengan `docs/19`, latihan presentasi.
 4. Habibi: cek `/map` dan admin dengan `ADMIN_TOKEN`, Q&A teknis.

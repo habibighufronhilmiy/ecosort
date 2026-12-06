@@ -86,12 +86,46 @@ kesalahan ini tidak konsisten antar-foto, bukan pola kelas yang gagal total.
 - Foto Commons adalah foto dokumentasi, bukan foto HP warga. Background relatif
   bersih, objek jelas, dan sebagian berupa tumpukan. Akurasi lapangan bisa lebih
   rendah.
+- Script evaluasi mengirim file asli apa adanya, sedangkan pengguna nyata melewati
+  `resizeImageToDataUrl` (`src/features/scan/client-image.ts`) yang memperkecil
+  gambar ke 512px, JPEG 0,85 sebelum dikirim ke `/api/classify`. Jadi angka di
+  atas diukur pada input yang lebih tajam dari input produksi; performa di
+  aplikasi bisa lebih rendah.
 - Setelah kurasi, jumlah per kelas 7-10 foto. Satu kesalahan menggeser recall
   satu kelas sebesar 10-14%.
 - Evaluasi hanya satu kali jalan, bukan rata-rata beberapa run.
 - Angka 98,1% hanya boleh diklaim untuk 52 foto ini, bukan untuk populasi foto
   sampah secara umum.
 - Tidak ada klaim akurasi per-kelas di luar tabel di atas.
+
+## Uji lapangan (n=6, indikatif)
+
+6 foto dari HP anggota tim (`data/dataset/field/`) menguji perilaku penolakan,
+bukan akurasi. Isinya 3 bukan sampah, 2 objek tunggal (plastik), dan 1 tumpukan
+campur. Baris yang wajib dijawab `unknown` (4 foto) tidak masuk confusion matrix.
+
+Hasil uji lapangan **belum dijalankan** saat dokumen ini ditulis; isi tabel di
+bawah dengan output `data/dataset/field-eval-<tanggal>.json`:
+
+```powershell
+node scripts/eval-dataset.mjs --manifest data/dataset/field-manifest.csv --out data/dataset/field-eval-2026-12-06.json
+```
+
+Yang dilaporkan hanya dua angka: berapa dari 4 foto non-sampah/campur yang
+ditolak model, dan berapa yang bocor menjadi kelas sampah. Baris `single` (2
+foto) dicatat apa adanya sebagai anekdot, tanpa persentase. `n=6` tidak cukup
+untuk klaim recall per kelas, dan tidak boleh digabung dengan angka 52 foto
+Commons di atas.
+
+Batas tambahan yang harus disebut saat presentasi:
+
+- Dua foto memuat identitas (wajah, plat nomor). Relasinya ke privasi: foto
+  masuk repo publik, bukan dipakai sebagai materi promosi.
+- `not-waste/03` (botol parfum) adalah ground truth lemah: secara visual ia
+  memang botol kaca. Jika model menjawab `glass`, itu tidak dicatat sebagai
+  kesalahan model, melainkan sebagai contoh batas konteks.
+- Semua file beresolusi 9:16 (720x1280 / 900x1600) tanpa EXIF, ciri hasil ekspor
+  galeri, bukan file mentah kamera.
 
 ## Reproduksi
 

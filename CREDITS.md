@@ -25,6 +25,15 @@ Ringkasan lisensi (60 file): CC BY-SA 4.0 (13) · CC BY-SA 3.0 (10) · CC BY-SA 
 Kredit per file wajib dipertahankan (CC BY / CC BY-SA). Jika dataset diganti,
 hapus entri lama di bagian ini.
 
+### Dataset lapangan (`data/dataset/field/`)
+
+6 foto (2026-12-06) dari anggota tim, bukan Wikimedia Commons. Label dan catatan
+per file ada di `data/dataset/field-manifest.csv`; aturan pakai ada di
+`data/dataset/README.md`. Tidak ada lisensi pihak ketiga yang berlaku di sini,
+tetapi dua foto memuat wajah dan plat nomor kendaraan
+(`not-waste/01.jpeg`, `not-waste/02.jpeg`) — sudah disetujui pemilik foto untuk
+diikutsertakan apa adanya, dan tidak boleh dipakai di materi promosi.
+
 ### organic — Organik
 
 | File | Lisensi | Kredit | Sumber |
