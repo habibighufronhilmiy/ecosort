@@ -13,6 +13,10 @@
   `README` sudah memuat migrasi `0004`/`0005` + seed reward.
 - Build, typecheck, 147 tests (32 file), lint 0 error; smoke production OK.
 - Kurasi dataset + metrik selesai: 52 checked, 8 rejected, akurasi 51/52 (98,1%) pada dataset Commons. Detail di `docs/16`.
+- Dataset lapangan (6 Des 2026): 6 foto HP tim di `data/dataset/field/` + `field-manifest.csv`
+  (3 bukan sampah, 1 campuran, 2 objek tunggal plastik). Script evaluasi sekarang
+  menerima `--manifest` dan `--dry-run`, dan memisahkan baris yang wajib `unknown`
+  dari confusion matrix. Evaluasi lapangan belum dijalankan (butuh `GEMINI_API_KEY`).
 - Sisa: video demo, docs final, latihan presentasi. Dataset nasional **sudah live**:
   `/api/drop-points` mengembalikan 49 baris (4 tempat setor + 45 referensi).
 
@@ -33,7 +37,9 @@
 
 ## Next steps
 1. Sprint fitur `docs/18`: backend A1/A2/A4 dan B1/B2 serta UI Sprint B selesai; notice privasi, consent foto (`saveImage`), dan indikator `remaining_scans` di `/scan` (A3/A4) ditambahkan di branch `feature/scan-privacy-quota-ui`. Sisa: sinkron manual proposal PDF & video demo.
-2. Revisi audit `docs/17`: Radit P1/P2 hampir selesai; sisa foto HP asli.
+2. Revisi audit `docs/17`: Radit P1/P2 hampir selesai; sisa menjalankan evaluasi
+   foto HP (6 foto sudah masuk `data/dataset/field/`, tinggal
+   `node scripts/eval-dataset.mjs --manifest data/dataset/field-manifest.csv`).
    Rafli sudah merge audit frontend; Habibi masih P1 admin token + P2 rate limit durable.
 3. Radit: video demo, sinkron proposal PDF + video dengan `docs/19`, latihan presentasi.
 4. Habibi: cek `/map` dan admin dengan `ADMIN_TOKEN`, Q&A teknis.
@@ -56,3 +62,4 @@
 - 2026-12-04 (Habibi, B4 admin rewards): halaman `/admin/rewards` + `GET/POST /api/admin/rewards` dan `PATCH /api/admin/rewards/:id` (admin token). Form tambah/edit nama, deskripsi, harga poin, stok, jenis, mitra, aktif; tombol aktif/nonaktif tanpa hard delete agar riwayat redemption tetap utuh. Test API baru (auth, list, create, validasi, patch, 404): total 145 test / 32 file. E2E production: list 6 reward, create 201, patch stok+nonaktif 200, token salah 401, data tes dibersihkan. Branch `feature/admin-rewards-ui` (`b4e19de`).
 - 2026-12-05 (Rafli, Sprint A3/A4 `/scan`): tambah notice privasi pengiriman foto ke Gemini, checkbox opt-in *"Izinkan foto disimpan untuk evaluasi"* (`saveImage`), dan indikator kuota `"Sisa scan berpoin hari ini: X/50"` dari `remaining_scans` di `ScanWorkspace`; centang item terkait di `docs/18`. Branch `feature/scan-privacy-quota-ui`.
 - 2026-12-06 (Habibi, PR #22 + rilis): notice privasi Gemini, consent simpan foto, dan kuota scan live di /scan; test 147 / 32 file. Merge b640b2c, CI success. Catatan rilis: jangan fast-forward dev ke main karena SHA sama membuat Vercel hanya membuat preview; gunakan PR dev -> main atau merge --no-ff, lalu promote bila perlu. Production aktif dari deployment b640b2c. Docs 17/18/15 dirapikan (checkbox usang, checklist demo, Q&A privasi).
+- 2026-12-06 (Radit PR #23 + Habibi eval): 6 foto HP tim di data/dataset/field (3 bukan sampah, 1 campuran, 2 plastik) + manifest, script eval --manifest, dan test 155 / 33 file. Evaluasi production dijalankan: 3/4 foto non-sampah/campur ditolak, 1 bocor (not-waste/03 parfum -> glass 0,85; ground truth lemah), 2/2 plastik benar, 0 fallback. Uji auth terpisah: leak parfum tetap disimpan + 10 poin. Output data/dataset/field-eval-2026-12-06.json, docs/16 dan docs/17 diperbarui. PR #23 merge dev 38852e1; release main menyusul.
