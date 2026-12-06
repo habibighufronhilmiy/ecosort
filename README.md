@@ -1,63 +1,108 @@
-﻿# EcoSort AI
+﻿# EcoSort AI — Kenali sampahnya sebelum membuang
 
-Klasifikasi sampah otomatis dengan AI untuk **IT Competition 2026** (Web Development, subtema Lingkungan & Keberlanjutan).
+[![CI](https://github.com/habibighufronhilmiy/ecosort/actions/workflows/ci.yml/badge.svg)](https://github.com/habibighufronhilmiy/ecosort/actions/workflows/ci.yml)
+[![Deploy](https://img.shields.io/badge/deploy-Vercel-000000?logo=vercel)](https://ecosort-taupe.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](https://nextjs.org)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase)](https://supabase.com)
 
-- Live demo: https://ecosort-taupe.vercel.app
-- Repositori: https://github.com/habibighufronhilmiy/ecosort
+**Demo:** https://ecosort-taupe.vercel.app · **Repo:** https://github.com/habibighufronhilmiy/ecosort · **Video:** _menyusul (YouTube Unlisted)_
 
-Foto sampah dipotret dari browser, diklasifikasikan oleh Gemini, lalu pengguna mendapat panduan pembuangan, riwayat, peta tempat setor, dan poin yang bisa ditukar dengan reward. Tidak ada login dan tidak ada data pribadi; sesi memakai Supabase anonymous auth.
+## Tentang
+
+Sampah rumah tangga sering tidak dipilah karena warga tidak yakin membedakan jenisnya, tidak tahu harus dibawa ke mana, dan tidak melihat manfaat langsung dari memilah. Peta yang ada juga sering mencampur tempat setor warga dengan fasilitas pengolahan seperti TPA.
+
+EcoSort AI menjawab tiga hal itu dalam satu alur: **foto sampah → jenis dan panduan pembuangan → titik setor terdekat → poin yang bisa ditukar hadiah**. Dibuat untuk **IT Competition 2026 (Web Development)**, subtema **Lingkungan & Keberlanjutan**.
+
+Tidak ada login, tidak ada kolom nama/alamat/telepon. Sesi memakai Supabase anonymous auth; foto hanya disimpan jika pengguna memberi izin.
 
 ## Fitur
 
-- **Scan** lewat kamera atau unggah foto, dengan consent opsional untuk menyimpan foto evaluasi.
-- **Hasil AI** berisi kelas, confidence, panduan pembuangan, poin, dan sisa kuota harian.
-- **Koreksi** hasil scan; panduan ikut berubah dan koreksi tidak dipakai melatih model otomatis.
-- **Riwayat** scan per perangkat.
-- **Peta** 49 titik: 4 tempat setor warga + 45 fasilitas referensi TPA/TPST.
-- **Leaderboard** anonim dengan nickname opsional.
-- **Tukar poin**: 6 reward (50–1.000 poin), kode redeem unik, riwayat penukaran.
-- **Admin**: kelola drop point, katalog reward/stok, dan verifikasi redeem dengan `ADMIN_TOKEN`.
-- **Fallback jujur**: jika AI gagal atau confidence rendah, tampil “Tidak dapat dikenali”, tanpa simpan dan tanpa poin.
+| Fitur | Yang bisa dilakukan pengguna |
+| --- | --- |
+| **Scan sampah** | Ambil foto lewat kamera atau unggah dari galeri. |
+| **Hasil AI** | Lihat kelas, confidence, panduan pembuangan, poin, dan sisa kuota harian. |
+| **Koreksi** | Ganti kelas jika prediksi kurang tepat; panduan ikut berubah. |
+| **Riwayat** | Buka kembali scan yang tersimpan di perangkat. |
+| **Peta drop point** | Cari 49 titik: 4 tempat setor warga + 45 fasilitas referensi TPA/TPST. |
+| **Leaderboard** | Peringkat anonim dengan nickname opsional. |
+| **Tukar poin** | 6 reward (50–1.000 poin), kode redeem unik, riwayat penukaran. |
+| **Admin** | Kelola drop point, katalog reward/stok, dan verifikasi redeem. |
+| **Privasi** | Notice Gemini, consent simpan foto, dan tampilan kuota scan. |
 
-## Stack
+### Tampilan
 
-Next.js 16 (App Router) · TypeScript strict · Tailwind CSS 4 · Supabase (Postgres, Storage, anonymous auth) · Vercel · Gemini 3.5 Flash Lite → 3.5 Flash → fallback rule-based.
+Beranda:
 
-## Dokumentasi
+![Beranda EcoSort AI](docs/screenshots/landing.png)
 
-- `docs/00 Handover.md` — status, keputusan, risiko.
-- `docs/03 Arsitektur Sistem.md`, `docs/05 Desain AI.md`, `docs/06 Data & Database.md`, `docs/07 API Spec.md`.
-- `docs/15 Q&A & Demo.md`, `docs/16 Evaluasi Model.md`, `docs/19 Katalog Reward.md`.
-- `docs/20 Proposal Lomba.md`, `docs/21 Naskah Video Demo.md`.
+Scan dengan notice privasi dan consent:
 
-## Prasyarat
+![Scan sampah](docs/screenshots/scan.png)
 
-- Node.js ≥ 20
-- Proyek Supabase (free tier)
-- Gemini API key (opsional untuk lokal; tanpa key, fallback rule-based tetap jalan)
+Peta drop point:
 
-## Environment
+![Peta drop point](docs/screenshots/peta.png)
 
-Salin `.env.example` lalu isi `.env.local`:
+Katalog tukar poin:
 
-| Variabel | Wajib | Catatan |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | ya | `http://localhost:3000` saat lokal |
-| `NEXT_PUBLIC_SUPABASE_URL` | ya | URL proyek Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ya | aman di client |
-| `SUPABASE_SERVICE_ROLE_KEY` | ya | **server only**, jangan pernah diekspos |
-| `GEMINI_API_KEY` | tidak | tanpa ini AI memakai fallback |
-| `GEMINI_MODEL_PRIMARY` | tidak | default `gemini-3.5-flash-lite` |
-| `GEMINI_MODEL_FALLBACK` | tidak | default `gemini-3.5-flash` |
-| `IP_SALT` | ya | salt untuk hash rate limit |
-| `ADMIN_TOKEN` | ya di production | wajib untuk CRUD admin |
+![Tukar poin](docs/screenshots/tukar-poin.png)
 
-## Setup lokal
+## Arsitektur & cara kerja AI
+
+```mermaid
+flowchart LR
+  U[Browser / Kamera] --> N[Next.js 16 di Vercel]
+  N --> H[Route Handlers + Zod + Rate Limit]
+  H --> S[(Supabase Postgres)]
+  H --> ST[(Supabase Storage)]
+  H --> AI[AI Router]
+  AI --> G1[Gemini 3.5 Flash Lite]
+  G1 --> G2[Gemini 3.5 Flash]
+  G2 --> F[Rule-based Fallback]
+  S --> R[Rewards + Redemptions]
+  R --> A[Admin Verification]
+```
+
+Foto diperkecil ke 512 px/JPEG 0,85 di browser, lalu dikirim ke `POST /api/classify`. Route handler memvalidasi input, menerapkan rate limit, memanggil router AI, dan **menyimpan scan + poin di server**—client tidak punya hak tulis ke tabel poin.
+
+Router mencoba **Gemini 3.5 Flash Lite → Gemini 3.5 Flash → fallback rule-based**. Perpindahan terjadi saat kuota habis (429), galat server, timeout, atau output tidak valid—bukan saat pemblokiran keamanan. Jika semua gagal atau confidence di bawah 0,35, UI menampilkan **“Tidak dapat dikenali”**, tidak menyimpan scan, dan tidak memberi poin.
+
+Penukaran reward memakai RPC atomik `redeem_reward`: kunci baris reward dan profil, cek stok dan saldo, lalu potong poin, kurangi stok, dan buat kode dalam satu transaksi. Tidak ada poin minus, stok minus, atau tukar dobel.
+
+## Tech stack
+
+- **Framework:** Next.js 16 App Router, React 19, TypeScript strict, Tailwind CSS 4.
+- **Data:** Supabase Postgres, Storage, anonymous auth, service role server-only, RLS.
+- **Peta:** Leaflet + OpenStreetMap.
+- **AI:** Vercel AI SDK (`@ai-sdk/google`), Gemini, fallback rule-based.
+- **UI:** lucide-react, Motion, font editorial.
+- **Pengujian:** Vitest (155 test / 33 file), ESLint, Prettier, GitHub Actions.
+
+## Reward & poin
+
+- 10 poin per scan berhasil; maksimal 50 scan berpoin per 24 jam.
+- Katalog: donasi Rp5.000 (50), stiker (100), voucher UMKM Rp10.000 (300), tote bag (500), voucher Rp25.000 (800), sembako (1.000).
+- Poin tidak bisa dicairkan menjadi uang atau e-wallet.
+- Kode redeem diverifikasi admin di `/admin/redemptions`.
+
+Detail aturan dan katalog ada di `docs/19 Katalog Reward.md`.
+
+## Dataset & evaluasi
+
+- **Commons:** 60 foto (10 per kelas), 52 lolos kurasi, akurasi **51/52 (98,1%)** pada dataset tersebut.
+- **Field:** 6 foto HP tim di `data/dataset/field/` untuk menguji perilaku penolakan. Dua run terakhir: **2/4** foto non-sampah/campur ditolak, **2/2** objek plastik benar, **0 fallback**.
+- Angka field bersifat indikatif (`n=6`) dan **bukan** akurasi lapangan.
+
+Detail, batasan, dan confusion matrix ada di `docs/16 Evaluasi Model.md`; hasil mentah di `data/dataset/field-eval-2026-12-06.json`.
+
+## Menjalankan lokal
+
+Prasyarat: Node.js ≥ 20 dan proyek Supabase free tier.
 
 ```bash
 npm ci
 cp .env.example .env.local
-# isi .env.local
+# isi kredensial Supabase, IP_SALT, ADMIN_TOKEN, dan GEMINI_API_KEY
 ```
 
 Jalankan migrasi di Supabase SQL Editor, **berurutan**:
@@ -70,24 +115,32 @@ Jalankan migrasi di Supabase SQL Editor, **berurutan**:
 
 `0005` wajib setelah `0004`: ia mengganti signature `redeem_reward` dan me-reload schema cache PostgREST.
 
-Lalu seed:
+Seed:
 
 ```sql
--- supabase/seed/0001_drop_points.sql
--- supabase/seed/0002_rewards.sql
+-- supabase/seed/0001_drop_points.sql  (49 titik dari data/drop-points/national.csv)
+-- supabase/seed/0002_rewards.sql      (6 reward, sinkron docs/19)
 ```
-
-`0001_drop_points.sql` berisi 49 titik dari `data/drop-points/national.csv`: 4 tempat setor warga (`kind = collection_point`) dan 45 TPA/TPST sebagai fasilitas referensi (`kind = reference`). Seed idempotent. Jangan edit seed langsung; ubah CSV lalu jalankan `node scripts/build-drop-point-seed.mjs`.
-
-`0002_rewards.sql` mengisi 6 reward; isinya dijaga `tests/data/reward-seed.test.ts` dan harus sinkron dengan `docs/19 Katalog Reward.md`.
-
-Jalankan:
 
 ```bash
 npm run dev
 ```
 
-Buka http://localhost:3000.
+Buka http://localhost:3000. Jangan edit seed langsung: ubah CSV lalu jalankan `node scripts/build-drop-point-seed.mjs`.
+
+### Environment
+
+| Variabel | Wajib | Catatan |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | ya | `http://localhost:3000` saat lokal |
+| `NEXT_PUBLIC_SUPABASE_URL` | ya | URL proyek Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ya | aman di client |
+| `SUPABASE_SERVICE_ROLE_KEY` | ya | **server only**, jangan diekspos |
+| `GEMINI_API_KEY` | tidak | tanpa ini AI memakai fallback |
+| `GEMINI_MODEL_PRIMARY` | tidak | default `gemini-3.5-flash-lite` |
+| `GEMINI_MODEL_FALLBACK` | tidak | default `gemini-3.5-flash` |
+| `IP_SALT` | ya | salt hash rate limit |
+| `ADMIN_TOKEN` | ya di production | wajib untuk CRUD admin |
 
 ## Perintah
 
@@ -101,9 +154,7 @@ npm run format     # Prettier
 npm run smoke      # smoke test ke SMOKE_BASE_URL (default localhost:3000)
 ```
 
-## Akun demo
-
-Untuk menyiapkan akun presentasi:
+### Akun demo
 
 1. Buka production, isi nickname (misalnya `DemoJuri`) di `/profil`.
 2. Jalankan dari laptop:
@@ -114,24 +165,19 @@ node --env-file=.env.local scripts/seed-demo-account.mjs --nickname DemoJuri --p
 
 Script memakai service role key, jadi hanya untuk lokal. Opsi `--dry-run` mengecek tanpa menulis.
 
-## Dataset dan evaluasi
-
-- **Commons:** 60 foto (10 per kelas), 52 lolos kurasi, akurasi 51/52 (98,1%) pada dataset tersebut. Detail di `docs/16`.
-- **Field:** 6 foto HP tim di `data/dataset/field/` untuk menguji perilaku penolakan. Dua run terakhir: 2/4 foto non-sampah/campur ditolak, 2/2 objek plastik benar, 0 fallback. Hasil mentah di `data/dataset/field-eval-2026-12-06.json`.
-- Angka field bersifat indikatif (`n=6`) dan tidak boleh diklaim sebagai akurasi lapangan.
-
-## Struktur proyek
+## Struktur folder
 
 ```
 src/
-├── app/          # route + route handler tipis
-├── components/   # UI bersama
-├── lib/          # env, db, AI router, geo, rate limit
-└── features/     # scan, history, map, leaderboard, rewards, admin
-tests/            # Vitest, mirror src/
-supabase/         # migrations + seed
+├── app/          # route tipis: halaman (site) dan /api
+├── components/   # UI bersama: ui/, layout/, result-card
+├── lib/          # inti: env, db, ai router, geo, rate limit
+└── features/     # modul: scan, history, map, leaderboard, rewards, admin
+data/             # dataset Commons + field, CSV drop point
 scripts/          # build seed, eval dataset, demo account, smoke
+supabase/         # migrations + seed
 docs/             # spesifikasi, handover, proposal, naskah video
+tests/            # Vitest, mirror src/
 ```
 
 ## Admin
@@ -142,9 +188,27 @@ Halaman admin meminta `x-admin-token` (disimpan hanya di memori tab):
 - `/admin/rewards` — tambah reward, ubah harga/stok/status.
 - `/admin/redemptions` — verifikasi kode dan ubah status `fulfilled`/`cancelled`.
 
-## Deploy
+## Keamanan & privasi
 
-Deploy lewat Vercel dengan environment yang sama seperti `.env.local`, lalu jalankan migrasi dan seed di Supabase production. Pastikan `ADMIN_TOKEN` terpasang dan alias production menunjuk commit terbaru.
+- Service role hanya di server (`import 'server-only'`), RLS aktif di semua tabel.
+- Hak tulis client ke tabel poin/scan dicabut.
+- Rate limit per IP, validasi Zod, `ADMIN_TOKEN` untuk semua aksi admin.
+- Tanpa nama/alamat/telepon; auth anonim.
+- Foto hanya disimpan jika consent dicentang; default tidak disimpan.
+
+## Batasan
+
+- Akurasi field belum stabil (`n=6`); angka Commons bukan akurasi lapangan.
+- Rate limit masih in-memory, belum durable.
+- Admin memakai token, bukan role/session.
+- Foto field yang memuat identitas sudah disamarkan; history branch utama sudah dibersihkan.
+
+## Dokumentasi
+
+- `docs/00 Handover.md` — status, keputusan, risiko.
+- `docs/03` arsitektur, `docs/05` desain AI, `docs/06` database, `docs/07` API.
+- `docs/15` Q&A & demo, `docs/16` evaluasi model, `docs/19` katalog reward.
+- `docs/20` proposal lomba, `docs/21` naskah video demo.
 
 ## Tim
 
